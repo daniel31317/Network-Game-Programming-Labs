@@ -1,20 +1,35 @@
-using UnityEngine;
-using Unity.Netcode;
+using TMPro;
 using Unity.Collections;
-using UnityEngine.SocialPlatforms.Impl;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
 public class PlayerNetworkData : NetworkBehaviour
 {
-    public NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
+    [SerializeField] private TMP_Text playerInfoText;
 
-    public NetworkVariable<int> Health = new NetworkVariable<int>(100);
+    public NetworkVariable<FixedString64Bytes> PlayerName =
+        new NetworkVariable<FixedString64Bytes>("Player");
 
-    public NetworkVariable<int> Score = new NetworkVariable<int>(0);
+    public NetworkVariable<int> Health =
+        new NetworkVariable<int>(100);
 
+    public NetworkVariable<int> Score =
+        new NetworkVariable<int>(0);
 
     public override void OnNetworkSpawn()
     {
+        PlayerName.OnValueChanged += OnNameChanged;
+        Health.OnValueChanged += OnIntValueChanged;
+        Score.OnValueChanged += OnIntValueChanged;
+
+        UpdatePlayerDisplay();
+
         if (!IsOwner)
+        {
+            Destroy(playerInfoText);
             return;
+        }
+            
 
         NetworkGameManager gameManager =
             FindFirstObjectByType<NetworkGameManager>();
@@ -25,8 +40,34 @@ public class PlayerNetworkData : NetworkBehaviour
             requestedName = $"Player {OwnerClientId}";
 
         SetPlayerNameRpc(new FixedString64Bytes(requestedName));
+    }
 
-        Debug.Log($"Spawned: {OwnerClientId} | Name: {PlayerName.Value} | Health: {Health.Value} | Score: {Score.Value}"); 
+    public override void OnNetworkDespawn()
+    {
+        PlayerName.OnValueChanged -= OnNameChanged;
+        Health.OnValueChanged -= OnIntValueChanged;
+        Score.OnValueChanged -= OnIntValueChanged;
+    }
+
+    private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
+    {
+        UpdatePlayerDisplay();
+    }
+
+    private void OnIntValueChanged(int previousValue, int newValue)
+    {
+        UpdatePlayerDisplay();
+    }
+
+    private void UpdatePlayerDisplay()
+    {
+        if (playerInfoText == null)
+            return;
+
+        playerInfoText.text =
+            $"{PlayerName.Value}\n" +
+            $"HP: {Health.Value}\n" +
+            $"Score: {Score.Value}";
     }
 
     [Rpc(SendTo.Server)]
@@ -40,9 +81,36 @@ public class PlayerNetworkData : NetworkBehaviour
         if (value.Length > 16)
             value = value.Substring(0, 16);
 
-
         PlayerName.Value = new FixedString64Bytes(value);
+    }
 
+    public void TakeDamage(int damage)
+    {
+        if (!IsServer)
+            return;
+
+        Health.Value = Mathf.Max(Health.Value - damage, 0);
+    }
+
+    public void AddScore(int amount)
+    {
+        if (!IsServer)
+            return;
+
+        Score.Value += amount;
+    }
+
+    private void Update()
+    {
+        // TEMPORARY LAB TEST CODE 
+        if (!IsServer)
+            return;
+
+        if (Keyboard.current.hKey.wasPressedThisFrame)
+            TakeDamage(10);
+
+        if (Keyboard.current.pKey.wasPressedThisFrame)
+            AddScore(1);
     }
 
 }
