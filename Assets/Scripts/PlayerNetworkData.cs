@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -16,6 +17,10 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<int> Score =
         new NetworkVariable<int>(0);
 
+
+    [SerializeField] private List<Vector3> spawnLocations = new List<Vector3>();
+
+
     public override void OnNetworkSpawn()
     {
         PlayerName.OnValueChanged += OnNameChanged;
@@ -24,11 +29,21 @@ public class PlayerNetworkData : NetworkBehaviour
 
         UpdatePlayerDisplay();
 
+        if (IsHost)
+        {
+            transform.position = spawnLocations[0];
+        }
+        else if (IsClient)
+        {
+            transform.position = spawnLocations[1];
+        }
+
         if (!IsOwner)
         {
             return;
         }
-            
+
+        
 
         NetworkGameManager gameManager =
             FindFirstObjectByType<NetworkGameManager>();

@@ -29,7 +29,7 @@ public class PlayerController : NetworkBehaviour
 
     private void OnDisable()
     {
-        controls.Player.Enable();
+        controls.Player.Disable();
     }
 
 
