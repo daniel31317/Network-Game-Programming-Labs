@@ -42,6 +42,15 @@ public class PlayerController : NetworkBehaviour
     {
         if (localPlayerMarker != null)
             localPlayerMarker.SetActive(IsOwner);
+
+        if(!IsOwner)
+        { 
+            return; 
+        }
+
+        CameraFollow cameraFollow = Camera.main.GetComponent<CameraFollow>();
+
+        cameraFollow.SetTarget(transform);
     }
 
     // Update is called once per frame
@@ -72,7 +81,10 @@ public class PlayerController : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsOwner) { return; }
+        if (!IsOwner) 
+        { 
+            return; 
+        }
 
         Vector2 nextPos = rb.position + moveInput * moveSpeed * Time.fixedDeltaTime;
 
