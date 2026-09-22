@@ -26,7 +26,6 @@ public class PlayerNetworkData : NetworkBehaviour
 
         if (!IsOwner)
         {
-            Destroy(playerInfoText);
             return;
         }
             
