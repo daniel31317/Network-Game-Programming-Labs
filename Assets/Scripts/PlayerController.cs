@@ -1,6 +1,7 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerController : NetworkBehaviour
 {
@@ -86,7 +87,14 @@ public class PlayerController : NetworkBehaviour
             return; 
         }
 
-        Vector2 nextPos = rb.position + moveInput * moveSpeed * Time.fixedDeltaTime;
+        float speed = moveSpeed;
+
+        if(controls.Player.Sprint.IsPressed())
+        {
+            speed *= 2;
+        }
+
+        Vector2 nextPos = rb.position + moveInput * speed * Time.fixedDeltaTime;
 
         rb.MovePosition(nextPos);
     }
