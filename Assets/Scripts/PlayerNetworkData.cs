@@ -18,8 +18,12 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<int> Score =
         new NetworkVariable<int>(0);
 
+    [SerializeField] private NetworkList<Vector3> spawnLocations = new NetworkList<Vector3>();
 
-    [SerializeField] private List<Vector3> spawnLocations = new List<Vector3>();
+    private void Awake()
+    {
+        
+    }
 
 
     public override void OnNetworkSpawn()
@@ -28,16 +32,21 @@ public class PlayerNetworkData : NetworkBehaviour
         Health.OnValueChanged += OnIntValueChanged;
         Score.OnValueChanged += OnIntValueChanged;
 
+        if(IsServer)
+        {
+            spawnLocations.Add(new Vector3(-6, 0, 0));
+            spawnLocations.Add(new Vector3(-2, 0, 0));
+            spawnLocations.Add(new Vector3(2, 0, 0));
+            spawnLocations.Add(new Vector3(-6, 0, 0));
+        }
+        
+
+
         UpdatePlayerDisplay();
 
-        if (IsHost)
-        {
-            transform.position = spawnLocations[0];
-        }
-        else if (IsClient)
-        {
-            transform.position = spawnLocations[1];
-        }
+
+        transform.position = spawnLocations[0];
+        RemoveSpawnLocationRpc();
 
         if (!IsOwner)
         {
@@ -110,6 +119,12 @@ public class PlayerNetworkData : NetworkBehaviour
     public void AddScoreRpc(int amount)
     {
         Score.Value += amount;
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    public void RemoveSpawnLocationRpc()
+    {
+        spawnLocations.RemoveAt(0);
     }
 
     private void Update()

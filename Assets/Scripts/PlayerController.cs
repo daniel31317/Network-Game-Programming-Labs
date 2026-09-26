@@ -15,6 +15,8 @@ public class PlayerController : NetworkBehaviour
     private PlayerControls controls;
     private Vector2 moveInput;
 
+    private Camera mainCamera;
+
     private void Awake()
     {
         controls = new PlayerControls();
@@ -25,6 +27,7 @@ public class PlayerController : NetworkBehaviour
     private void OnEnable()
     {
         controls.Player.Enable();
+        mainCamera = Camera.main;
     }
 
 
@@ -65,17 +68,18 @@ public class PlayerController : NetworkBehaviour
         moveInput = controls.Player.Move.ReadValue<Vector2>();
 
 
-        if (moveInput.sqrMagnitude > 1f)
-            moveInput.Normalize();
+        Plane playerPlane = new Plane(Vector3.back, playerBody.transform.position);
 
-        if (moveInput.sqrMagnitude > 0.01f)
+        Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+
+ 
+        if (playerPlane.Raycast(ray, out float rayDistance))
         {
-            float angle = Mathf.Atan2(moveInput.y, moveInput.x)
-            * Mathf.Rad2Deg;
+            Vector3 targetPosition = ray.GetPoint(rayDistance);
+            Vector3 lookDirection = targetPosition - playerBody.transform.position;
+            float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
 
-            angle -= 90;
-
-            playerBody.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            playerBody.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
         }
 
     }
