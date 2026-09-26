@@ -1,0 +1,29 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ReadyUp : MonoBehaviour
+{
+    [SerializeField] private Button readyButton;
+    [SerializeField] private TMP_Text buttonText;
+
+    private bool ready = false;
+
+    public void ChangeReadyState()
+    {
+        ready = !ready;
+
+        if(ready)
+        {
+            readyButton.image.color = new Color32(0, 255, 0, 255);
+            buttonText.text = "Ready";
+        }
+        else
+        {
+            readyButton.image.color = new Color32(255, 0, 0, 255);
+            buttonText.text = "Not Ready";
+        }
+    }
+
+
+}
