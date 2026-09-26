@@ -1612,6 +1612,7 @@ GameObject:
   - component: {fileID: 1035742420}
   - component: {fileID: 1035742419}
   - component: {fileID: 1035742418}
+  - component: {fileID: 1035742422}
   m_Layer: 5
   m_Name: InGameUi
   m_TagString: Untagged
@@ -1704,6 +1705,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1035742422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035742417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6ef531c0c98ec742ac17e091aa1e872, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  scoreTextPrefab: {fileID: 6561553718795694729, guid: aa96ae77b6478394dbc36f5e85dc4375, type: 3}
+  scoreBoard: {fileID: 510094534}
 --- !u!1 &1040388876
 GameObject:
   m_ObjectHideFlags: 0

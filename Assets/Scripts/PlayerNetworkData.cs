@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
@@ -56,6 +57,7 @@ public class PlayerNetworkData : NetworkBehaviour
         SetPlayerNameRpc(new FixedString64Bytes(requestedName));
     }
 
+
     public override void OnNetworkDespawn()
     {
         PlayerName.OnValueChanged -= OnNameChanged;
@@ -98,33 +100,29 @@ public class PlayerNetworkData : NetworkBehaviour
         PlayerName.Value = new FixedString64Bytes(value);
     }
 
-    public void TakeDamage(int damage)
+    [Rpc(SendTo.Server)]
+    public void TakeDamageRpc(int damage)
     {
-        if (!IsServer)
-            return;
-
         Health.Value = Mathf.Max(Health.Value - damage, 0);
     }
 
-    public void AddScore(int amount)
+    [Rpc(SendTo.Server)]
+    public void AddScoreRpc(int amount)
     {
-        if (!IsServer)
-            return;
-
         Score.Value += amount;
     }
 
     private void Update()
     {
         // TEMPORARY LAB TEST CODE 
-        if (!IsServer)
+        if (!IsOwner)
             return;
 
         if (Keyboard.current.hKey.wasPressedThisFrame)
-            TakeDamage(10);
+            TakeDamageRpc(10);
 
         if (Keyboard.current.pKey.wasPressedThisFrame)
-            AddScore(1);
+            AddScoreRpc(1);
     }
 
 }
