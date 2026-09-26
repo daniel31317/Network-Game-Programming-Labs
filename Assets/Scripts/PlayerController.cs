@@ -52,7 +52,7 @@ public class PlayerController : NetworkBehaviour
             return; 
         }
 
-        CameraFollow cameraFollow = Camera.main.GetComponent<CameraFollow>();
+        CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
 
         cameraFollow.SetTarget(transform);
     }

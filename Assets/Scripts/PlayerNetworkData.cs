@@ -7,6 +7,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class PlayerNetworkData : NetworkBehaviour
 {
+    private static readonly Vector3[] spawnLocations = new Vector3[]
+    {
+        new Vector3(-6, 0, 0),
+        new Vector3(-2, 0, 0),
+        new Vector3(2, 0, 0),
+        new Vector3(6, 0, 0)
+    };
+
+    private static readonly Color32[] playerColours = new Color32[]
+    {
+        new Color32(255, 255, 255, 255), // White
+        new Color32(255, 0, 0, 255),     // Red
+        new Color32(0, 255, 0, 255),     // Green
+        new Color32(0, 0, 255, 255)      // Blue
+    };
+
     [SerializeField] private TMP_Text playerInfoText;
 
     public NetworkVariable<FixedString64Bytes> PlayerName =
@@ -18,35 +34,36 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<int> Score =
         new NetworkVariable<int>(0);
 
-    [SerializeField] private NetworkList<Vector3> spawnLocations = new NetworkList<Vector3>();
+    public NetworkVariable<Color32> AssignedColour = 
+        new NetworkVariable<Color32>(Color.white);
+
+
+    [SerializeField] private GameObject playerBody;
+    private SpriteRenderer spriteRenderer;
 
     private void Awake()
     {
-        
+        spriteRenderer = playerBody.GetComponent<SpriteRenderer>();
     }
-
 
     public override void OnNetworkSpawn()
     {
         PlayerName.OnValueChanged += OnNameChanged;
         Health.OnValueChanged += OnIntValueChanged;
         Score.OnValueChanged += OnIntValueChanged;
-
-        if(IsServer)
-        {
-            spawnLocations.Add(new Vector3(-6, 0, 0));
-            spawnLocations.Add(new Vector3(-2, 0, 0));
-            spawnLocations.Add(new Vector3(2, 0, 0));
-            spawnLocations.Add(new Vector3(-6, 0, 0));
-        }
-        
+        AssignedColour.OnValueChanged += OnColourChanged;
 
 
+        spriteRenderer.color = AssignedColour.Value;
         UpdatePlayerDisplay();
 
+        if (IsServer)
+        {
+            int index = (int)OwnerClientId % playerColours.Length;
 
-        transform.position = spawnLocations[0];
-        RemoveSpawnLocationRpc();
+            transform.position = spawnLocations[index];
+            AssignedColour.Value = playerColours[index];
+        }
 
         if (!IsOwner)
         {
@@ -82,6 +99,11 @@ public class PlayerNetworkData : NetworkBehaviour
     private void OnIntValueChanged(int previousValue, int newValue)
     {
         UpdatePlayerDisplay();
+    }
+
+    private void OnColourChanged(Color32 previousValue, Color32 newValue)
+    {
+        spriteRenderer.color = newValue;
     }
 
     private void UpdatePlayerDisplay()
@@ -121,11 +143,6 @@ public class PlayerNetworkData : NetworkBehaviour
         Score.Value += amount;
     }
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    public void RemoveSpawnLocationRpc()
-    {
-        spawnLocations.RemoveAt(0);
-    }
 
     private void Update()
     {
