@@ -7,22 +7,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class PlayerNetworkData : NetworkBehaviour
 {
-    private static readonly Vector3[] spawnLocations = new Vector3[]
-    {
-        new Vector3(-6, 0, 0),
-        new Vector3(-2, 0, 0),
-        new Vector3(2, 0, 0),
-        new Vector3(6, 0, 0)
-    };
-
-    private static readonly Color32[] playerColours = new Color32[]
-    {
-        new Color32(255, 255, 255, 255), // White
-        new Color32(255, 0, 0, 255),     // Red
-        new Color32(0, 255, 0, 255),     // Green
-        new Color32(0, 0, 255, 255)      // Blue
-    };
-
     [SerializeField] private TMP_Text playerInfoText;
 
     public NetworkVariable<FixedString64Bytes> PlayerName =
@@ -37,13 +21,16 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<Color32> AssignedColour = 
         new NetworkVariable<Color32>(Color.white);
 
+    public NetworkVariable<float> FacingAngle =
+        new NetworkVariable<float>(0f);
 
-    [SerializeField] private GameObject playerBody;
+
+    [SerializeField] private GameObject playerVisual;
     private SpriteRenderer spriteRenderer;
 
     private void Awake()
     {
-        spriteRenderer = playerBody.GetComponent<SpriteRenderer>();
+        spriteRenderer = playerVisual.GetComponent<SpriteRenderer>();
     }
 
     public override void OnNetworkSpawn()
@@ -52,17 +39,20 @@ public class PlayerNetworkData : NetworkBehaviour
         Health.OnValueChanged += OnIntValueChanged;
         Score.OnValueChanged += OnIntValueChanged;
         AssignedColour.OnValueChanged += OnColourChanged;
+        FacingAngle.OnValueChanged += OnFacingAngleChanged;
 
 
         spriteRenderer.color = AssignedColour.Value;
         UpdatePlayerDisplay();
+        ApplyFacingAngle(FacingAngle.Value);
 
-        if (IsServer)
+        if(IsServer)
         {
-            int index = (int)OwnerClientId % playerColours.Length;
+            GameManager.instance.AssignSpawnData(this, out Vector3 targetPosition, out Color32 targetColor);
 
-            transform.position = spawnLocations[index];
-            AssignedColour.Value = playerColours[index];
+            transform.position = targetPosition;
+
+            AssignedColour.Value = targetColor;
         }
 
         if (!IsOwner)
@@ -70,7 +60,8 @@ public class PlayerNetworkData : NetworkBehaviour
             return;
         }
 
-        
+       
+
 
         NetworkGameManager gameManager =
             FindFirstObjectByType<NetworkGameManager>();
@@ -89,6 +80,8 @@ public class PlayerNetworkData : NetworkBehaviour
         PlayerName.OnValueChanged -= OnNameChanged;
         Health.OnValueChanged -= OnIntValueChanged;
         Score.OnValueChanged -= OnIntValueChanged;
+        AssignedColour.OnValueChanged -= OnColourChanged;
+        FacingAngle.OnValueChanged -= OnFacingAngleChanged;
     }
 
     private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -104,6 +97,21 @@ public class PlayerNetworkData : NetworkBehaviour
     private void OnColourChanged(Color32 previousValue, Color32 newValue)
     {
         spriteRenderer.color = newValue;
+    }
+
+    private void OnFacingAngleChanged(float oldAngle, float newAngle)
+    {
+        // The owner already rotates immediately in PlayerController.
+        if (IsOwner)
+            return;
+        ApplyFacingAngle(newAngle);
+    }
+
+    private void ApplyFacingAngle(float angle)
+    {
+        if (playerVisual == null)
+            return;
+        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     private void UpdatePlayerDisplay()
@@ -131,16 +139,20 @@ public class PlayerNetworkData : NetworkBehaviour
         PlayerName.Value = new FixedString64Bytes(value);
     }
 
-    [Rpc(SendTo.Server)]
-    public void TakeDamageRpc(int damage)
+    public void TakeDamage(int damage)
     {
         Health.Value = Mathf.Max(Health.Value - damage, 0);
     }
 
-    [Rpc(SendTo.Server)]
-    public void AddScoreRpc(int amount)
+    public void AddScore(int amount)
     {
         Score.Value += amount;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SetFacingAngleRpc(float angle)
+    {
+        FacingAngle.Value = angle;
     }
 
 
@@ -151,10 +163,10 @@ public class PlayerNetworkData : NetworkBehaviour
             return;
 
         if (Keyboard.current.hKey.wasPressedThisFrame)
-            TakeDamageRpc(10);
+            TakeDamage(10);
 
         if (Keyboard.current.pKey.wasPressedThisFrame)
-            AddScoreRpc(1);
+            AddScore(1);
     }
 
 }

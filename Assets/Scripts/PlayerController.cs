@@ -9,8 +9,12 @@ public class PlayerController : NetworkBehaviour
 
     private Rigidbody2D rb;
 
-    [SerializeField] private GameObject playerBody;
+    [SerializeField] private GameObject playerVisual;
+    [SerializeField] private float aimAngleOffset = -90f;
     [SerializeField] private GameObject localPlayerMarker;
+
+    private PlayerNetworkData networkData;
+    private Vector2 aimInput;
 
     private PlayerControls controls;
     private Vector2 moveInput;
@@ -21,6 +25,7 @@ public class PlayerController : NetworkBehaviour
     {
         controls = new PlayerControls();
         rb = GetComponent<Rigidbody2D>();
+        networkData = GetComponent<PlayerNetworkData>();
     }
 
 
@@ -44,7 +49,7 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (localPlayerMarker != null)
+        if (localPlayerMarker != null )
             localPlayerMarker.SetActive(IsOwner);
 
         if(!IsOwner)
@@ -67,20 +72,19 @@ public class PlayerController : NetworkBehaviour
 
         moveInput = controls.Player.Move.ReadValue<Vector2>();
 
+        aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
-        Plane playerPlane = new Plane(Vector3.back, playerBody.transform.position);
+        float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
 
-        Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(aimInput.x, aimInput.y, distanceFromCamera));
 
- 
-        if (playerPlane.Raycast(ray, out float rayDistance))
-        {
-            Vector3 targetPosition = ray.GetPoint(rayDistance);
-            Vector3 lookDirection = targetPosition - playerBody.transform.position;
-            float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
+        Vector2 direction = (Vector2)mouseWorld - (Vector2)transform.position;
 
-            playerBody.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
-        }
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
+
+        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle + aimAngleOffset);
+
+        networkData.SetFacingAngleRpc(angle);
 
     }
 
@@ -102,4 +106,8 @@ public class PlayerController : NetworkBehaviour
 
         rb.MovePosition(nextPos);
     }
+
+
+
+
 }
