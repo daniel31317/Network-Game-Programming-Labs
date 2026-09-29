@@ -102,9 +102,7 @@ public class PlayerController : NetworkBehaviour
             speed *= 2;
         }
 
-        Vector2 nextPos = rb.position + moveInput * speed * Time.fixedDeltaTime;
-
-        rb.MovePosition(nextPos);
+        rb.linearVelocity = moveInput * speed;
     }
 
 

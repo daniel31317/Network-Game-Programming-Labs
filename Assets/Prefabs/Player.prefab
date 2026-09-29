@@ -1382,8 +1382,6 @@ MonoBehaviour:
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   muzzleFlashPrefab: {fileID: 2566813907243209647, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   firePoint: {fileID: 4106266376379019306}
-  fireInterval: 0.1
-  bulletDamage: 10
   ammoInfoText: {fileID: 7101868637920761417}
   Ammo:
     UpdateTraits:
@@ -1395,6 +1393,16 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 30
+  fireInterval:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  bulletDamage:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
   weaponType: 0
 --- !u!50 &5829305818801496809
 Rigidbody2D:
@@ -1419,7 +1427,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
