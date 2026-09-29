@@ -101,7 +101,6 @@ public class PlayerNetworkData : NetworkBehaviour
 
     private void OnFacingAngleChanged(float oldAngle, float newAngle)
     {
-        // The owner already rotates immediately in PlayerController.
         if (IsOwner)
             return;
         ApplyFacingAngle(newAngle);
@@ -141,11 +140,15 @@ public class PlayerNetworkData : NetworkBehaviour
 
     public void TakeDamage(int damage)
     {
+        if (!IsServer)
+            return;
         Health.Value = Mathf.Max(Health.Value - damage, 0);
     }
 
     public void AddScore(int amount)
     {
+        if (!IsServer)
+            return;
         Score.Value += amount;
     }
 
