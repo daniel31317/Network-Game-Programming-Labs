@@ -82,7 +82,7 @@ public class PlayerController : NetworkBehaviour
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
 
-        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle + aimAngleOffset);
+        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
 
         networkData.SetFacingAngleRpc(angle);
 

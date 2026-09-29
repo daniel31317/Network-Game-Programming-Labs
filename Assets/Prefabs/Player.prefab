@@ -1225,7 +1225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 309721496
+  GlobalObjectIdHash: 472142781
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1364,7 +1364,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   moveSpeed: 5
   playerVisual: {fileID: 9138743987520299267}
-  aimAngleOffset: -45
+  aimAngleOffset: -90
   localPlayerMarker: {fileID: 7903910739988542950}
 --- !u!114 &4199596930873068764
 MonoBehaviour:

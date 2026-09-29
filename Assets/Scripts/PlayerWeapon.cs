@@ -9,8 +9,7 @@ public class PlayerWeapon : NetworkBehaviour
     [SerializeField] private NetworkObject projectilePrefab;
     [SerializeField] private NetworkObject muzzleFlashPrefab;
     [SerializeField] private Transform firePoint;
-    [SerializeField] private float fireInterval = 0.1f;
-    [SerializeField] private float bulletDamage = 10.0f;
+
 
     [SerializeField] private TMP_Text ammoInfoText;
 
@@ -19,6 +18,13 @@ public class PlayerWeapon : NetworkBehaviour
 
     public NetworkVariable<int> MaxAmmo =
     new NetworkVariable<int>(30);
+
+    public NetworkVariable<float> fireInterval =
+    new NetworkVariable<float>(0.0f);
+
+    public NetworkVariable<float> bulletDamage =
+    new NetworkVariable<float>(0.0f);
+
     private PlayerControls controls;
     private float nextFireTime;
 
@@ -36,28 +42,15 @@ public class PlayerWeapon : NetworkBehaviour
     private void Awake()
     {
         controls = new PlayerControls();
-
-        switch(weaponType)
-        {
-            case WeaponType.SMG:
-                bulletDamage = 10.0f;
-                fireInterval = 0.1f;
-                Ammo.Value = 30;
-                MaxAmmo.Value = 30;
-                break;
-            case WeaponType.SNIPER:
-                bulletDamage = 50.0f;
-                fireInterval = 1.0f;
-                Ammo.Value = 5;
-                MaxAmmo.Value = 5;
-                break;
-        }
     }
     public override void OnNetworkSpawn()
     {
         Ammo.OnValueChanged += OnAmmoChange;
         MaxAmmo.OnValueChanged += OnAmmoChange;
 
+        SwitchWeaponRpc(weaponType);
+
+        OnAmmoChange(0, Ammo.Value);
 
         if (IsOwner)
             controls.Player.Enable();
@@ -77,7 +70,7 @@ public class PlayerWeapon : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        if (controls.Player.Reload.IsPressed())
+        if (controls.Player.Reload.WasPressedThisFrame())
         {
             RequestReloadRpc();
         }
@@ -87,11 +80,26 @@ public class PlayerWeapon : NetworkBehaviour
         {
             RequestFireRpc(firePoint.position, firePoint.rotation);
         }
+
+
+        if (controls.Player.SwitchWeapon.WasPressedThisFrame())
+        {
+            if (weaponType == WeaponType.SMG)
+            {
+                weaponType = WeaponType.SNIPER;
+            }
+            else
+            {
+                weaponType = WeaponType.SMG;
+            }
+
+            SwitchWeaponRpc(weaponType);
+        }
     }
 
     public void OnAmmoChange(int previousAmount, int newAmount)
     {
-        ammoInfoText.text = $"{Ammo.Value}/{MaxAmmo.Value}";
+        ammoInfoText.text = $"Ammo: \n {Ammo.Value}/{MaxAmmo.Value}";
     }
 
 
@@ -105,7 +113,7 @@ public class PlayerWeapon : NetworkBehaviour
         if (Ammo.Value <= 0)
             return;
 
-        nextFireTime = Time.time + fireInterval;
+        nextFireTime = Time.time + fireInterval.Value;
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation); 
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
@@ -141,6 +149,28 @@ public class PlayerWeapon : NetworkBehaviour
             return;
 
         Ammo.Value = MaxAmmo.Value;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SwitchWeaponRpc(WeaponType type)
+    {
+        if(!IsServer) return;
+        switch (type)
+        {
+            case WeaponType.SMG:
+                bulletDamage.Value = 10.0f;
+                fireInterval.Value = 0.1f;
+                MaxAmmo.Value = 30;
+                Ammo.Value = 30;
+                break;
+            case WeaponType.SNIPER:
+                bulletDamage.Value = 50.0f;
+                fireInterval.Value = 1.0f;
+                MaxAmmo.Value = 5;
+                Ammo.Value = 5;            
+                break;
+        }
+        OnAmmoChange(0, 0);
     }
 }
 
