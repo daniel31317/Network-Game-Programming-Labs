@@ -18,10 +18,10 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<int> Score =
         new NetworkVariable<int>(0);
 
-    public NetworkVariable<Color32> AssignedColour = 
+    public NetworkVariable<Color32> AssignedColour =
         new NetworkVariable<Color32>(Color.white);
 
-    public NetworkVariable<Vector3> AssignedSpawn = 
+    public NetworkVariable<Vector3> AssignedSpawn =
         new NetworkVariable<Vector3>(Vector3.zero);
 
     public NetworkVariable<float> FacingAngle =
@@ -30,8 +30,19 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<bool> IsAlive =
         new NetworkVariable<bool>(true);
 
+    public NetworkVariable<float> RespawnTime =
+        new NetworkVariable<float>(0f);
+
+    public NetworkVariable<float> InvincibleTime =
+        new NetworkVariable<float>(0f);
+
+
 
     [SerializeField] private GameObject playerVisual;
+
+    [SerializeField] private float respawnDelay = 3f;
+    [SerializeField] private float invincibleDelay = 2f;
+
     private SpriteRenderer spriteRenderer;
 
     private void Awake()
@@ -51,9 +62,10 @@ public class PlayerNetworkData : NetworkBehaviour
 
         spriteRenderer.color = AssignedColour.Value;
         UpdatePlayerDisplay();
+        UpdateAliveDisplay();
         ApplyFacingAngle(FacingAngle.Value);
 
-        if(IsServer)
+        if (IsServer)
         {
             GameManager.instance.AssignSpawnData(this, out Vector3 targetPosition, out Color32 targetColor);
 
@@ -69,7 +81,7 @@ public class PlayerNetworkData : NetworkBehaviour
             return;
         }
 
-       
+
 
 
         NetworkGameManager gameManager =
@@ -119,11 +131,7 @@ public class PlayerNetworkData : NetworkBehaviour
     private void OnAliveChange(bool oldBool, bool newBool)
     {
         UpdatePlayerDisplay();
-
-        if(!newBool)
-        {
-            Debug.Log($"{PlayerName.Value} is now dead on this client");
-        }
+        UpdateAliveDisplay();
     }
 
     private void ApplyFacingAngle(float angle)
@@ -152,6 +160,12 @@ public class PlayerNetworkData : NetworkBehaviour
             status;
     }
 
+    private void UpdateAliveDisplay()
+    {
+        if (playerVisual != null)
+            playerVisual.gameObject.SetActive(IsAlive.Value);
+    }
+
     [Rpc(SendTo.Server)]
     private void SetPlayerNameRpc(FixedString64Bytes newName)
     {
@@ -166,21 +180,70 @@ public class PlayerNetworkData : NetworkBehaviour
         PlayerName.Value = new FixedString64Bytes(value);
     }
 
-    public void TakeDamage(int damage)
+    public bool TakeDamage(int damage)
     {
         if (!IsServer)
-            return;
+            return false;
+
+        if (!IsAlive.Value)
+            return false;
+
+        if (Time.time <= InvincibleTime.Value)
+            return false;
+
         Health.Value = Mathf.Max(Health.Value - damage, 0);
 
-        if(Health.Value == 0)
+        if (Health.Value == 0)
         {
             IsAlive.Value = false;
 
-            Debug.Log($"{PlayerName.Value} has died.");
+            RespawnTime.Value = Time.time + respawnDelay;
+
+            return true;
         }
 
-     
+
+        return false;
+
     }
+
+    [Rpc(SendTo.Server)]
+    private void RespawnRpc()
+    {
+        TeleportPlayerRpc(AssignedSpawn.Value);
+        Health.Value = 100;
+        IsAlive.Value = true;
+        InvincibleTime.Value = Time.time + invincibleDelay;
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void TeleportPlayerRpc(Vector3 position)
+    {
+        transform.position = position;
+    }
+
+    private void UpdateRespawnDisplay()
+    {
+        if (playerInfoText == null)
+            return;
+
+        if (IsAlive.Value)
+            return;
+
+        float remainingTime = RespawnTime.Value - Time.time;
+
+        int secondsRemaining = Mathf.CeilToInt(remainingTime);
+
+        secondsRemaining = Mathf.Max(secondsRemaining, 0);
+
+        playerInfoText.text =
+         $"{PlayerName.Value}\n" +
+         $"HP: {Health.Value}\n" +
+         $"Score: {Score.Value}\n" +
+         $"DEAD\n" +
+         $"Respawn in {secondsRemaining}";
+    }
+
 
     public void AddScore(int amount)
     {
@@ -198,15 +261,19 @@ public class PlayerNetworkData : NetworkBehaviour
 
     private void Update()
     {
-        // TEMPORARY LAB TEST CODE 
-        if (!IsOwner)
+
+        if(!IsAlive.Value)
+ {
+            UpdateRespawnDisplay();
+        }
+
+        if (!IsServer)
             return;
 
-        if (Keyboard.current.hKey.wasPressedThisFrame)
-            TakeDamage(10);
-
-        if (Keyboard.current.pKey.wasPressedThisFrame)
-            AddScore(1);
+        if (!IsAlive.Value && Time.time >= RespawnTime.Value)
+        {
+            RespawnRpc();
+        }
     }
 
 }

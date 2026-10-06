@@ -459,7 +459,7 @@ Transform:
   m_LocalScale: {x: 1.05, y: 1.05, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1884439528521144033}
+  m_Father: {fileID: 5500464862879228667}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2977401539304654368
 SpriteRenderer:
@@ -1207,7 +1207,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6090743451661217740}
   - {fileID: 5500464862879228667}
   - {fileID: 866184320310343126}
   - {fileID: 2958990158152699092}
@@ -1225,7 +1224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 472142781
+  GlobalObjectIdHash: 309721496
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1343,11 +1342,21 @@ MonoBehaviour:
     m_InternalValue:
       serializedVersion: 2
       rgba: 4294967295
+  AssignedSpawn:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: {x: 0, y: 0, z: 0}
   FacingAngle:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  IsAlive:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
   playerVisual: {fileID: 9138743987520299267}
 --- !u!114 &9178695729873215705
 MonoBehaviour:
@@ -1560,6 +1569,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 6090743451661217740}
   - {fileID: 66575324772694170}
   - {fileID: 5614328437205366551}
   - {fileID: 3535279015928029410}
