@@ -40,11 +40,11 @@ public class NetworkProjectile : NetworkBehaviour
         if (target.OwnerClientId == shooterClientId)
             return;
 
-        if(target.TakeDamage(damage))
+
+        PlayerNetworkData shooter = FindShooter();
+
+        if (target.TakeDamage(damage, shooter))
         {
-
-            PlayerNetworkData shooter = FindShooter();
-
             if (shooter != null)
                 shooter.AddScore(1);
         }

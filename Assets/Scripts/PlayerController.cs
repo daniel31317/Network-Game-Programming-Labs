@@ -26,13 +26,13 @@ public class PlayerController : NetworkBehaviour
         controls = new PlayerControls();
         rb = GetComponent<Rigidbody2D>();
         networkData = GetComponent<PlayerNetworkData>();
+        mainCamera = Camera.main;
     }
 
 
     private void OnEnable()
     {
         controls.Player.Enable();
-        mainCamera = Camera.main;
     }
 
 

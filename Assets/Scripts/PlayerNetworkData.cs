@@ -180,7 +180,7 @@ public class PlayerNetworkData : NetworkBehaviour
         PlayerName.Value = new FixedString64Bytes(value);
     }
 
-    public bool TakeDamage(int damage)
+    public bool TakeDamage(int damage, PlayerNetworkData shooter)
     {
         if (!IsServer)
             return false;
@@ -199,6 +199,8 @@ public class PlayerNetworkData : NetworkBehaviour
 
             RespawnTime.Value = Time.time + respawnDelay;
 
+            UpdateCameraFollowTargetClientRpc(shooter.GetComponent<NetworkObject>());
+
             return true;
         }
 
@@ -214,12 +216,30 @@ public class PlayerNetworkData : NetworkBehaviour
         Health.Value = 100;
         IsAlive.Value = true;
         InvincibleTime.Value = Time.time + invincibleDelay;
+        UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
     }
+
 
     [Rpc(SendTo.Owner)]
     private void TeleportPlayerRpc(Vector3 position)
     {
         transform.position = position;
+    }
+
+
+
+    [Rpc(SendTo.Owner)]
+    private void UpdateCameraFollowTargetClientRpc(NetworkObjectReference followNetworkObjectRef)
+    {
+        CameraFollow cam = Camera.main.gameObject.GetComponent<CameraFollow>();
+
+        if (cam != null)
+        {
+            if (followNetworkObjectRef.TryGet(out NetworkObject netObject))
+            {
+                cam.SetTarget(netObject.transform);
+            }
+        }
     }
 
     private void UpdateRespawnDisplay()
