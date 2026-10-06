@@ -2,7 +2,7 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-public class NetworkMuzzleFlash : MonoBehaviour
+public class MuzzleFlash : MonoBehaviour
 {
     [SerializeField] private float lifetime = 0.2f;
     private float despawnTime;

@@ -22,8 +22,8 @@ public class PlayerWeapon : NetworkBehaviour
     public NetworkVariable<float> fireInterval =
     new NetworkVariable<float>(0.0f);
 
-    public NetworkVariable<float> bulletDamage =
-    new NetworkVariable<float>(0.0f);
+    public NetworkVariable<int> bulletDamage =
+    new NetworkVariable<int>(10);
 
     private PlayerControls controls;
     private float nextFireTime;
@@ -117,7 +117,7 @@ public class PlayerWeapon : NetworkBehaviour
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation); 
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId);
+        projectileData.Initialise(OwnerClientId, bulletDamage.Value);
 
         SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
 
@@ -129,7 +129,7 @@ public class PlayerWeapon : NetworkBehaviour
     private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
-        NetworkMuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<NetworkMuzzleFlash>();
+        MuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<MuzzleFlash>();
         muzzleFlashData.SetFirePoint(firePoint);
     }
 
@@ -164,13 +164,13 @@ public class PlayerWeapon : NetworkBehaviour
         switch (type)
         {
             case WeaponType.SMG:
-                bulletDamage.Value = 10.0f;
+                bulletDamage.Value = 10;
                 fireInterval.Value = 0.1f;
                 MaxAmmo.Value = 30;
                 Ammo.Value = 30;
                 break;
             case WeaponType.SNIPER:
-                bulletDamage.Value = 50.0f;
+                bulletDamage.Value = 50;
                 fireInterval.Value = 1.0f;
                 MaxAmmo.Value = 5;
                 Ammo.Value = 5;            

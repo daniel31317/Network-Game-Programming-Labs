@@ -21,6 +21,9 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<Color32> AssignedColour = 
         new NetworkVariable<Color32>(Color.white);
 
+    public NetworkVariable<Vector3> AssignedSpawn = 
+        new NetworkVariable<Vector3>(Vector3.zero);
+
     public NetworkVariable<float> FacingAngle =
         new NetworkVariable<float>(0f);
 
@@ -51,6 +54,8 @@ public class PlayerNetworkData : NetworkBehaviour
             GameManager.instance.AssignSpawnData(this, out Vector3 targetPosition, out Color32 targetColor);
 
             transform.position = targetPosition;
+
+            AssignedSpawn.Value = targetPosition;
 
             AssignedColour.Value = targetColor;
         }

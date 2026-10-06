@@ -7,6 +7,7 @@ public class NetworkProjectile : NetworkBehaviour
 
     [SerializeField] private float speed = 10f;
     [SerializeField] private float lifetime = 2f;
+    private int damage = 10;
 
     private ulong shooterClientId;
     private float despawnTime;
@@ -39,7 +40,8 @@ public class NetworkProjectile : NetworkBehaviour
         if (target.OwnerClientId == shooterClientId)
             return;
 
-        target.TakeDamage(10);
+        target.TakeDamage(damage);
+
         PlayerNetworkData shooter = FindShooter();
         if (shooter != null)
             shooter.AddScore(1);
@@ -60,11 +62,12 @@ public class NetworkProjectile : NetworkBehaviour
     }
 
 
-    public void Initialise(ulong clientId)
+    public void Initialise(ulong clientId, int bulletDamage)
     {
         if (!IsServer)
             return;
         shooterClientId = clientId;
+        damage = bulletDamage;
     }
 
 }
