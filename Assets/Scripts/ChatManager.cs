@@ -13,6 +13,8 @@ public class ChatManager : NetworkBehaviour
 
     private List<GameObject> chatHistory = new List<GameObject>();
 
+    [SerializeField] private float scrollSpeed = 50f;
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
@@ -34,6 +36,31 @@ public class ChatManager : NetworkBehaviour
                 }
             }
         }
+
+
+        if(chatHistory.Count > 5)
+        {
+            float scrollDelta = Input.mouseScrollDelta.y;
+
+            chatParent.localPosition += new Vector3(0, scrollDelta * scrollSpeed * Time.deltaTime, 0);
+
+            int extraBoxes = chatHistory.Count - 5;
+
+            float upperLimit = -extraBoxes * 50;
+
+            if (chatParent.localPosition.y > 0)
+            {
+                chatParent.localPosition = Vector3.zero;
+            }
+            else if (chatParent.localPosition.y < upperLimit)
+            {
+                chatParent.localPosition = new Vector3(0, upperLimit, 0);
+            }
+        }
+
+     
+
+
     }
 
 
