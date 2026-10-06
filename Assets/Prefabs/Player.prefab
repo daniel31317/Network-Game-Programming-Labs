@@ -1380,7 +1380,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
-  muzzleFlashPrefab: {fileID: 2566813907243209647, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
+  muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   firePoint: {fileID: 4106266376379019306}
   ammoInfoText: {fileID: 7101868637920761417}
   Ammo:

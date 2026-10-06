@@ -7,7 +7,7 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 public class PlayerWeapon : NetworkBehaviour
 {
     [SerializeField] private NetworkObject projectilePrefab;
-    [SerializeField] private NetworkObject muzzleFlashPrefab;
+    [SerializeField] private GameObject muzzleFlashPrefab;
     [SerializeField] private Transform firePoint;
 
 
@@ -119,12 +119,18 @@ public class PlayerWeapon : NetworkBehaviour
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId);
 
-        NetworkObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
-        muzzleFlash.Spawn();
-        NetworkMuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<NetworkMuzzleFlash>();
-        muzzleFlashData.SetFirePoint(firePoint);
+        SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
 
         ShootBullet();
+    }
+
+
+    [ClientRpc]
+    private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
+        NetworkMuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<NetworkMuzzleFlash>();
+        muzzleFlashData.SetFirePoint(firePoint);
     }
 
 
