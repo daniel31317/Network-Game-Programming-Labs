@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -10,11 +11,31 @@ public class ChatManager : NetworkBehaviour
 
     [SerializeField] private TMP_InputField ChatInputField;
 
+    private List<GameObject> chatHistory = new List<GameObject>();
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
     }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            if (!ChatInputField.isFocused)
+            {
+                ChatInputField.ActivateInputField();
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(ChatInputField.text))
+                {
+                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+                }
+            }
+        }
+    }
+
 
     public void SendChatMessage()
     {
@@ -26,6 +47,14 @@ public class ChatManager : NetworkBehaviour
 
         if (ChatInputField.text == "" || ChatInputField.text == null)
             return;
+
+        bool hitEnter = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+
+        if (!hitEnter)
+        {
+            ChatInputField.text = "";
+            return;
+        }
 
         ulong localPlayerId = NetworkManager.Singleton.LocalClientId;
 
@@ -43,11 +72,6 @@ public class ChatManager : NetworkBehaviour
         ChatInputField.text = "";
 
         ChatInputField.DeactivateInputField();
-
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-        {
-            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-        }
 
     }
 
@@ -67,12 +91,27 @@ public class ChatManager : NetworkBehaviour
         GameObject chatMsgObj = Instantiate(ChatMsgPrefab);
 
         chatMsgObj.transform.SetParent(chatParent);
-        chatMsgObj.transform.localPosition = new Vector3(0, -95, 0);
         chatMsgObj.transform.localScale = Vector3.one;
 
         ChatMessage msg = chatMsgObj.GetComponent<ChatMessage>();
 
         msg.GetChatText().text = formattedMsg;
+
+        chatHistory.Add(chatMsgObj);
+
+        UpdateChatPositions();
+    }
+
+
+    private void UpdateChatPositions()
+    {
+        Vector3 startPos = new Vector3(0, -100, 0);   
+
+        for (int i = chatHistory.Count - 1; i >= 0; i--)
+        {
+            chatHistory[i].transform.localPosition = startPos;
+            startPos.y += 50;
+        }
     }
 
 }
