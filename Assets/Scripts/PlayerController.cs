@@ -77,6 +77,12 @@ public class PlayerController : NetworkBehaviour
             return;
         }
 
+        if (networkData.IsTyping.Value)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
+
         moveInput = controls.Player.Move.ReadValue<Vector2>();
 
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
@@ -103,7 +109,17 @@ public class PlayerController : NetworkBehaviour
         }
 
         if (!networkData.IsAlive.Value)
+        {
+            rb.linearVelocity = Vector2.zero;
             return;
+        }
+
+        if (networkData.IsTyping.Value)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+            
 
 
         float speed = moveSpeed;

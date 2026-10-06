@@ -76,6 +76,9 @@ public class PlayerWeapon : NetworkBehaviour
         if(!networkData.IsAlive.Value)
             return;
 
+        if (networkData.IsTyping.Value)
+            return;
+
         if (controls.Player.Reload.WasPressedThisFrame())
         {
             RequestReloadRpc();

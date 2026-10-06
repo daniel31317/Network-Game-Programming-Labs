@@ -36,6 +36,9 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<float> InvincibleTime =
         new NetworkVariable<float>(0f);
 
+    public NetworkVariable<bool> IsTyping =
+        new NetworkVariable<bool>(false);
+
 
 
     [SerializeField] private GameObject playerVisual;
@@ -226,6 +229,12 @@ public class PlayerNetworkData : NetworkBehaviour
         transform.position = position;
     }
 
+
+    [Rpc(SendTo.Server)]
+    public void UpdateTypingStatusRpc(bool isTyping)
+    {
+        IsTyping.Value = isTyping;
+    }
 
 
     [Rpc(SendTo.Owner)]

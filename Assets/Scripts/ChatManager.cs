@@ -103,14 +103,18 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
 
-
-        FixedString64Bytes name = client.PlayerObject.GetComponent<PlayerNetworkData>().PlayerName.Value;
+        PlayerNetworkData playerNetworkData = client.PlayerObject.GetComponent<PlayerNetworkData>();
+    
+        FixedString64Bytes name = playerNetworkData.PlayerName.Value;
 
         SendChatMessageRpc(ChatInputField.text, name);
 
         ChatInputField.text = "";
 
         ChatInputField.DeactivateInputField();
+
+
+        
 
     }
 
@@ -168,6 +172,31 @@ public class ChatManager : NetworkBehaviour
                 startPos.y += (backgroudnHeight / 2 + backgroudnHeightNew / 2);
             }
         }
+    }
+
+
+
+    public void OnChatInputFieldSelected()
+    {
+        ulong localPlayerId = NetworkManager.Singleton.LocalClientId;
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(localPlayerId, out NetworkClient client))
+            return;
+        if (client.PlayerObject == null)
+            return;
+        PlayerNetworkData playerNetworkData = client.PlayerObject.GetComponent<PlayerNetworkData>();
+        playerNetworkData.UpdateTypingStatusRpc(true);
+    }
+
+    public void OnChatInputFieldDeselected()
+    {
+        ulong localPlayerId = NetworkManager.Singleton.LocalClientId;
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(localPlayerId, out NetworkClient client))
+            return;
+        if (client.PlayerObject == null)
+            return;
+        PlayerNetworkData playerNetworkData = client.PlayerObject.GetComponent<PlayerNetworkData>();
+
+        playerNetworkData.UpdateTypingStatusRpc(false);
     }
 
 }
