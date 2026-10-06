@@ -10,6 +10,8 @@ public class PlayerWeapon : NetworkBehaviour
     [SerializeField] private GameObject muzzleFlashPrefab;
     [SerializeField] private Transform firePoint;
 
+    private PlayerNetworkData networkData;
+
 
     [SerializeField] private TMP_Text ammoInfoText;
 
@@ -42,6 +44,7 @@ public class PlayerWeapon : NetworkBehaviour
     private void Awake()
     {
         controls = new PlayerControls();
+        networkData = GetComponent<PlayerNetworkData>();
     }
     public override void OnNetworkSpawn()
     {
@@ -68,6 +71,9 @@ public class PlayerWeapon : NetworkBehaviour
     private void Update()
     {
         if (!IsOwner)
+            return;
+
+        if(!networkData.IsAlive.Value)
             return;
 
         if (controls.Player.Reload.WasPressedThisFrame())
@@ -107,6 +113,10 @@ public class PlayerWeapon : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RequestFireRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
+
+        if (!networkData.IsAlive.Value)
+            return;
+
         if (Time.time < nextFireTime)
             return;
 

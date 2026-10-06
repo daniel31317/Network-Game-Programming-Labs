@@ -27,6 +27,9 @@ public class PlayerNetworkData : NetworkBehaviour
     public NetworkVariable<float> FacingAngle =
         new NetworkVariable<float>(0f);
 
+    public NetworkVariable<bool> IsAlive =
+        new NetworkVariable<bool>(true);
+
 
     [SerializeField] private GameObject playerVisual;
     private SpriteRenderer spriteRenderer;
@@ -43,6 +46,7 @@ public class PlayerNetworkData : NetworkBehaviour
         Score.OnValueChanged += OnIntValueChanged;
         AssignedColour.OnValueChanged += OnColourChanged;
         FacingAngle.OnValueChanged += OnFacingAngleChanged;
+        IsAlive.OnValueChanged += OnAliveChange;
 
 
         spriteRenderer.color = AssignedColour.Value;
@@ -87,6 +91,7 @@ public class PlayerNetworkData : NetworkBehaviour
         Score.OnValueChanged -= OnIntValueChanged;
         AssignedColour.OnValueChanged -= OnColourChanged;
         FacingAngle.OnValueChanged -= OnFacingAngleChanged;
+        IsAlive.OnValueChanged -= OnAliveChange;
     }
 
     private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -111,6 +116,16 @@ public class PlayerNetworkData : NetworkBehaviour
         ApplyFacingAngle(newAngle);
     }
 
+    private void OnAliveChange(bool oldBool, bool newBool)
+    {
+        UpdatePlayerDisplay();
+
+        if(!newBool)
+        {
+            Debug.Log($"{PlayerName.Value} is now dead on this client");
+        }
+    }
+
     private void ApplyFacingAngle(float angle)
     {
         if (playerVisual == null)
@@ -123,10 +138,18 @@ public class PlayerNetworkData : NetworkBehaviour
         if (playerInfoText == null)
             return;
 
+        string status = "Alive";
+
+        if (!IsAlive.Value)
+        {
+            status = "Dead";
+        }
+
         playerInfoText.text =
             $"{PlayerName.Value}\n" +
             $"HP: {Health.Value}\n" +
-            $"Score: {Score.Value}";
+            $"Score: {Score.Value}\n" +
+            status;
     }
 
     [Rpc(SendTo.Server)]
@@ -148,6 +171,15 @@ public class PlayerNetworkData : NetworkBehaviour
         if (!IsServer)
             return;
         Health.Value = Mathf.Max(Health.Value - damage, 0);
+
+        if(Health.Value == 0)
+        {
+            IsAlive.Value = false;
+
+            Debug.Log($"{PlayerName.Value} has died.");
+        }
+
+     
     }
 
     public void AddScore(int amount)
