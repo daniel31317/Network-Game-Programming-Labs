@@ -13,7 +13,7 @@ public class ChatManager : NetworkBehaviour
 
     private List<GameObject> chatHistory = new List<GameObject>();
 
-    [SerializeField] private float scrollSpeed = 50f;
+    [SerializeField] private float scrollSpeed = 5000f;
 
     public override void OnNetworkSpawn()
     {
@@ -37,26 +37,38 @@ public class ChatManager : NetworkBehaviour
             }
         }
 
-
-        if(chatHistory.Count > 5)
+        if (chatHistory.Count == 0)
         {
-            float scrollDelta = Input.mouseScrollDelta.y;
-
-            chatParent.localPosition += new Vector3(0, scrollDelta * scrollSpeed * Time.deltaTime, 0);
-
-            int extraBoxes = chatHistory.Count - 5;
-
-            float upperLimit = -extraBoxes * 50;
-
-            if (chatParent.localPosition.y > 0)
-            {
-                chatParent.localPosition = Vector3.zero;
-            }
-            else if (chatParent.localPosition.y < upperLimit)
-            {
-                chatParent.localPosition = new Vector3(0, upperLimit, 0);
-            }
+            return;
         }
+
+        float scrollDelta = -Input.mouseScrollDelta.y;
+
+        chatParent.localPosition += new Vector3(0, scrollDelta * scrollSpeed * Time.deltaTime, 0);
+
+        float upperLimit = 0f;
+
+        for (int i = 0 ; i < chatHistory.Count; i++)
+        {
+            upperLimit += chatHistory[i].GetComponent<ChatMessage>().GetBackground().sizeDelta.y;
+        }
+
+        if(upperLimit >= 250f)
+        {
+            upperLimit -= 250f;
+        }
+        
+        upperLimit = -upperLimit;
+
+        if (chatParent.localPosition.y > 0)
+        {
+            chatParent.localPosition = Vector3.zero;
+        }     
+        else if (chatParent.localPosition.y < upperLimit)
+        {
+            chatParent.localPosition = new Vector3(0, upperLimit, 0);
+        }
+        
 
      
 
@@ -122,22 +134,39 @@ public class ChatManager : NetworkBehaviour
 
         ChatMessage msg = chatMsgObj.GetComponent<ChatMessage>();
 
-        msg.GetChatText().text = formattedMsg;
+        TMP_Text myTextMeshPro = msg.GetChatText();
+
+        myTextMeshPro.text = formattedMsg;
+
+        myTextMeshPro.ForceMeshUpdate(forceTextReparsing: true);
+
+        int totalLines = myTextMeshPro.textInfo.lineCount;
+
+        msg.GetBackground().sizeDelta = new Vector2(msg.GetBackground().sizeDelta.x, (totalLines + 1) * 25);
 
         chatHistory.Add(chatMsgObj);
 
-        UpdateChatPositions();
+        UpdateChatPositions(totalLines);
     }
 
 
-    private void UpdateChatPositions()
+    private void UpdateChatPositions(int numberOfLines)
     {
-        Vector3 startPos = new Vector3(0, -100, 0);   
+        Vector3 startPos = new Vector3(0, -100 + ((numberOfLines - 1) * 12.5f), 0);   
 
         for (int i = chatHistory.Count - 1; i >= 0; i--)
         {
             chatHistory[i].transform.localPosition = startPos;
-            startPos.y += 50;
+            if(i - 1 >= 0)
+            {
+                ChatMessage msg = chatHistory[i].GetComponent<ChatMessage>();
+                ChatMessage msgNew = chatHistory[i - 1].GetComponent<ChatMessage>();
+
+                float backgroudnHeight = msg.GetBackground().sizeDelta.y;
+                float backgroudnHeightNew = msgNew.GetBackground().sizeDelta.y;
+
+                startPos.y += (backgroudnHeight / 2 + backgroudnHeightNew / 2);
+            }
         }
     }
 
