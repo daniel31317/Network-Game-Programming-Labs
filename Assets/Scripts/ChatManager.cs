@@ -107,7 +107,7 @@ public class ChatManager : NetworkBehaviour
     
         FixedString64Bytes name = playerNetworkData.PlayerName.Value;
 
-        SendChatMessageRpc(ChatInputField.text, name);
+        SendChatMessageRpc(ChatInputField.text, name, playerNetworkData.AssignedColour.Value);
 
         ChatInputField.text = "";
 
@@ -120,16 +120,16 @@ public class ChatManager : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    private void SendChatMessageRpc(string msg, FixedString64Bytes playerName)
+    private void SendChatMessageRpc(string msg, FixedString64Bytes playerName, Color32 txtColour)
     {
         string formattedMsg = $"{playerName}: " + msg;
 
-        RecieveChatMessageClientRpc(formattedMsg);   
+        RecieveChatMessageClientRpc(formattedMsg, txtColour);   
     }
 
 
     [Rpc(SendTo.Everyone)]
-    private void RecieveChatMessageClientRpc(string formattedMsg)
+    private void RecieveChatMessageClientRpc(string formattedMsg, Color32 txtColour)
     {
         GameObject chatMsgObj = Instantiate(ChatMsgPrefab);
 
@@ -141,6 +141,8 @@ public class ChatManager : NetworkBehaviour
         TMP_Text myTextMeshPro = msg.GetChatText();
 
         myTextMeshPro.text = formattedMsg;
+
+        myTextMeshPro.color = (Color)txtColour;
 
         myTextMeshPro.ForceMeshUpdate(forceTextReparsing: true);
 
