@@ -191,7 +191,7 @@ public class PlayerNetworkData : NetworkBehaviour
         if (!IsAlive.Value)
             return false;
 
-        if (Time.time <= InvincibleTime.Value)
+        if ((float)NetworkManager.ServerTime.Time <= InvincibleTime.Value)
             return false;
 
         Health.Value = Mathf.Max(Health.Value - damage, 0);
@@ -200,7 +200,7 @@ public class PlayerNetworkData : NetworkBehaviour
         {
             IsAlive.Value = false;
 
-            RespawnTime.Value = Time.time + respawnDelay;
+            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
 
             UpdateCameraFollowTargetClientRpc(shooter.GetComponent<NetworkObject>());
 
@@ -218,7 +218,7 @@ public class PlayerNetworkData : NetworkBehaviour
         TeleportPlayerRpc(AssignedSpawn.Value);
         Health.Value = 100;
         IsAlive.Value = true;
-        InvincibleTime.Value = Time.time + invincibleDelay;
+        InvincibleTime.Value = (float)NetworkManager.ServerTime.Time + invincibleDelay;
         UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
     }
 
@@ -259,7 +259,7 @@ public class PlayerNetworkData : NetworkBehaviour
         if (IsAlive.Value)
             return;
 
-        float remainingTime = RespawnTime.Value - Time.time;
+        float remainingTime = RespawnTime.Value - (float)NetworkManager.ServerTime.Time;
 
         int secondsRemaining = Mathf.CeilToInt(remainingTime);
 
@@ -299,7 +299,7 @@ public class PlayerNetworkData : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if (!IsAlive.Value && Time.time >= RespawnTime.Value)
+        if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime.Value)
         {
             RespawnRpc();
         }

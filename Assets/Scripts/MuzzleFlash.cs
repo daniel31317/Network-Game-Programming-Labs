@@ -16,6 +16,13 @@ public class MuzzleFlash : MonoBehaviour
 
     private void Update()
     {
+        //check for bullets being shot whilst disconnecting or the firepoint not existing
+        if (!firePoint)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+
         transform.position = firePoint.position;
 
         if (Time.time >= despawnTime)
