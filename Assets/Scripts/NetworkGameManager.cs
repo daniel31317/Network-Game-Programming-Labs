@@ -1,13 +1,34 @@
 using Assets.Scripts;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 
 public class NetworkGameManager : MonoBehaviour
 {
+
+    private static readonly Vector3[] spawnLocations = new Vector3[]
+    {
+        new Vector3(-6, 0, 0),
+        new Vector3(-2, 0, 0),
+        new Vector3(2, 0, 0),
+        new Vector3(6, 0, 0)
+    };
+
+    private static readonly Color32[] playerColours = new Color32[]
+{
+        new Color32(255, 255, 255, 255), //White
+        new Color32(255, 0, 0, 255),     //Red
+        new Color32(0, 255, 0, 255),     //Green
+        new Color32(0, 0, 255, 255)      //Blue
+};
+
+
+    private string sessionId;
     public static NetworkGameManager instance;
 
     private void Awake()
@@ -16,6 +37,8 @@ public class NetworkGameManager : MonoBehaviour
         {
             instance = this;
         }
+
+        sessionId = Guid.NewGuid().ToString();
     }
 
 
@@ -27,6 +50,9 @@ public class NetworkGameManager : MonoBehaviour
     private Dictionary<ulong, PlayerData> connectedPlayers =
             new Dictionary<ulong, PlayerData>();
 
+    private Dictionary<string, PlayerData> savedSessions =
+            new Dictionary<string, PlayerData>();
+
     public void StartHost()
     {
         NetworkManager.Singleton.StartHost();
@@ -34,6 +60,7 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
         inGameCanvas.gameObject.SetActive(true);
+        savedSessions.Clear();
     }
 
     public void StartClient()
@@ -64,26 +91,47 @@ public class NetworkGameManager : MonoBehaviour
         newPlayer.Score = 0;
         newPlayer.Kills = 0;
         newPlayer.Deaths = 0;
+        int spawnIndex = (int)clientId % 4;
+        newPlayer.spawnLocation = spawnLocations[spawnIndex];
+        newPlayer.colour = playerColours[spawnIndex];
 
         connectedPlayers.TryAdd(clientId, newPlayer);
+
+        //update the position and colour
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            PlayerNetworkData networkData =
+            client.PlayerObject?.GetComponent<PlayerNetworkData>();
+            if (networkData != null)
+                networkData.RestorePlayerData(newPlayer);
+        }
 
         PlayerData player = connectedPlayers[clientId];
         Debug.Log($"Player {player.PlayerName} registered. " +
         $"Total players: {connectedPlayers.Count}");
     }
+
+
     private void HandleClientDisconnected(ulong clientId)
     {
         if (!NetworkManager.Singleton.IsServer) return;
-        menuCanvas.gameObject.SetActive(true);
-        inGameCanvas.gameObject.SetActive(false);
+        if (connectedPlayers.TryGetValue(clientId, out PlayerData player))
+        {
+            if (!string.IsNullOrEmpty(player.SessionId))
+            {
+                savedSessions[player.SessionId] = player;
+                Debug.Log($"Saved session for {player.PlayerName}, " +
+                $"Score: {player.Score}");
+            }
 
-        if (connectedPlayers.Remove(clientId))
-            Debug.Log($"Player {clientId} removed. " +
-            $"Connected: {connectedPlayers.Count}");
+        connectedPlayers.Remove(clientId);
+            Debug.Log($"Player {player.PlayerName} disconnected. " +
+            $"Connected players: {connectedPlayers.Count}");
+        }
     }
 
 
-    public void UpdatePlayerRecord(ulong clientId, string playerName, int score)
+    public void UpdatePlayerRecord(ulong clientId, string playerName, int score, Vector3 spawnLocation, Color32 colour)
     {
         if (!NetworkManager.Singleton.IsServer) return;
         if (!connectedPlayers.TryGetValue(clientId, out PlayerData player))
@@ -93,8 +141,52 @@ public class NetworkGameManager : MonoBehaviour
         }
         player.PlayerName = playerName;
         player.Score = score;
+        player.spawnLocation = spawnLocation;
+        player.colour = colour;
         Debug.Log($"Updated player {clientId}: " +
         $"{player.PlayerName}, Score: {player.Score}");
+    }
+
+    public bool TryGetSavedSession(string sessionId, out PlayerData player)
+    {
+        return savedSessions.TryGetValue(sessionId, out player);
+    }
+
+    public void RegisterPlayerSession(ulong clientId, string sessionId, Vector3 spawnLocation, Color32 colour)
+    {
+        if (!NetworkManager.Singleton.IsServer) return;
+        if (!connectedPlayers.TryGetValue(clientId, out PlayerData player))
+        {
+            player = new PlayerData();
+            connectedPlayers.Add(clientId, player);
+        }
+
+        player.SessionId = sessionId;
+
+        if (savedSessions.TryGetValue(sessionId, out PlayerData savedPlayer))
+        {
+            player.PlayerName = savedPlayer.PlayerName;
+            player.Score = savedPlayer.Score;
+            player.Kills = savedPlayer.Kills;
+            player.Deaths = savedPlayer.Deaths;
+            player.spawnLocation = savedPlayer.spawnLocation;
+            player.colour = savedPlayer.colour;
+            Debug.Log($"Found returning player: {player.PlayerName}, " +
+            $"Saved Score: {player.Score}");
+        }
+        else
+        {
+            Debug.Log($"New player session registered: {sessionId}");
+        }
+
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            PlayerNetworkData networkData =
+            client.PlayerObject?.GetComponent<PlayerNetworkData>();
+            if (networkData != null)
+                networkData.RestorePlayerData(savedPlayer);
+        }
     }
 
     public void StopConnection()
@@ -109,6 +201,11 @@ public class NetworkGameManager : MonoBehaviour
     public string GetPlayerName()
     {
         return playerNameInput.text;
+    }
+
+    public string GetSessionId()
+    {
+        return sessionId;
     }
 
 

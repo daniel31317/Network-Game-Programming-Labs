@@ -1,3 +1,4 @@
+using Assets.Scripts;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -6,21 +7,6 @@ using UnityEngine;
 
 public class PlayerNetworkData : NetworkBehaviour
 {
-    private static readonly Vector3[] spawnLocations = new Vector3[]
-    {
-        new Vector3(-6, 0, 0),
-        new Vector3(-2, 0, 0),
-        new Vector3(2, 0, 0),
-        new Vector3(6, 0, 0)
-    };
-
-    private static readonly Color32[] playerColours = new Color32[]
-    {
-        new Color32(255, 255, 255, 255), //White
-        new Color32(255, 0, 0, 255),     //Red
-        new Color32(0, 255, 0, 255),     //Green
-        new Color32(0, 0, 255, 255)      //Blue
-    };
 
     [SerializeField] private TMP_Text playerInfoText;
 
@@ -77,23 +63,13 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged += OnColourChanged;
         FacingAngle.OnValueChanged += OnFacingAngleChanged;
         IsAlive.OnValueChanged += OnAliveChange;
+        AssignedColour.OnValueChanged += OnAssignedColourChanged;
 
-
-        spriteRenderer.color = AssignedColour.Value;
         UpdatePlayerDisplay();
         UpdateAliveDisplay();
         ApplyFacingAngle(FacingAngle.Value);
 
-        if(IsServer)
-        {
-            int spawnIndex = (int)OwnerClientId % 4;
-
-            transform.position = spawnLocations[spawnIndex];
-
-            AssignedSpawn.Value = spawnLocations[spawnIndex];
-
-            AssignedColour.Value = playerColours[spawnIndex];
-        }
+       
 
         if (!IsOwner)
         {
@@ -112,6 +88,8 @@ public class PlayerNetworkData : NetworkBehaviour
             requestedName = $"Player {OwnerClientId}";
 
         SetPlayerNameRpc(new FixedString64Bytes(requestedName));
+
+        RegisterSessionRpc(new FixedString64Bytes(gameManager.GetSessionId()));
     }
 
 
@@ -123,6 +101,7 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged -= OnColourChanged;
         FacingAngle.OnValueChanged -= OnFacingAngleChanged;
         IsAlive.OnValueChanged -= OnAliveChange;
+        AssignedColour.OnValueChanged -= OnAssignedColourChanged;
     }
 
     private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -145,6 +124,13 @@ public class PlayerNetworkData : NetworkBehaviour
         if (IsOwner)
             return;
         ApplyFacingAngle(newAngle);
+    }
+
+    private void OnAssignedColourChanged(Color32 oldColour, Color32 newColour)
+    {
+        if (IsOwner)
+            return;
+        spriteRenderer.color = newColour;
     }
 
     private void OnAliveChange(bool oldBool, bool newBool)
@@ -192,9 +178,19 @@ public class PlayerNetworkData : NetworkBehaviour
 
         if (gameManager == null) return;
 
-        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value);
+        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value, AssignedSpawn.Value, AssignedColour.Value);
     }
 
+    [Rpc(SendTo.Server)]
+    private void RegisterSessionRpc(FixedString64Bytes sessionId)
+    {
+        NetworkGameManager gameManager =
+        FindFirstObjectByType<NetworkGameManager>();
+
+        if (gameManager == null) return;
+
+        gameManager.RegisterPlayerSession(OwnerClientId, sessionId.ToString(), AssignedSpawn.Value, AssignedColour.Value);
+    }
 
 
     [Rpc(SendTo.Server)]
@@ -304,11 +300,22 @@ public class PlayerNetworkData : NetworkBehaviour
     }
 
 
+    public void RestorePlayerData(PlayerData data)
+    {
+        if (!IsServer) return;
+        Score.Value = data.Score;
+        transform.position = data.spawnLocation;
+        AssignedSpawn.Value = data.spawnLocation;
+        AssignedColour.Value = data.colour;
+    }
+
     public void AddScore(int amount)
     {
         if (!IsServer)
             return;
         Score.Value += amount;
+
+        UpdateServerPlayerRecord();
     }
 
     [Rpc(SendTo.Server)]
