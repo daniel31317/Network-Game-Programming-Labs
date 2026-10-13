@@ -63,8 +63,8 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged += OnColourChanged;
         FacingAngle.OnValueChanged += OnFacingAngleChanged;
         IsAlive.OnValueChanged += OnAliveChange;
-        AssignedColour.OnValueChanged += OnAssignedColourChanged;
 
+        UpdateSpriteRendererColour(AssignedColour.Value);
         UpdatePlayerDisplay();
         UpdateAliveDisplay();
         ApplyFacingAngle(FacingAngle.Value);
@@ -101,7 +101,6 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged -= OnColourChanged;
         FacingAngle.OnValueChanged -= OnFacingAngleChanged;
         IsAlive.OnValueChanged -= OnAliveChange;
-        AssignedColour.OnValueChanged -= OnAssignedColourChanged;
     }
 
     private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -114,11 +113,6 @@ public class PlayerNetworkData : NetworkBehaviour
         UpdatePlayerDisplay();
     }
 
-    private void OnColourChanged(Color32 previousValue, Color32 newValue)
-    {
-        spriteRenderer.color = newValue;
-    }
-
     private void OnFacingAngleChanged(float oldAngle, float newAngle)
     {
         if (IsOwner)
@@ -126,17 +120,16 @@ public class PlayerNetworkData : NetworkBehaviour
         ApplyFacingAngle(newAngle);
     }
 
-    private void OnAssignedColourChanged(Color32 oldColour, Color32 newColour)
-    {
-        if (IsOwner)
-            return;
-        spriteRenderer.color = newColour;
-    }
 
     private void OnAliveChange(bool oldBool, bool newBool)
     {
         UpdatePlayerDisplay();
         UpdateAliveDisplay();
+    }
+
+    private void OnColourChanged(Color32 previousValue, Color32 newValue)
+    {
+        UpdateSpriteRendererColour(newValue);
     }
 
     private void ApplyFacingAngle(float angle)
@@ -316,10 +309,18 @@ public class PlayerNetworkData : NetworkBehaviour
 
     public void SetAssignedColour(Color32 colour)
     {
-        if (!IsServer) return;
-        AssignedColour.Value = colour;
-        spriteRenderer.color = colour;
+        if (IsServer)
+            AssignedColour.Value = colour;
     }
+
+    public void UpdateSpriteRendererColour(Color32 colour)
+    {
+        if(spriteRenderer != null)
+        {
+            spriteRenderer.color = colour;
+        }
+    }
+
 
     public void AddScore(int amount)
     {

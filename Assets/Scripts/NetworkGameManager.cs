@@ -97,22 +97,39 @@ public class NetworkGameManager : MonoBehaviour
         newPlayer.spawnLocation = spawnLocations[spawnIndex];
         newPlayer.colour = playerColours[spawnIndex];
 
-        connectedPlayers.TryAdd(clientId, newPlayer);
-
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        if(connectedPlayers.TryAdd(clientId, newPlayer))
         {
-            PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
-
-            if (networkData != null)
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
             {
-                networkData.SetSpawnPositionAndTeleport(newPlayer.spawnLocation);
-                networkData.SetAssignedColour(newPlayer.colour);
-            }
+                PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
 
+                if (networkData != null)
+                {
+                    networkData.SetSpawnPositionAndTeleport(newPlayer.spawnLocation);
+                    networkData.SetAssignedColour(newPlayer.colour);
+                }
+
+            }
+        }
+        else
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+            {
+                PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
+                
+                if (networkData != null)
+                {
+                    if (connectedPlayers.TryGetValue(clientId, out PlayerData oldPlayer))
+                    {
+                        networkData.SetSpawnPositionAndTeleport(oldPlayer.spawnLocation);
+                        networkData.SetAssignedColour(oldPlayer.colour);
+                    }       
+                }
+
+            }
         }
 
-
-        PlayerData player = connectedPlayers[clientId];
+            PlayerData player = connectedPlayers[clientId];
         Debug.Log($"Player {player.PlayerName} registered. " +
         $"Total players: {connectedPlayers.Count}");
     }
@@ -226,10 +243,9 @@ public class NetworkGameManager : MonoBehaviour
 
         if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
         {
-            PlayerNetworkData networkData =
-            client.PlayerObject?.GetComponent<PlayerNetworkData>();
+            PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
             if (networkData != null)
-                networkData.RestorePlayerData(savedPlayer);
+                networkData.RestorePlayerData(player);
         }
     }
 
