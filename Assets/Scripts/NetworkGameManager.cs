@@ -97,14 +97,6 @@ public class NetworkGameManager : MonoBehaviour
 
         connectedPlayers.TryAdd(clientId, newPlayer);
 
-        //update the position and colour
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
-        {
-            PlayerNetworkData networkData =
-            client.PlayerObject?.GetComponent<PlayerNetworkData>();
-            if (networkData != null)
-                networkData.RestorePlayerData(newPlayer);
-        }
 
         PlayerData player = connectedPlayers[clientId];
         Debug.Log($"Player {player.PlayerName} registered. " +
