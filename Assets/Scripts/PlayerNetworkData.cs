@@ -178,7 +178,7 @@ public class PlayerNetworkData : NetworkBehaviour
 
         if (gameManager == null) return;
 
-        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value, AssignedSpawn.Value, AssignedColour.Value);
+        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value);
     }
 
     [Rpc(SendTo.Server)]
@@ -189,7 +189,7 @@ public class PlayerNetworkData : NetworkBehaviour
 
         if (gameManager == null) return;
 
-        gameManager.RegisterPlayerSession(OwnerClientId, sessionId.ToString(), AssignedSpawn.Value, AssignedColour.Value);
+        gameManager.RegisterPlayerSession(OwnerClientId, sessionId.ToString());
     }
 
 
@@ -304,9 +304,21 @@ public class PlayerNetworkData : NetworkBehaviour
     {
         if (!IsServer) return;
         Score.Value = data.Score;
-        transform.position = data.spawnLocation;
-        AssignedSpawn.Value = data.spawnLocation;
-        AssignedColour.Value = data.colour;
+    }
+
+    public void SetSpawnPositionAndTeleport(Vector3 spawnPosition)
+    {
+        if (!IsServer) return;
+        AssignedSpawn.Value = spawnPosition;
+        TeleportPlayerRpc(AssignedSpawn.Value);
+    }
+
+
+    public void SetAssignedColour(Color32 colour)
+    {
+        if (!IsServer) return;
+        AssignedColour.Value = colour;
+        spriteRenderer.color = colour;
     }
 
     public void AddScore(int amount)

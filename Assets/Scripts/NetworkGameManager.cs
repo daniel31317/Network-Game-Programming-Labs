@@ -1,8 +1,10 @@
 using Assets.Scripts;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -97,6 +99,18 @@ public class NetworkGameManager : MonoBehaviour
 
         connectedPlayers.TryAdd(clientId, newPlayer);
 
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
+
+            if (networkData != null)
+            {
+                networkData.SetSpawnPositionAndTeleport(newPlayer.spawnLocation);
+                networkData.SetAssignedColour(newPlayer.colour);
+            }
+
+        }
+
 
         PlayerData player = connectedPlayers[clientId];
         Debug.Log($"Player {player.PlayerName} registered. " +
@@ -116,27 +130,65 @@ public class NetworkGameManager : MonoBehaviour
                 $"Score: {player.Score}");
             }
 
-        connectedPlayers.Remove(clientId);
+            connectedPlayers.Remove(clientId);
             Debug.Log($"Player {player.PlayerName} disconnected. " +
             $"Connected players: {connectedPlayers.Count}");
         }
     }
 
 
-    public void UpdatePlayerRecord(ulong clientId, string playerName, int score, Vector3 spawnLocation, Color32 colour)
+    public void UpdatePlayerRecord(ulong clientId, string playerName, int score)
     {
         if (!NetworkManager.Singleton.IsServer) return;
         if (!connectedPlayers.TryGetValue(clientId, out PlayerData player))
         {
             player = new PlayerData();
+            StartCoroutine(WaitForPlayerNetworkData(player, clientId));
             connectedPlayers.Add(clientId, player);
         }
         player.PlayerName = playerName;
         player.Score = score;
-        player.spawnLocation = spawnLocation;
-        player.colour = colour;
+
         Debug.Log($"Updated player {clientId}: " +
         $"{player.PlayerName}, Score: {player.Score}");
+    }
+
+
+
+    private IEnumerator WaitForPlayerNetworkData(PlayerData player, ulong clientId)
+    {
+        int spawnIndex = (int)clientId % 4;
+        player.spawnLocation = spawnLocations[spawnIndex];
+        player.colour = playerColours[spawnIndex];
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            //safety check to avoid infinite loop if PlayerNetworkData is not found and is safer than while(true)
+            int count = 0;
+
+            while(count < 100)
+            {
+                PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
+                if (networkData == null)
+                {
+                    count++;
+                    yield return null;
+                    continue;
+
+                }
+                    
+                
+
+                if (networkData.IsHost)
+                {
+                    //break out of loop
+                    count = int.MaxValue;
+                    networkData.SetSpawnPositionAndTeleport(player.spawnLocation);
+                    networkData.SetAssignedColour(player.colour);
+                }
+                yield return null;
+            }
+        }
     }
 
     public bool TryGetSavedSession(string sessionId, out PlayerData player)
@@ -144,7 +196,7 @@ public class NetworkGameManager : MonoBehaviour
         return savedSessions.TryGetValue(sessionId, out player);
     }
 
-    public void RegisterPlayerSession(ulong clientId, string sessionId, Vector3 spawnLocation, Color32 colour)
+    public void RegisterPlayerSession(ulong clientId, string sessionId)
     {
         if (!NetworkManager.Singleton.IsServer) return;
         if (!connectedPlayers.TryGetValue(clientId, out PlayerData player))
