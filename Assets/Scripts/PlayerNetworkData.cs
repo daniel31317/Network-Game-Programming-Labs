@@ -1,12 +1,27 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
+
 public class PlayerNetworkData : NetworkBehaviour
 {
+    private static readonly Vector3[] spawnLocations = new Vector3[]
+    {
+        new Vector3(-6, 0, 0),
+        new Vector3(-2, 0, 0),
+        new Vector3(2, 0, 0),
+        new Vector3(6, 0, 0)
+    };
+
+    private static readonly Color32[] playerColours = new Color32[]
+    {
+        new Color32(255, 255, 255, 255), //White
+        new Color32(255, 0, 0, 255),     //Red
+        new Color32(0, 255, 0, 255),     //Green
+        new Color32(0, 0, 255, 255)      //Blue
+    };
+
     [SerializeField] private TMP_Text playerInfoText;
 
     public NetworkVariable<FixedString64Bytes> PlayerName =
@@ -53,6 +68,7 @@ public class PlayerNetworkData : NetworkBehaviour
         spriteRenderer = playerVisual.GetComponent<SpriteRenderer>();
     }
 
+
     public override void OnNetworkSpawn()
     {
         PlayerName.OnValueChanged += OnNameChanged;
@@ -68,15 +84,15 @@ public class PlayerNetworkData : NetworkBehaviour
         UpdateAliveDisplay();
         ApplyFacingAngle(FacingAngle.Value);
 
-        if (IsServer)
+        if(IsServer)
         {
-            GameManager.instance.AssignSpawnData(this, out Vector3 targetPosition, out Color32 targetColor);
+            int spawnIndex = (int)OwnerClientId % 4;
 
-            transform.position = targetPosition;
+            transform.position = spawnLocations[spawnIndex];
 
-            AssignedSpawn.Value = targetPosition;
+            AssignedSpawn.Value = spawnLocations[spawnIndex];
 
-            AssignedColour.Value = targetColor;
+            AssignedColour.Value = playerColours[spawnIndex];
         }
 
         if (!IsOwner)
@@ -169,6 +185,18 @@ public class PlayerNetworkData : NetworkBehaviour
             playerVisual.gameObject.SetActive(IsAlive.Value);
     }
 
+    private void UpdateServerPlayerRecord()
+    {
+        if (!IsServer) return;
+        NetworkGameManager gameManager = FindFirstObjectByType<NetworkGameManager>();
+
+        if (gameManager == null) return;
+
+        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value);
+    }
+
+
+
     [Rpc(SendTo.Server)]
     private void SetPlayerNameRpc(FixedString64Bytes newName)
     {
@@ -181,6 +209,8 @@ public class PlayerNetworkData : NetworkBehaviour
             value = value.Substring(0, 16);
 
         PlayerName.Value = new FixedString64Bytes(value);
+
+        UpdateServerPlayerRecord();
     }
 
     public bool TakeDamage(int damage, PlayerNetworkData shooter)
