@@ -35,18 +35,30 @@ public class NetworkProjectile : NetworkBehaviour
         PlayerNetworkData target =
         other.GetComponent<PlayerNetworkData>();
 
-        if (target == null)
-            return;
-        if (target.OwnerClientId == shooterClientId)
-            return;
-
-
-        PlayerNetworkData shooter = FindShooter();
-
-        if (target.TakeDamage(damage, shooter))
+        if (target != null)
         {
-            if (shooter != null)
-                shooter.AddScore(1);
+            if (target.OwnerClientId != shooterClientId)
+            {
+                PlayerNetworkData shooter = FindShooter();
+
+                if (target.TakeDamage(damage, shooter))
+                {
+                    if (shooter != null)
+                        shooter.AddScore(1);
+                }
+            }
+        }
+
+        NetworkEnemy enemy = other.GetComponent<NetworkEnemy>();
+        if (enemy != null)
+        {
+            bool killedEnemy = enemy.TakeDamage(10);
+            if (killedEnemy)
+            {
+                PlayerNetworkData shooter = FindShooter();
+                if (shooter != null)
+                    shooter.AddScore(1);
+            }
         }
 
         NetworkObject.Despawn();

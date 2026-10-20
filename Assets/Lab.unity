@@ -1520,6 +1520,8 @@ MonoBehaviour:
   playerNameInput: {fileID: 488147884}
   menuCanvas: {fileID: 1329422062}
   inGameCanvas: {fileID: 1035742420}
+  enemyPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
+  enemyRespawnDelay: 3
 --- !u!114 &673996355
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1970,7 +1972,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1035742418
 MonoBehaviour:
   m_ObjectHideFlags: 0

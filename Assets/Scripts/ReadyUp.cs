@@ -7,7 +7,9 @@ public class ReadyUp : MonoBehaviour
     [SerializeField] private Button readyButton;
     [SerializeField] private TMP_Text buttonText;
 
+
     private bool ready = false;
+
 
     public void ChangeReadyState()
     {
@@ -23,6 +25,31 @@ public class ReadyUp : MonoBehaviour
             readyButton.image.color = new Color32(255, 0, 0, 255);
             buttonText.text = "Not Ready";
         }
+
+        PlayerNetworkData player = FindLocalPlayerNetworkData();
+
+        if (player != null)
+        {
+            player.ToggleReadyRpc();
+        }
+    }
+
+
+    private PlayerNetworkData FindLocalPlayerNetworkData()
+    {
+        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+        foreach (GameObject player in players)
+        {
+            if (player.TryGetComponent<PlayerNetworkData>(out var networkData))
+            {
+                if (networkData.IsOwner)
+                {
+                    return networkData;
+                }
+            }
+        }
+
+        return null;
     }
 
 

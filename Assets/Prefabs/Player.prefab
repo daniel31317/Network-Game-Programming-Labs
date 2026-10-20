@@ -1189,7 +1189,7 @@ GameObject:
   - component: {fileID: 5562716583191425048}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1224,7 +1224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 309721496
+  GlobalObjectIdHash: 472142781
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1357,7 +1357,24 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
+  RespawnTime:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  InvincibleTime:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  IsTyping:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
   playerVisual: {fileID: 9138743987520299267}
+  respawnDelay: 3
+  invincibleDelay: 2
 --- !u!114 &9178695729873215705
 MonoBehaviour:
   m_ObjectHideFlags: 0

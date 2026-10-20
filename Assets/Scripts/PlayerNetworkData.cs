@@ -3,6 +3,7 @@ using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 
 public class PlayerNetworkData : NetworkBehaviour
@@ -30,6 +31,8 @@ public class PlayerNetworkData : NetworkBehaviour
 
     public NetworkVariable<bool> IsAlive =
         new NetworkVariable<bool>(true);
+    public NetworkVariable<bool> IsReady =
+        new NetworkVariable<bool>(false);
 
     public NetworkVariable<float> RespawnTime =
         new NetworkVariable<float>(0f);
@@ -38,6 +41,9 @@ public class PlayerNetworkData : NetworkBehaviour
         new NetworkVariable<float>(0f);
 
     public NetworkVariable<bool> IsTyping =
+        new NetworkVariable<bool>(false);
+
+    public NetworkVariable<bool> IsPlaying =
         new NetworkVariable<bool>(false);
 
 
@@ -63,6 +69,7 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged += OnColourChanged;
         FacingAngle.OnValueChanged += OnFacingAngleChanged;
         IsAlive.OnValueChanged += OnAliveChange;
+        IsPlaying.OnValueChanged += OnPlayingChanged;
 
         UpdateSpriteRendererColour(AssignedColour.Value);
         UpdatePlayerDisplay();
@@ -101,6 +108,7 @@ public class PlayerNetworkData : NetworkBehaviour
         AssignedColour.OnValueChanged -= OnColourChanged;
         FacingAngle.OnValueChanged -= OnFacingAngleChanged;
         IsAlive.OnValueChanged -= OnAliveChange;
+        IsPlaying.OnValueChanged -= OnPlayingChanged;
     }
 
     private void OnNameChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -231,6 +239,12 @@ public class PlayerNetworkData : NetworkBehaviour
 
     }
 
+    public void SetPlaying()
+    {
+        if (!IsServer) return;
+        IsPlaying.Value = true;
+    }
+
     [Rpc(SendTo.Server)]
     private void RespawnRpc()
     {
@@ -337,6 +351,30 @@ public class PlayerNetworkData : NetworkBehaviour
         FacingAngle.Value = angle;
     }
 
+    [Rpc(SendTo.Server)]
+    public void ToggleReadyRpc()
+    {
+        NetworkGameManager gameManager =
+            FindFirstObjectByType<NetworkGameManager>();
+        if (gameManager == null || gameManager.RoundStarted)
+            return;
+
+        IsReady.Value = !IsReady.Value;
+        gameManager.CheckAllPlayersReady();
+    }
+
+    private void OnPlayingChanged(bool previousValue, bool newValue)
+    {
+        ReadyUp[] buttons = GameObject.FindObjectsByType<ReadyUp>(FindObjectsSortMode.None);
+
+        Debug.Log($"[RPC Called] Is Server: {NetworkManager.Singleton.IsServer}. Found {buttons.Length} buttons.");
+
+        foreach (ReadyUp b in buttons)
+        {
+            b.gameObject.SetActive(false);
+        }   
+    }
+
 
     private void Update()
     {
@@ -352,6 +390,12 @@ public class PlayerNetworkData : NetworkBehaviour
         if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime.Value)
         {
             RespawnRpc();
+        }
+
+        if (IsOwner && Keyboard.current != null &&
+        Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            ToggleReadyRpc();
         }
     }
 

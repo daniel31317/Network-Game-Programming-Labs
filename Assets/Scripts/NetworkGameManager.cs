@@ -31,6 +31,9 @@ public class NetworkGameManager : MonoBehaviour
 
 
     private string sessionId;
+
+    private bool roundStarted = false;
+    public bool RoundStarted => roundStarted;
     public static NetworkGameManager instance;
 
     private void Awake()
@@ -48,6 +51,8 @@ public class NetworkGameManager : MonoBehaviour
 
     [SerializeField] private Canvas menuCanvas;
     [SerializeField] private Canvas inGameCanvas;
+    [SerializeField] private GameObject enemyPrefab;
+    [SerializeField] private float enemyRespawnDelay = 3f;
 
     private Dictionary<ulong, PlayerData> connectedPlayers =
             new Dictionary<ulong, PlayerData>();
@@ -129,7 +134,25 @@ public class NetworkGameManager : MonoBehaviour
             }
         }
 
-            PlayerData player = connectedPlayers[clientId];
+        if (roundStarted)
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(
+            clientId, out NetworkClient client))
+            {
+                if (client.PlayerObject != null)
+                {
+                    PlayerNetworkData networkData =
+                    client.PlayerObject.GetComponent<PlayerNetworkData>();
+                    if (networkData != null)
+                    {
+                        networkData.SetPlaying();
+                    }
+                        
+                }
+            }
+        }
+
+        PlayerData player = connectedPlayers[clientId];
         Debug.Log($"Player {player.PlayerName} registered. " +
         $"Total players: {connectedPlayers.Count}");
     }
@@ -249,6 +272,42 @@ public class NetworkGameManager : MonoBehaviour
         }
     }
 
+    public void CheckAllPlayersReady()
+    {
+        if (!NetworkManager.Singleton.IsServer || roundStarted)
+            return;
+        if (NetworkManager.Singleton.ConnectedClients.Count < 2)
+            return;
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+            if (client.PlayerObject == null)
+                return;
+            PlayerNetworkData player =
+            client.PlayerObject.GetComponent<PlayerNetworkData>();
+            if (player == null || !player.IsReady.Value)
+                return;
+        }
+        roundStarted = true;
+
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+             
+            if (client.PlayerObject == null) continue;
+            PlayerNetworkData player =
+            client.PlayerObject.GetComponent<PlayerNetworkData>();
+            if (player != null)
+            {
+                player.SetPlaying();
+            }
+        }
+
+        Debug.Log("All players ready! Round starting...");
+        SpawnEnemy();
+
+    }
+
+
+
     public void StopConnection()
     {
         if (NetworkManager.Singleton != null)
@@ -267,6 +326,41 @@ public class NetworkGameManager : MonoBehaviour
     {
         return sessionId;
     }
+
+    private void SpawnEnemy()
+    {
+        if (!NetworkManager.Singleton.IsServer)
+            return;
+        Vector3 spawnPoint = GetRandomSpawnPoint();
+        GameObject enemy = Instantiate(
+        enemyPrefab, spawnPoint, Quaternion.identity);
+        enemy.GetComponent<NetworkObject>().Spawn();
+    }
+
+    private Vector3 GetRandomSpawnPoint()
+    {
+        Vector3 val = new Vector3();
+
+        val.x = UnityEngine.Random.Range(-8.5f, 8.5f);
+        val.y = UnityEngine.Random.Range(-3.5f, 3.5f);
+        val.z = 0;
+
+        return val;
+    }
+
+    public void ScheduleEnemyRespawn()
+    {
+        if (!NetworkManager.Singleton.IsServer) return;
+        StartCoroutine(RespawnEnemyAfterDelay());
+    }
+    private IEnumerator RespawnEnemyAfterDelay()
+    {
+        yield return new WaitForSeconds(enemyRespawnDelay);
+        if (!NetworkManager.Singleton.IsServer)
+            yield break;
+        SpawnEnemy();
+    }
+
 
 
     private void Update()
