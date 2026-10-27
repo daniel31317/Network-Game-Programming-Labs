@@ -7,6 +7,7 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 public class PlayerWeapon : NetworkBehaviour
 {
     [SerializeField] private NetworkObject projectilePrefab;
+    [SerializeField] private GameObject predictedProjectilePrefab;
     [SerializeField] private GameObject muzzleFlashPrefab;
     [SerializeField] private Transform firePoint;
 
@@ -87,6 +88,18 @@ public class PlayerWeapon : NetworkBehaviour
        
         if (controls.Player.FireWeapon.IsPressed())
         {
+            if(!IsServer)
+            {
+                if (Time.time < nextFireTime)
+                    return;
+
+                if (Ammo.Value <= 0)
+                    return;
+
+                nextFireTime = Time.time + fireInterval.Value;
+
+                Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
+            }
             RequestFireRpc(firePoint.position, firePoint.rotation);
         }
 
