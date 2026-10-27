@@ -11,21 +11,37 @@ public class NetworkProjectile : NetworkBehaviour
 
     private ulong shooterClientId;
     private float despawnTime;
+
+    private Rigidbody2D rb;
     public override void OnNetworkSpawn()
     {
         if (!IsServer)
             return;
         despawnTime = Time.time + lifetime;
     }
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+
     private void Update()
     {
         if (!IsServer)
             return;
-        transform.position += transform.up * speed * Time.deltaTime; 
+
         if (Time.time >= despawnTime) 
         { 
             NetworkObject.Despawn(); 
         }
+    }
+
+    private void FixedUpdate()
+    {
+        if (!IsServer) return;
+
+        rb.MovePosition(rb.position + (Vector2)transform.up * speed * Time.fixedDeltaTime );
     }
 
     private void OnTriggerEnter2D(Collider2D other)
