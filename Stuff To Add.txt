@@ -10,12 +10,15 @@ Spawn location
 Good networking practice
 Make it playable online so main menu with join and stuff
 backdoor protection
+Rotated map for each side
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
 Shotgun - Abrahams
 Smg - Haze
 Burst Rifle - Seven
+
+
 
 Maybe if I have time
 Line of sight thing where you can only see what you can see

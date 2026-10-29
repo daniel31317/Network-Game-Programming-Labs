@@ -8,6 +8,7 @@ using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
 public class NetworkGameManager : MonoBehaviour
@@ -61,6 +62,8 @@ public class NetworkGameManager : MonoBehaviour
     private Dictionary<string, PlayerData> savedSessions =
             new Dictionary<string, PlayerData>();
 
+    private string playerName;
+
     public void StartHost()
     {
         NetworkManager.Singleton.StartHost();
@@ -69,8 +72,10 @@ public class NetworkGameManager : MonoBehaviour
         menuCanvas.gameObject.SetActive(false);
         savedSessions.Clear();
 
+        playerName = playerNameInput.text;
+
         NetworkManager.Singleton.SceneManager.LoadScene(
-                "Map",
+                "Lobby",
                 UnityEngine.SceneManagement.LoadSceneMode.Single
             );
     }
@@ -320,7 +325,7 @@ public class NetworkGameManager : MonoBehaviour
     }
     public string GetPlayerName()
     {
-        return playerNameInput.text;
+        return playerName;
     }
 
     public string GetSessionId()
