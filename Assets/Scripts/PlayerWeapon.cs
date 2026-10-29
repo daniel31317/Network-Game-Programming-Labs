@@ -34,8 +34,11 @@ public class PlayerWeapon : NetworkBehaviour
     [Serializable]
     public enum WeaponType
     {
+        PISTOL,
+        SHOTGUN,
         SMG,
-        SNIPER
+        RIFLE,
+        NUM_WEAPONS
     }
 
 
@@ -104,17 +107,17 @@ public class PlayerWeapon : NetworkBehaviour
         }
 
 
+
         if (controls.Player.SwitchWeapon.WasPressedThisFrame())
         {
-            if (weaponType == WeaponType.SMG)
-            {
-                weaponType = WeaponType.SNIPER;
-            }
-            else
-            {
-                weaponType = WeaponType.SMG;
-            }
+            
+            int newGunIndex = (int)weaponType + 1;
 
+            if (newGunIndex == (int)WeaponType.NUM_WEAPONS)
+            {
+                newGunIndex = 0;
+            }
+            weaponType = (WeaponType)newGunIndex;
             SwitchWeaponRpc(weaponType);
         }
     }
@@ -189,17 +192,29 @@ public class PlayerWeapon : NetworkBehaviour
         if(!IsServer) return;
         switch (type)
         {
+            case WeaponType.PISTOL:
+                bulletDamage.Value = 10;
+                fireInterval.Value = 0.3f;
+                MaxAmmo.Value = 13;
+                Ammo.Value = MaxAmmo.Value;
+                break;
+            case WeaponType.SHOTGUN:
+                bulletDamage.Value = 10;
+                fireInterval.Value = 1.0f;
+                MaxAmmo.Value = 5;
+                Ammo.Value = MaxAmmo.Value;
+                break;
             case WeaponType.SMG:
                 bulletDamage.Value = 10;
                 fireInterval.Value = 0.1f;
-                MaxAmmo.Value = 30;
-                Ammo.Value = 30;
+                MaxAmmo.Value = 20;
+                Ammo.Value = MaxAmmo.Value;
                 break;
-            case WeaponType.SNIPER:
-                bulletDamage.Value = 50;
-                fireInterval.Value = 1.0f;
-                MaxAmmo.Value = 5;
-                Ammo.Value = 5;            
+            case WeaponType.RIFLE:
+                bulletDamage.Value = 10;
+                fireInterval.Value = 0.4f;
+                MaxAmmo.Value = 30;
+                Ammo.Value = MaxAmmo.Value;            
                 break;
         }
         OnAmmoChange(0, 0);

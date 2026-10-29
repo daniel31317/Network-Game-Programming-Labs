@@ -11,13 +11,14 @@ Good networking practice
 Make it playable online so main menu with join and stuff
 backdoor protection
 
-4 Heroes w 2 abilities and an ult
-Pistol- mina 1 and bats/tp and stacks (do more spirit on abilities)
-Shotgun - Abrahams charge and siphon and extra health gain (gain more health)
-Smg - Haze invisible and sleep and fixation
-Burst Rifle - Seven ball and stun charge and drifter gun stacks
+4 Heroes w 3 abilities and an ult
+Pistol- mina 
+Shotgun - Abrahams
+Smg - Haze
+Burst Rifle - Seven
 
 Maybe if I have time
 Line of sight thing where you can only see what you can see
 buffs 
 camps
+doorman

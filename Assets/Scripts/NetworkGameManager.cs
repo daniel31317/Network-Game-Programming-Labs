@@ -94,7 +94,6 @@ public class NetworkGameManager : MonoBehaviour
     private void HandleClientConnected(ulong clientId)
     {
         if (!NetworkManager.Singleton.IsServer) return;
-        menuCanvas.gameObject.SetActive(false);
 
         PlayerData newPlayer = new PlayerData();
         newPlayer.PlayerName = $"Player {clientId}";
