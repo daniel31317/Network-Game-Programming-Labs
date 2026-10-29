@@ -9,6 +9,7 @@ Keybind Settings
 Spawn location
 Good networking practice
 Make it playable online so main menu with join and stuff
+backdoor protection
 
 4 Heroes w 2 abilities and an ult
 Pistol- mina 1 and bats/tp and stacks (do more spirit on abilities)
@@ -18,3 +19,5 @@ Burst Rifle - Seven ball and stun charge and drifter gun stacks
 
 Maybe if I have time
 Line of sight thing where you can only see what you can see
+buffs 
+camps
