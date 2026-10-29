@@ -26,7 +26,6 @@ public class PlayerController : NetworkBehaviour
         controls = new PlayerControls();
         rb = GetComponent<Rigidbody2D>();
         networkData = GetComponent<PlayerNetworkData>();
-        mainCamera = Camera.main;
     }
 
 
@@ -49,18 +48,48 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (localPlayerMarker != null )
-            localPlayerMarker.SetActive(IsOwner);
+        NetworkManager.SceneManager.OnSceneEvent += OnSceneEventReceived;
 
-        if(!IsOwner)
-        { 
-            return; 
+        InitialiseCamera();
+    }
+    
+
+
+    private void InitialiseCamera()
+    {
+        if (!IsOwner)
+        {
+            return;
         }
 
-        CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
+        if (localPlayerMarker != null)
+            localPlayerMarker.SetActive(IsOwner);
 
-        cameraFollow.SetTarget(transform);
+        mainCamera = Camera.main;
+
+        if (mainCamera)
+        {
+            CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
+            if (cameraFollow)
+            {
+                cameraFollow.SetTarget(transform);
+            }
+                   
+        }       
     }
+
+    private void OnSceneEventReceived(SceneEvent sceneEvent)
+    {
+        if (sceneEvent.SceneEventType == SceneEventType.LoadComplete)
+        {
+            if (sceneEvent.ClientId == NetworkManager.Singleton.LocalClientId)
+            {
+                InitialiseCamera();
+            }
+        }
+    }
+
+
 
     // Update is called once per frame
     void Update()

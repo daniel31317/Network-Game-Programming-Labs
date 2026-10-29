@@ -745,7 +745,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   playerNameInput: {fileID: 488147884}
   menuCanvas: {fileID: 1329422062}
-  inGameCanvas: {fileID: 0}
   enemyPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
   enemyRespawnDelay: 3
 --- !u!114 &673996355
@@ -2007,7 +2006,6 @@ GameObject:
   - component: {fileID: 1487696496}
   - component: {fileID: 1487696495}
   - component: {fileID: 1487696494}
-  - component: {fileID: 1487696497}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2089,20 +2087,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1487696497
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1487696493}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f4397e71dff6094982be90f5163e530, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
-  offset: {x: 0, y: 0, z: -10}
-  followSpeed: 8
 --- !u!1 &1629433447
 GameObject:
   m_ObjectHideFlags: 0
