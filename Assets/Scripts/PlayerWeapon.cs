@@ -154,7 +154,13 @@ public class PlayerWeapon : NetworkBehaviour
     }
 
 
-    [ClientRpc]
+
+
+
+
+
+
+    [Rpc(SendTo.Owner)]
     private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
