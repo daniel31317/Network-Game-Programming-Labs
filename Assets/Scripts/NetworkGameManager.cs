@@ -44,13 +44,14 @@ public class NetworkGameManager : MonoBehaviour
         }
 
         sessionId = Guid.NewGuid().ToString();
+
+        DontDestroyOnLoad(gameObject);
     }
 
 
     [SerializeField] private TMP_InputField playerNameInput;
 
     [SerializeField] private Canvas menuCanvas;
-    [SerializeField] private Canvas inGameCanvas;
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private float enemyRespawnDelay = 3f;
 
@@ -66,8 +67,12 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
-        inGameCanvas.gameObject.SetActive(true);
         savedSessions.Clear();
+
+        NetworkManager.Singleton.SceneManager.LoadScene(
+                "Map",
+                UnityEngine.SceneManagement.LoadSceneMode.Single
+            );
     }
 
     public void StartClient()
@@ -76,7 +81,6 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
-        inGameCanvas.gameObject.SetActive(true);
     }
 
 
@@ -91,7 +95,6 @@ public class NetworkGameManager : MonoBehaviour
     {
         if (!NetworkManager.Singleton.IsServer) return;
         menuCanvas.gameObject.SetActive(false);
-        inGameCanvas.gameObject.SetActive(true);
 
         PlayerData newPlayer = new PlayerData();
         newPlayer.PlayerName = $"Player {clientId}";
@@ -314,7 +317,6 @@ public class NetworkGameManager : MonoBehaviour
         {
             NetworkManager.Singleton.Shutdown();
             menuCanvas.gameObject.SetActive(true);
-            inGameCanvas.gameObject.SetActive(false);
         }
     }
     public string GetPlayerName()
