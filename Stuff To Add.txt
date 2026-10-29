@@ -7,6 +7,8 @@ Tower
 Teams 1v1/2v2
 Keybind Settings
 Spawn location
+Good networking practice
+Make it playable online so main menu with join and stuff
 
 4 Heroes w 2 abilities and an ult
 Pistol- mina 1 and bats/tp and stacks (do more spirit on abilities)
