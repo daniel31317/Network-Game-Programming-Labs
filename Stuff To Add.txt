@@ -1,0 +1,18 @@
+Deadlock
+Melee/Parry System
+Items/Shop
+Waves
+Minion AI
+Tower
+Teams 1v1/2v2
+Keybind Settings
+Spawn location
+
+4 Heroes w 2 abilities and an ult
+Pistol- mina 1 and bats/tp and stacks (do more spirit on abilities)
+Shotgun - Abrahams charge and siphon and extra health gain (gain more health)
+Smg - Haze invisible and sleep and fixation
+Burst Rifle - Seven ball and stun charge and drifter gun stacks
+
+Maybe if I have time
+Line of sight thing where you can only see what you can see
