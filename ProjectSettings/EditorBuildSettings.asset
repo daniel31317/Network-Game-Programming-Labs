@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Lab.unity
+    path: Assets/MainMenu.unity
     guid: a0316fe799d991f46ac93a10011a2df8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3f91a5b002d509245b7585f89c79a9e3, type: 3}
