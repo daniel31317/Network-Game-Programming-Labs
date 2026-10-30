@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using static Assets.Scripts.Definitions;
+using static UnityEngine.AdaptivePerformance.Provider.AdaptivePerformanceSubsystemDescriptor;
 
 public class LobbyManager : NetworkBehaviour
 {
@@ -13,9 +14,20 @@ public class LobbyManager : NetworkBehaviour
     [SerializeField] private Transform spectatorTeamSpawnPointTransform;
 
 
-    NetworkVariable<Vector3> blueTeamSpawnPoint = new NetworkVariable<Vector3>();
-    NetworkVariable<Vector3> redTeamSpawnPoint = new NetworkVariable<Vector3>();
-    NetworkVariable<Vector3> spectatorTeamSpawnPoint = new NetworkVariable<Vector3>();
+    private NetworkVariable<Vector3> blueTeamSpawnPoint = new NetworkVariable<Vector3>();
+    private NetworkVariable<Vector3> redTeamSpawnPoint = new NetworkVariable<Vector3>();
+    private NetworkVariable<Vector3> spectatorTeamSpawnPoint = new NetworkVariable<Vector3>();
+
+    private List<PlayerLobbyInfo> playerInfos = new List<PlayerLobbyInfo>();
+
+    private struct PlayerLobbyInfo
+    {
+        public ulong clientId;
+
+        public Team team;
+
+        public GameObject lobbyPlayerObj;
+    }
 
     public void Start()
     {
@@ -46,7 +58,7 @@ public class LobbyManager : NetworkBehaviour
 
 
 
-    [Rpc(SendTo.Server)]
+    [Rpc(SendTo.Everyone)]
     private void JoinTeamRpc(Team team, ulong clientId)
     {
         Vector3 spawnPoint = Vector3.zero;
@@ -99,18 +111,33 @@ public class LobbyManager : NetworkBehaviour
                 break;
         }
 
+        PlayerLobbyInfo pi = playerInfos.Find(p => p.clientId == OwnerClientId);
 
+        if(pi.lobbyPlayerObj)
+        {
+            pi.lobbyPlayerObj.transform.SetParent(spawnParent);
+            pi.lobbyPlayerObj.transform.localPosition = spawnPoint;
+            pi.lobbyPlayerObj.transform.localScale = Vector3.one;
+            pi.team = team;
+        }
+        else
+        {
+            GameObject temp = Instantiate(PlayerLobbyPrefab);
 
-        GameObject temp = Instantiate(PlayerLobbyPrefab);
+            temp.transform.SetParent(spawnParent);
+            temp.transform.localPosition = spawnPoint;
+            temp.transform.localScale = Vector3.one;
 
-        temp.transform.SetParent(spawnParent);
-        temp.transform.localPosition = spawnPoint;
-        temp.transform.localScale = Vector3.one;
+            temp.GetComponent<LobbyPlayer>().SetName(NetworkGameManager.instance.GetPlayerName());
 
-        temp.GetComponent<LobbyPlayer>().SetName(NetworkGameManager.instance.GetPlayerName());
+            PlayerLobbyInfo info = new PlayerLobbyInfo();
+            info.clientId = OwnerClientId;
+            info.lobbyPlayerObj = temp;
+            info.team = team;
+
+            playerInfos.Add(info);
+        }
 
     }
-
-
 
 }
