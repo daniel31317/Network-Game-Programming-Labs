@@ -743,6 +743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fa7e84bf637c0b498fd3a370e745ba3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  gameState: 0
   playerNameInput: {fileID: 488147884}
   menuCanvas: {fileID: 1329422062}
   enemyPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
@@ -1615,7 +1616,7 @@ MonoBehaviour:
   NetworkConfig:
     ProtocolVersion: 0
     NetworkTransport: {fileID: 1642957497}
-    PlayerPrefab: {fileID: 0}
+    PlayerPrefab: {fileID: 5101541403477317033, guid: 184aa528f91b0774eac490dc6e735297, type: 3}
     Prefabs:
       NetworkPrefabsLists:
       - {fileID: 11400000, guid: a0e563ae698af5440abc54efd2735f79, type: 2}

@@ -7,6 +7,16 @@ using static UnityEngine.AdaptivePerformance.Provider.AdaptivePerformanceSubsyst
 
 public class LobbyManager : NetworkBehaviour
 {
+    public static LobbyManager instance;
+
+    private void Awake()
+    {
+        if(instance == null)
+        {
+            instance = this;
+        }
+    }
+
     [SerializeField] private GameObject PlayerLobbyPrefab;
 
     [SerializeField] private Transform blueTeamSpawnPointTransform;
@@ -14,130 +24,84 @@ public class LobbyManager : NetworkBehaviour
     [SerializeField] private Transform spectatorTeamSpawnPointTransform;
 
 
-    private NetworkVariable<Vector3> blueTeamSpawnPoint = new NetworkVariable<Vector3>();
-    private NetworkVariable<Vector3> redTeamSpawnPoint = new NetworkVariable<Vector3>();
-    private NetworkVariable<Vector3> spectatorTeamSpawnPoint = new NetworkVariable<Vector3>();
+    private List<GameObject> activeUICards = new List<GameObject>();
 
-    private List<PlayerLobbyInfo> playerInfos = new List<PlayerLobbyInfo>();
-
-    private struct PlayerLobbyInfo
+    public override void OnNetworkSpawn()
     {
-        public ulong clientId;
-
-        public Team team;
-
-        public GameObject lobbyPlayerObj;
-    }
-
-    public void Start()
-    {
-        if(IsServer)
-        {
-            blueTeamSpawnPoint.Value = blueTeamSpawnPointTransform.localPosition;
-            redTeamSpawnPoint.Value = redTeamSpawnPointTransform.localPosition;
-            spectatorTeamSpawnPoint.Value = spectatorTeamSpawnPointTransform.localPosition;
-        }
+        RebuildLobbyCards();
     }
 
     public void JoinBlueTeam()
     {
-        JoinTeamRpc(Team.BLUE, NetworkManager.LocalClientId);
+        RequestTeamChange(Team.BLUE);
     }
 
 
     public void JoinRedTeam()
     {
-        JoinTeamRpc(Team.RED, NetworkManager.LocalClientId);
+        RequestTeamChange(Team.RED);
     }
 
 
     public void JoinSpectatorTeam()
     {
-        JoinTeamRpc(Team.SPECTATOR, NetworkManager.LocalClientId);
+        RequestTeamChange(Team.SPECTATOR);
     }
 
 
-
-    [Rpc(SendTo.Everyone)]
-    private void JoinTeamRpc(Team team, ulong clientId)
+    public void RebuildLobbyCards()
     {
-        Vector3 spawnPoint = Vector3.zero;
+        //destroy current cards
+        foreach (GameObject card in activeUICards)
+        {
+            Destroy(card);
+        }
+        activeUICards.Clear();
 
-        Transform spawnParent = null;
+        if (NetworkManager.Singleton == null) return;
 
+        foreach (var client in NetworkManager.Singleton.ConnectedClients.Values)
+        {
+            if (client.PlayerObject == null) continue;
+
+            if (client.PlayerObject.TryGetComponent(out LobbyPlayerState playerState))
+            {
+                Transform targetParent = GetSpawnParent(playerState.CurrentTeam.Value);
+
+                GameObject newCard = Instantiate(PlayerLobbyPrefab, targetParent);
+
+                newCard.transform.localScale = Vector3.one;
+
+                LobbyPlayer lp = newCard.GetComponent<LobbyPlayer>();
+                lp.SetName(playerState.PlayerName.Value.ToString());
+
+                activeUICards.Add(newCard);
+            }
+        }
+    }
+
+    private Transform GetSpawnParent(Team team)
+    {
         switch (team)
         {
-            case Team.BLUE:
-                spawnPoint = blueTeamSpawnPoint.Value;
-
-                if(IsServer)
-                {
-                   blueTeamSpawnPoint.Value = new Vector3(
-                   blueTeamSpawnPoint.Value.x,
-                   blueTeamSpawnPoint.Value.y - 100,
-                   blueTeamSpawnPoint.Value.z
-                   );
-                }
-                
-
-                spawnParent = blueTeamSpawnPointTransform.parent;
-
-                break;
-            case Team.RED:
-                spawnPoint = redTeamSpawnPoint.Value;
-
-                if (IsServer)
-                {
-                    redTeamSpawnPoint.Value = new Vector3(
-                    redTeamSpawnPoint.Value.x,
-                    redTeamSpawnPoint.Value.y - 100,
-                    redTeamSpawnPoint.Value.z
-                    );
-                }
-                spawnParent = redTeamSpawnPointTransform.parent;
-
-                break;
-            case Team.SPECTATOR:
-                spawnPoint = spectatorTeamSpawnPoint.Value;
-
-                spectatorTeamSpawnPoint.Value = new Vector3(
-                   spectatorTeamSpawnPoint.Value.x,
-                   spectatorTeamSpawnPoint.Value.y - 100,
-                   spectatorTeamSpawnPoint.Value.z
-                   );
-
-                spawnParent = spectatorTeamSpawnPointTransform.parent;
-
-                break;
+            case Team.BLUE: return blueTeamSpawnPointTransform;
+            case Team.RED: return redTeamSpawnPointTransform;
+            case Team.SPECTATOR: return spectatorTeamSpawnPointTransform;
+            default: return null;
         }
+    }
 
-        PlayerLobbyInfo pi = playerInfos.Find(p => p.clientId == OwnerClientId);
 
-        if(pi.lobbyPlayerObj)
+    private void RequestTeamChange(Team team)
+    {
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClient != null)
         {
-            pi.lobbyPlayerObj.transform.SetParent(spawnParent);
-            pi.lobbyPlayerObj.transform.localPosition = spawnPoint;
-            pi.lobbyPlayerObj.transform.localScale = Vector3.one;
-            pi.team = team;
+            var localPlayerObj = NetworkManager.Singleton.LocalClient.PlayerObject;
+            if (localPlayerObj != null && localPlayerObj.TryGetComponent<LobbyPlayerState>(out var state))
+            {
+                state.RequestTeamChangeServerRpc(team);
+            }
         }
-        else
-        {
-            GameObject temp = Instantiate(PlayerLobbyPrefab);
-
-            temp.transform.SetParent(spawnParent);
-            temp.transform.localPosition = spawnPoint;
-            temp.transform.localScale = Vector3.one;
-
-            temp.GetComponent<LobbyPlayer>().SetName(NetworkGameManager.instance.GetPlayerName());
-
-            PlayerLobbyInfo info = new PlayerLobbyInfo();
-            info.clientId = OwnerClientId;
-            info.lobbyPlayerObj = temp;
-            info.team = team;
-
-            playerInfos.Add(info);
-        }
-
     }
 
 }

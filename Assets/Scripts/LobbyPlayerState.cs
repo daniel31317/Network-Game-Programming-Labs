@@ -1,0 +1,61 @@
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+using static Assets.Scripts.Definitions;
+
+public class LobbyPlayerState : NetworkBehaviour
+{
+    public NetworkVariable<FixedString32Bytes> PlayerName = new NetworkVariable<FixedString32Bytes>();
+    public NetworkVariable<Team> CurrentTeam = new NetworkVariable<Team>();
+
+    public override void OnNetworkSpawn()
+    {
+        if(IsServer)
+        {
+            CurrentTeam.Value = Team.SPECTATOR;
+        }
+
+
+        if (IsOwner && NetworkGameManager.instance != null)
+        {
+            NetworkGameManager.instance.AssignInitialPlayerName();
+            string localName = NetworkGameManager.instance.GetPlayerName();
+            SetPlayerNameServerRpc(localName);
+        }
+
+
+        PlayerName.OnValueChanged += UpdatePlayerName;
+        CurrentTeam.OnValueChanged += OnTeamChange;
+    }
+
+    private void UpdatePlayerName(FixedString32Bytes oldValue, FixedString32Bytes newValue)
+    {
+        LobbyManager.instance.RebuildLobbyCards();
+    }
+    private void OnTeamChange(Team oldValue, Team newValue)
+    {
+        LobbyManager.instance.RebuildLobbyCards();
+    }
+
+
+    [Rpc(SendTo.Server)]
+    private void SetPlayerNameServerRpc(string name)
+    {
+        PlayerName.Value = name;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void RequestTeamChangeServerRpc(Team newTeam)
+    {
+        CurrentTeam.Value = newTeam;
+    }
+
+
+
+    public override void OnNetworkDespawn()
+    {
+        CurrentTeam.OnValueChanged -= OnTeamChange;
+        PlayerName.OnValueChanged -= UpdatePlayerName;
+        LobbyManager.instance.RebuildLobbyCards();
+    }
+}

@@ -83,8 +83,6 @@ public class NetworkGameManager : MonoBehaviour
         menuCanvas.gameObject.SetActive(false);
         savedSessions.Clear();
 
-        AssignInitialPlayerName();
-
         gameState = GameState.LOBBY;
 
         NetworkManager.Singleton.SceneManager.LoadScene(
@@ -99,8 +97,6 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
-
-        AssignInitialPlayerName();
     }
 
 
@@ -387,7 +383,7 @@ public class NetworkGameManager : MonoBehaviour
         SpawnEnemy();
     }
 
-    private void AssignInitialPlayerName()
+    public void AssignInitialPlayerName()
     {
         playerName = playerNameInput.text;
         if (string.IsNullOrWhiteSpace(playerName))
