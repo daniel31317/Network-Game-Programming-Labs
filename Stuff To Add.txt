@@ -26,3 +26,4 @@ Line of sight thing where you can only see what you can see
 buffs 
 camps
 doorman - would be really cool if I have the time
+stat page
