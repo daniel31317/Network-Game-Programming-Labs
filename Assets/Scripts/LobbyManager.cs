@@ -51,6 +51,7 @@ public class LobbyManager : NetworkBehaviour
 
     public void RebuildLobbyCards()
     {
+        //amount of people in each team
         int[] numberInTeams = { 0, 0, 0 };
 
         //destroy current cards
@@ -62,35 +63,44 @@ public class LobbyManager : NetworkBehaviour
 
         if (NetworkManager.Singleton == null) return;
 
+        //for each client
         foreach (var client in NetworkManager.Singleton.ConnectedClients.Values)
         {
             if (client.PlayerObject == null) continue;
 
+            //if there is a lobby players state (there should always be but you never know)
             if (client.PlayerObject.TryGetComponent(out LobbyPlayerState playerState))
             {
                 Team currentTeam = playerState.CurrentTeam.Value;
 
+                //get the relative spawn parent of the team
                 Transform targetParent = GetSpawnParent(currentTeam);
 
-                GameObject newCard = Instantiate(PlayerLobbyPrefab, targetParent);
+                //make the new lobby player ui
+                GameObject lobbyPlayerUI = Instantiate(PlayerLobbyPrefab, targetParent);
 
-                newCard.transform.localScale = Vector3.one;
+                //make sure scale is correct
+                lobbyPlayerUI.transform.localScale = Vector3.one;
 
-                Vector3 oldPos = newCard.transform.localPosition;
+                Vector3 oldPos = lobbyPlayerUI.transform.localPosition;
                 //offset the more people are in teams
-                newCard.transform.localPosition = new Vector3(oldPos.x, oldPos.y - (100 * numberInTeams[(int)currentTeam]), oldPos.z);
+                lobbyPlayerUI.transform.localPosition = new Vector3(oldPos.x, oldPos.y - (100 * numberInTeams[(int)currentTeam]), oldPos.z);
 
-                LobbyPlayer lp = newCard.GetComponent<LobbyPlayer>();
+                LobbyPlayer lp = lobbyPlayerUI.GetComponent<LobbyPlayer>();
 
+                //update name of new lobbyplayerui
                 lp.SetName(playerState.PlayerName.Value.ToString());
 
+                //we have gained one person in this team
                 numberInTeams[(int)currentTeam]++;
 
-                activeUICards.Add(newCard);
+                activeUICards.Add(lobbyPlayerUI);
             }
         }
     }
 
+
+    //returns parent relative to the right team
     private Transform GetSpawnParent(Team team)
     {
         switch (team)
@@ -103,6 +113,7 @@ public class LobbyManager : NetworkBehaviour
     }
 
 
+    //requests a team change and if its valid rpc it to server 
     private void RequestTeamChange(Team team)
     {
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClient != null)
