@@ -4,11 +4,8 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
 public class NetworkGameManager : MonoBehaviour
@@ -201,7 +198,6 @@ public class NetworkGameManager : MonoBehaviour
         if (!connectedPlayers.TryGetValue(clientId, out PlayerData player))
         {
             player = new PlayerData();
-            StartCoroutine(WaitForPlayerNetworkData(player, clientId));
             connectedPlayers.Add(clientId, player);
         }
         player.PlayerName = playerName;
@@ -212,42 +208,6 @@ public class NetworkGameManager : MonoBehaviour
     }
 
 
-
-    private IEnumerator WaitForPlayerNetworkData(PlayerData player, ulong clientId)
-    {
-        int spawnIndex = (int)clientId % 4;
-        player.spawnLocation = spawnLocations[spawnIndex];
-        player.colour = playerColours[spawnIndex];
-
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
-        {
-            //safety check to avoid infinite loop if PlayerNetworkData is not found and is safer than while(true)
-            int count = 0;
-
-            while(count < 100)
-            {
-                PlayerNetworkData networkData = client.PlayerObject?.GetComponent<PlayerNetworkData>();
-                if (networkData == null)
-                {
-                    count++;
-                    yield return null;
-                    continue;
-
-                }
-                    
-                
-
-                if (networkData.IsHost)
-                {
-                    //break out of loop
-                    count = int.MaxValue;
-                    networkData.SetSpawnPositionAndTeleport(player.spawnLocation);
-                    networkData.SetAssignedColour(player.colour);
-                }
-                yield return null;
-            }
-        }
-    }
 
     public bool TryGetSavedSession(string sessionId, out PlayerData player)
     {

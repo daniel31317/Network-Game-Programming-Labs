@@ -1,16 +1,14 @@
 ﻿using System.Collections;
 using UnityEngine;
 
-namespace Assets.Scripts
+
+public static class Definitions
 {
-    public static class Definitions
+    public enum Team
     {
-        public enum Team
-        {
-            BLUE,
-            RED, 
-            SPECTATOR
-        }
-        
+        BLUE,
+        RED, 
+        SPECTATOR
     }
+        
 }

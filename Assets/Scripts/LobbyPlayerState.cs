@@ -1,7 +1,7 @@
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
-using static Assets.Scripts.Definitions;
+using static Definitions;
 
 public class LobbyPlayerState : NetworkBehaviour
 {

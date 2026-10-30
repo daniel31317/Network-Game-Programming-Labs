@@ -2,7 +2,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using static Assets.Scripts.Definitions;
+using static Definitions;
 using static UnityEngine.AdaptivePerformance.Provider.AdaptivePerformanceSubsystemDescriptor;
 
 public class LobbyManager : NetworkBehaviour
