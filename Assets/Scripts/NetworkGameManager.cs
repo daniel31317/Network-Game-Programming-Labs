@@ -14,6 +14,13 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 public class NetworkGameManager : MonoBehaviour
 {
 
+    public enum GameState
+    {
+        MAINMENU,
+        LOBBY,
+        INGAME
+    }
+
     private static readonly Vector3[] spawnLocations = new Vector3[]
     {
         new Vector3(-6, 0, 0),
@@ -37,9 +44,13 @@ public class NetworkGameManager : MonoBehaviour
     public bool RoundStarted => roundStarted;
     public static NetworkGameManager instance;
 
+    public GameState gameState;
+
     private void Awake()
     {
-        if(instance == null)
+        gameState = GameState.MAINMENU;
+
+        if (instance == null)
         {
             instance = this;
         }
@@ -72,7 +83,9 @@ public class NetworkGameManager : MonoBehaviour
         menuCanvas.gameObject.SetActive(false);
         savedSessions.Clear();
 
-        playerName = playerNameInput.text;
+        AssignInitialPlayerName();
+
+        gameState = GameState.LOBBY;
 
         NetworkManager.Singleton.SceneManager.LoadScene(
                 "Lobby",
@@ -86,6 +99,8 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
+
+        AssignInitialPlayerName();
     }
 
 
@@ -333,6 +348,11 @@ public class NetworkGameManager : MonoBehaviour
         return sessionId;
     }
 
+    public void SetGameState(GameState gs)
+    {
+        gameState = gs;
+    }
+
     private void SpawnEnemy()
     {
         if (!NetworkManager.Singleton.IsServer)
@@ -365,6 +385,13 @@ public class NetworkGameManager : MonoBehaviour
         if (!NetworkManager.Singleton.IsServer)
             yield break;
         SpawnEnemy();
+    }
+
+    private void AssignInitialPlayerName()
+    {
+        playerName = playerNameInput.text;
+        if (string.IsNullOrWhiteSpace(playerName))
+            playerName = $"Player {NetworkManager.Singleton.LocalClientId}";
     }
 
 
