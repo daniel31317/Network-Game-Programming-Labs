@@ -1,0 +1,277 @@
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+public class NetworkPlayerCharacter : NetworkBehaviour
+{
+    [Header("PlayerName")]
+    [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>();
+
+    [Header("Health")]
+    [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<int> HealthRegen = new NetworkVariable<int>();
+
+    [Header("Gun")]
+    [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<float> FireInterval = new NetworkVariable<float>();
+    [SerializeField] protected NetworkVariable<int> BulletDamage = new NetworkVariable<int>();
+    [SerializeField] protected NetworkObject projectilePrefab;
+    [SerializeField] protected GameObject predictedProjectilePrefab;
+    [SerializeField] protected GameObject muzzleFlashPrefab;
+    [SerializeField] protected Transform firePoint;
+    private float nextFireTime;
+
+    [Header("Movement")]
+    [SerializeField] protected float moveSpeed = 5f;
+    [SerializeField] private GameObject playerVisual;
+    protected Rigidbody2D rb;
+    protected Vector2 moveInput;
+    protected Vector2 aimInput;
+    protected PlayerControls controls;
+    protected Camera mainCamera;
+    private float aimAngleOffset = -90f;
+
+
+    [Header("Tracking")]
+    [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
+    [SerializeField] protected NetworkVariable<bool> IsTyping = new NetworkVariable<bool>(false);
+
+
+    [Header("Respawn")]
+    [SerializeField] protected NetworkVariable<float> RespawnTime = new NetworkVariable<float>();
+    [SerializeField] private float respawnDelay = 10f;
+    public NetworkVariable<Vector3> RespawnLocation = new NetworkVariable<Vector3>();
+
+
+    protected virtual void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        controls = new PlayerControls();
+    }
+
+    private void OnEnable()
+    {
+        controls.Player.Enable();
+    }
+
+
+    private void OnDisable()
+    {
+        controls.Player.Disable();
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        PlayerName.OnValueChanged += OnPlayerNameValueChanged;
+
+        CurrentHealth.OnValueChanged += OnHealthValueChanged;
+        MaxHealth.OnValueChanged += OnHealthValueChanged;
+
+        CurrentAmmo.OnValueChanged += OnAmmoValueChanged;
+        MaxAmmo.OnValueChanged += OnAmmoValueChanged;
+
+        IsAlive.OnValueChanged += OnIsAliveValueChanged;
+
+        InitialiseCamera();
+
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        PlayerName.OnValueChanged -= OnPlayerNameValueChanged;
+
+        CurrentHealth.OnValueChanged -= OnHealthValueChanged;
+        MaxHealth.OnValueChanged -= OnHealthValueChanged;
+
+        CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
+        MaxAmmo.OnValueChanged -= OnAmmoValueChanged;
+
+        IsAlive.OnValueChanged -= OnIsAliveValueChanged;
+    }
+
+    private void OnPlayerNameValueChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
+    {
+        //UpdateHealthBarDisplay();
+    }
+
+    private void OnHealthValueChanged(int previousValue, int newValue)
+    {
+        //UpdateHealthBarDisplay();
+    }
+
+    private void OnAmmoValueChanged(int previousValue, int newValue)
+    {
+        //UpdateAmmoDisplay();
+    }
+
+    private void OnIsAliveValueChanged(bool previousValue, bool newValue)
+    {
+        //UpdatePlayerVisual();
+    }
+
+
+    void Update()
+    {
+        if (!IsOwner)
+        {
+            return;
+        }
+
+        if (!IsAlive.Value || IsTyping.Value)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
+
+        moveInput = controls.Player.Move.ReadValue<Vector2>();
+
+        aimInput = controls.Player.Aim.ReadValue<Vector2>();
+
+        HandleAimingInput();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!IsOwner)
+        {
+            return;
+        }
+
+        if (!IsAlive.Value || IsTyping.Value)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        HandlePlayerMovement();
+    }
+
+
+    private void HandlePlayerMovement()
+    {
+        float speed = moveSpeed;
+
+        if (controls.Player.Sprint.IsPressed())
+        {
+            speed *= 2;
+        }
+
+        rb.linearVelocity = moveInput * speed;
+    }
+
+    private void HandleAimingInput()
+    {
+
+        float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
+
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(aimInput.x, aimInput.y, distanceFromCamera));
+
+        Vector2 direction = (Vector2)mouseWorld - (Vector2)transform.position;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
+
+        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+
+    private void SetPlayerNameRpc(FixedString64Bytes newName)
+    {
+        string value = newName.ToString().Trim();
+
+        if (string.IsNullOrEmpty(value))
+            value = $"Player {OwnerClientId}";
+
+        if (value.Length > 16)
+            value = value.Substring(0, 16);
+
+        PlayerName.Value = new FixedString64Bytes(value);
+    }
+
+    public bool TakeDamage(int damage, NetworkPlayerCharacter shooter)
+    {
+        if (!IsServer)
+            return false;
+
+        if (!IsAlive.Value)
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            IsAlive.Value = false;
+
+            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+
+            UpdateCameraFollowTargetClientRpc(shooter.GetComponent<NetworkObject>());
+
+            return true;
+        }
+
+
+        return false;
+
+    }
+
+
+    [Rpc(SendTo.Server)]
+    private void RespawnRpc()
+    {
+        TeleportPlayerRpc(RespawnLocation.Value);
+        CurrentHealth.Value = MaxHealth.Value;
+        IsAlive.Value = true;
+        UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void UpdateCameraFollowTargetClientRpc(NetworkObjectReference followNetworkObjectRef)
+    {
+        CameraFollow cam = Camera.main.gameObject.GetComponent<CameraFollow>();
+
+        if (cam != null)
+        {
+            if (followNetworkObjectRef.TryGet(out NetworkObject netObject))
+            {
+                cam.SetTarget(netObject.transform);
+            }
+        }
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void TeleportPlayerRpc(Vector3 position)
+    {
+        transform.position = position;
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void UpdateTypingStatusRpc(bool isTyping)
+    {
+        IsTyping.Value = isTyping;
+    }
+
+
+
+    private void InitialiseCamera()
+    {
+        if (!IsOwner)
+        {
+            return;
+        }
+
+        mainCamera = Camera.main;
+
+        if (mainCamera)
+        {
+            CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
+            if (cameraFollow)
+            {
+                cameraFollow.SetTarget(transform);
+            }
+
+        }
+    }
+
+}

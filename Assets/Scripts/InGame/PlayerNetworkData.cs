@@ -1,4 +1,3 @@
-using Assets.Scripts;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -93,10 +92,6 @@ public class PlayerNetworkData : NetworkBehaviour
 
         if (string.IsNullOrWhiteSpace(requestedName))
             requestedName = $"Player {OwnerClientId}";
-
-        SetPlayerNameRpc(new FixedString64Bytes(requestedName));
-
-        RegisterSessionRpc(new FixedString64Bytes(gameManager.GetSessionId()));
     }
 
 
@@ -172,43 +167,6 @@ public class PlayerNetworkData : NetworkBehaviour
             playerVisual.gameObject.SetActive(IsAlive.Value);
     }
 
-    private void UpdateServerPlayerRecord()
-    {
-        if (!IsServer) return;
-        NetworkGameManager gameManager = FindFirstObjectByType<NetworkGameManager>();
-
-        if (gameManager == null) return;
-
-        gameManager.UpdatePlayerRecord(OwnerClientId, PlayerName.Value.ToString(), Score.Value);
-    }
-
-    [Rpc(SendTo.Server)]
-    private void RegisterSessionRpc(FixedString64Bytes sessionId)
-    {
-        NetworkGameManager gameManager =
-        FindFirstObjectByType<NetworkGameManager>();
-
-        if (gameManager == null) return;
-
-        gameManager.RegisterPlayerSession(OwnerClientId, sessionId.ToString());
-    }
-
-
-    [Rpc(SendTo.Server)]
-    private void SetPlayerNameRpc(FixedString64Bytes newName)
-    {
-        string value = newName.ToString().Trim();
-
-        if (string.IsNullOrEmpty(value))
-            value = $"Player {OwnerClientId}";
-
-        if (value.Length > 16)
-            value = value.Substring(0, 16);
-
-        PlayerName.Value = new FixedString64Bytes(value);
-
-        UpdateServerPlayerRecord();
-    }
 
     public bool TakeDamage(int damage, PlayerNetworkData shooter)
     {
@@ -307,12 +265,6 @@ public class PlayerNetworkData : NetworkBehaviour
     }
 
 
-    public void RestorePlayerData(PlayerData data)
-    {
-        if (!IsServer) return;
-        Score.Value = data.Score;
-    }
-
     public void SetSpawnPositionAndTeleport(Vector3 spawnPosition)
     {
         if (!IsServer) return;
@@ -341,26 +293,12 @@ public class PlayerNetworkData : NetworkBehaviour
         if (!IsServer)
             return;
         Score.Value += amount;
-
-        UpdateServerPlayerRecord();
     }
 
     [Rpc(SendTo.Server)]
     public void SetFacingAngleRpc(float angle)
     {
         FacingAngle.Value = angle;
-    }
-
-    [Rpc(SendTo.Server)]
-    public void ToggleReadyRpc()
-    {
-        NetworkGameManager gameManager =
-            FindFirstObjectByType<NetworkGameManager>();
-        if (gameManager == null || gameManager.RoundStarted)
-            return;
-
-        IsReady.Value = !IsReady.Value;
-        gameManager.CheckAllPlayersReady();
     }
 
     private void OnPlayingChanged(bool previousValue, bool newValue)
@@ -392,11 +330,6 @@ public class PlayerNetworkData : NetworkBehaviour
             RespawnRpc();
         }
 
-        if (IsOwner && Keyboard.current != null &&
-        Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            ToggleReadyRpc();
-        }
     }
 
 }

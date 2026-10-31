@@ -1,5 +1,8 @@
-﻿public static class Definitions
+﻿using System;
+
+public static class Definitions
 {
+    [Serializable]
     public enum Team
     {
         BLUE,
@@ -9,7 +12,7 @@
 
 
 
-
+    [Serializable]
     public enum Character
     {
         MINA,
@@ -18,5 +21,14 @@
         SEVEN,
         RANDOM
 
+    }
+
+    [Serializable]
+    public enum WeaponType
+    {
+        PISTOL,
+        SHOTGUN,
+        SMG,
+        RIFLE,
     }
 }
