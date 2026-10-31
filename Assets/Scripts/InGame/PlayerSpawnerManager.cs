@@ -5,9 +5,9 @@ using UnityEngine;
 using static Definitions;
 
 
-public class InGameManager : NetworkBehaviour
+public class PlayerSpawnerManager : NetworkBehaviour
 {
-    public static InGameManager instance;
+    public static PlayerSpawnerManager instance;
 
     private void Awake()
     {
