@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ public class NetworkProjectile : NetworkBehaviour
 
     private ulong shooterClientId;
     private float despawnTime;
+
+    private Type debuffType = null;
 
     private Rigidbody2D rb;
     public override void OnNetworkSpawn()
@@ -44,6 +47,15 @@ public class NetworkProjectile : NetworkBehaviour
         rb.MovePosition(rb.position + (Vector2)transform.up * speed * Time.fixedDeltaTime );
     }
 
+
+    public void ApplyDebuff(Type type)
+    {
+        if (type != null && typeof(Debuff).IsAssignableFrom(type))
+        {
+            debuffType = type;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!IsServer)
@@ -57,13 +69,18 @@ public class NetworkProjectile : NetworkBehaviour
             {
                 NetworkPlayerCharacter shooter = FindShooter();
 
+                //target is killed
                 if (target.TakeDamage(damage, shooter))
                 {
+                    
                     if (shooter != null)
                     {
                         //shooter.AddScore(1);
                     }
                 }
+
+
+                ApplyDebuffOnHit(other);
             }
         }
 
@@ -82,6 +99,35 @@ public class NetworkProjectile : NetworkBehaviour
         }
 
         NetworkObject.Despawn();
+    }
+
+
+    private void ApplyDebuffOnHit(Collider2D other)
+    {
+        if (debuffType == null)
+            return;
+
+        if (other.gameObject.TryGetComponent(debuffType, out Component component))
+        {
+            Debuff d = component as Debuff;
+            if (d != null)
+            {
+                d.ApplyDebuff(shooterClientId);
+            }
+        }
+        else
+        {
+            Component appliedDebuff = other.gameObject.AddComponent(debuffType);
+
+            Debuff d = appliedDebuff as Debuff;
+
+            if (d != null)
+            {
+                d.ApplyDebuff(shooterClientId);
+            }
+        }
+
+        
     }
 
     private NetworkPlayerCharacter FindShooter()

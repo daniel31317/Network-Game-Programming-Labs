@@ -41,4 +41,23 @@ public class MinaCharacter : NetworkPlayerCharacter
         }
 
     }
+
+
+
+    protected override NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        NetworkObject projectile = base.FireWeapon(spawnPosition, spawnRotation);
+
+        if (projectile != null)
+        {
+            if(projectile.TryGetComponent<NetworkProjectile>(out NetworkProjectile np))
+            {
+                np.ApplyDebuff(typeof(MinaThreeAbility));
+            }
+        }
+            
+        return projectile;
+    }
+
+
 }

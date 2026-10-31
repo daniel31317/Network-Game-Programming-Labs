@@ -297,9 +297,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RequestFireRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
+        FireWeapon(spawnPosition, spawnRotation);
+    }
 
+
+    protected virtual NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
         if (!IsAlive.Value || Time.time < nextFireTime || CurrentAmmo <= 0)
-            return;
+            return null;
 
         nextFireTime = Time.time + FireInterval;
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
@@ -308,7 +313,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         projectileData.Initialise(OwnerClientId, BulletDamage);
         SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
         ShootBullet();
+
+        return projectile;
     }
+
+
+
+
+
+
 
     [Rpc(SendTo.Owner)]
     private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
