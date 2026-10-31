@@ -55,7 +55,7 @@ new NetworkVariable<int>(30);
             NetworkGameManager gameManager =
             FindFirstObjectByType<NetworkGameManager>();
             if (gameManager != null)
-                gameManager.ScheduleEnemyRespawn();
+                //gameManager.ScheduleEnemyRespawn();
             NetworkObject.Despawn(true);
             return true;
         }

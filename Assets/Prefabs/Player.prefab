@@ -902,6 +902,7 @@ MonoBehaviour:
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   firePoint: {fileID: 4106266376379019306}
   moveSpeed: 5
+  playerVisual: {fileID: 9138743987520299267}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
