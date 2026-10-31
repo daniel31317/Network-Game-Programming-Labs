@@ -48,19 +48,21 @@ public class NetworkProjectile : NetworkBehaviour
     {
         if (!IsServer)
             return;
-        PlayerNetworkData target =
-        other.GetComponent<PlayerNetworkData>();
+        NetworkPlayerCharacter target =
+        other.GetComponent<NetworkPlayerCharacter>();
 
         if (target != null)
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                PlayerNetworkData shooter = FindShooter();
+                NetworkPlayerCharacter shooter = FindShooter();
 
                 if (target.TakeDamage(damage, shooter))
                 {
                     if (shooter != null)
-                        shooter.AddScore(1);
+                    {
+                        //shooter.AddScore(1);
+                    }
                 }
             }
         }
@@ -71,16 +73,18 @@ public class NetworkProjectile : NetworkBehaviour
             bool killedEnemy = enemy.TakeDamage(10);
             if (killedEnemy)
             {
-                PlayerNetworkData shooter = FindShooter();
+                NetworkPlayerCharacter shooter = FindShooter();
                 if (shooter != null)
-                    shooter.AddScore(1);
+                {
+                    //shooter.AddScore(1);
+                }
             }
         }
 
         NetworkObject.Despawn();
     }
 
-    private PlayerNetworkData FindShooter()
+    private NetworkPlayerCharacter FindShooter()
     {
         if (!NetworkManager.ConnectedClients.TryGetValue(
         shooterClientId,
@@ -89,7 +93,7 @@ public class NetworkProjectile : NetworkBehaviour
         if (client.PlayerObject == null)
             return null;
         return client.PlayerObject
-        .GetComponent<PlayerNetworkData>();
+        .GetComponent<NetworkPlayerCharacter>();
     }
 
 

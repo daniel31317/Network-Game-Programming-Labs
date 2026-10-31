@@ -76,6 +76,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         InitialiseCamera();
 
+        if (!IsServer)
+            return;
+
+
+        CurrentHealth.Value = MaxHealth.Value;
+        CurrentAmmo.Value = MaxAmmo.Value;
+
     }
 
     public override void OnNetworkDespawn()
@@ -114,6 +121,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     void Update()
     {
+        //future return conditions mess up this function hence its here
+        HandleRespawn();
+
+
         if (!IsOwner)
         {
             return;
@@ -130,16 +141,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
         HandleAimingInput();
+
+        HandleShootingInput();
     }
 
     private void FixedUpdate()
     {
-        if (!IsOwner)
-        {
-            return;
-        }
 
-        if (!IsAlive.Value || IsTyping.Value)
+        if (!IsOwner || !IsAlive.Value || IsTyping.Value)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -176,6 +185,45 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    private void HandleShootingInput()
+    {
+        if (controls.Player.Reload.WasPressedThisFrame())
+        {
+            RequestReloadRpc();
+        }
+
+        if (controls.Player.FireWeapon.IsPressed())
+        {
+            if (!IsServer)
+            {
+                if (Time.time < nextFireTime)
+                    return;
+
+                if (CurrentAmmo.Value <= 0)
+                    return;
+
+                nextFireTime = Time.time + FireInterval.Value;
+
+                Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
+            }
+            RequestFireRpc(firePoint.position, firePoint.rotation);
+        }
+    }
+
+
+    private void HandleRespawn()
+    {
+        //respawn
+        if (!IsServer)
+            return;
+
+        if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime.Value)
+        {
+            RespawnRpc();
+        }
+    }
+
+
     private void SetPlayerNameRpc(FixedString64Bytes newName)
     {
         string value = newName.ToString().Trim();
@@ -209,10 +257,53 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             return true;
         }
-
-
         return false;
+    }
 
+    [Rpc(SendTo.Server)]
+    private void RequestFireRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+
+        if (!IsAlive.Value || Time.time < nextFireTime || CurrentAmmo.Value <= 0)
+            return;
+
+        nextFireTime = Time.time + FireInterval.Value;
+        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
+        projectile.Spawn();
+        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
+        projectileData.Initialise(OwnerClientId, BulletDamage.Value);
+        SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
+        ShootBullet();
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
+        MuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<MuzzleFlash>();
+        muzzleFlashData.SetFirePoint(firePoint);
+    }
+
+    public void ShootBullet()
+    {
+        if (!IsServer)
+            return;
+        if (CurrentAmmo.Value == 0)
+        {
+            RequestReloadRpc();
+            return;
+        }
+
+        CurrentAmmo.Value--;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void RequestReloadRpc()
+    {
+        if (!IsServer)
+            return;
+
+        CurrentAmmo.Value = MaxAmmo.Value;
     }
 
 
