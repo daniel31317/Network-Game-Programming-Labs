@@ -15,12 +15,25 @@ public class NetworkProjectile : NetworkBehaviour
 
     private Type debuffType = null;
 
+    private bool isHoming = false;
+    private float homingDistance = 0f;
+    private float homingRotationSpeed = 0f;
+
     private Rigidbody2D rb;
     public override void OnNetworkSpawn()
     {
         if (!IsServer)
             return;
         despawnTime = Time.time + lifetime;
+    }
+
+
+    public void Initialise(ulong clientId, int bulletDamage)
+    {
+        if (!IsServer)
+            return;
+        shooterClientId = clientId;
+        damage = bulletDamage;
     }
 
     private void Awake()
@@ -44,7 +57,25 @@ public class NetworkProjectile : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        rb.MovePosition(rb.position + (Vector2)transform.up * speed * Time.fixedDeltaTime );
+
+        if (isHoming)
+        {
+            Transform targetTransform = GetClosestPlayerTransform();
+
+            if (targetTransform != null)
+            {
+                Vector2 direction = (Vector2)(targetTransform.position - transform.position);
+                direction.Normalize();
+                float rotateAmount = Vector3.Cross(direction, transform.up).z;
+                rb.angularVelocity = -rotateAmount * homingRotationSpeed;
+            }
+            else
+            {
+                rb.angularVelocity = 0f;
+            }
+        }
+
+        rb.MovePosition(rb.position + (Vector2)transform.up * speed * Time.fixedDeltaTime);
     }
 
 
@@ -130,6 +161,38 @@ public class NetworkProjectile : NetworkBehaviour
         
     }
 
+    private Transform GetClosestPlayerTransform()
+    {
+        float closestDistance = homingDistance;
+        Transform closestPlayer = null;
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (clientId == shooterClientId)
+                continue;
+
+
+            NetworkClient client = NetworkManager.Singleton.ConnectedClients[clientId];
+
+            if (client.PlayerObject != null)
+            {
+                Transform playerTransform = client.PlayerObject.transform;
+                float distanceToThisTarget = (transform.position - playerTransform.position).sqrMagnitude;
+
+                if(distanceToThisTarget < closestDistance)
+                {
+                    closestPlayer = playerTransform;
+                    closestDistance = distanceToThisTarget;
+                }
+            }
+        }
+
+
+        return closestPlayer;
+    }
+
+
+
     private NetworkPlayerCharacter FindShooter()
     {
         if (!NetworkManager.ConnectedClients.TryGetValue(
@@ -143,12 +206,14 @@ public class NetworkProjectile : NetworkBehaviour
     }
 
 
-    public void Initialise(ulong clientId, int bulletDamage)
+
+    public void SetHoming(float homingDistance, float homingRotationSpeed)
     {
-        if (!IsServer)
-            return;
-        shooterClientId = clientId;
-        damage = bulletDamage;
+        isHoming = true;
+        this.homingDistance = homingDistance;
+        this.homingRotationSpeed = homingRotationSpeed;
     }
+
+
 
 }

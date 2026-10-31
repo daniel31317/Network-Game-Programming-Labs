@@ -12,6 +12,7 @@ Make it playable online so main menu with join and stuff
 backdoor protection
 Rotated map for each side
 handle late joining
+Bullets hitting spectators potential issue
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
