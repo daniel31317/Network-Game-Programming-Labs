@@ -5,33 +5,33 @@ using UnityEngine;
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
     [Header("PlayerName")]
-    [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>();
+    [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
 
     [Header("Health")]
-    [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>();
-    [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>();
-    [SerializeField] protected NetworkVariable<int> HealthRegen = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(100);
+    [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>(100);
+    [SerializeField] protected NetworkVariable<int> HealthRegen = new NetworkVariable<int>(3);
 
     [Header("Gun")]
-    [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>();
-    [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>();
-    [SerializeField] protected NetworkVariable<float> FireInterval = new NetworkVariable<float>();
-    [SerializeField] protected NetworkVariable<int> BulletDamage = new NetworkVariable<int>();
+    [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
+    [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
+    [SerializeField] protected NetworkVariable<float> FireInterval = new NetworkVariable<float>(0.2f);
+    [SerializeField] protected NetworkVariable<int> BulletDamage = new NetworkVariable<int>(10);
     [SerializeField] protected NetworkObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
-    [SerializeField] protected Transform firePoint;
-    private float nextFireTime;
+    protected Transform firePoint;
+    protected float nextFireTime;
 
     [Header("Movement")]
     [SerializeField] protected float moveSpeed = 5f;
-    [SerializeField] private GameObject playerVisual;
+    protected GameObject playerVisual;
     protected Rigidbody2D rb;
     protected Vector2 moveInput;
     protected Vector2 aimInput;
     protected PlayerControls controls;
     protected Camera mainCamera;
-    private float aimAngleOffset = -90f;
+    protected float aimAngleOffset = -90f;
 
 
     [Header("Tracking")]
@@ -41,13 +41,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Respawn")]
     [SerializeField] protected NetworkVariable<float> RespawnTime = new NetworkVariable<float>();
-    [SerializeField] private float respawnDelay = 10f;
+    [SerializeField] private float respawnDelay = 3f;
     public NetworkVariable<Vector3> RespawnLocation = new NetworkVariable<Vector3>();
 
 
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        PlayerProperties playerProps = GetComponent<PlayerProperties>();
+        firePoint = playerProps.firePoint;
+        playerVisual = playerProps.playerVisual;
+
         controls = new PlayerControls();
     }
 
@@ -130,15 +134,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
+
+        moveInput = controls.Player.Move.ReadValue<Vector2>();
+        aimInput = controls.Player.Aim.ReadValue<Vector2>();
+
         if (!IsAlive.Value || IsTyping.Value)
         {
             moveInput = Vector2.zero;
-            return;
+            aimInput = Vector2.zero;
         }
-
-        moveInput = controls.Player.Move.ReadValue<Vector2>();
-
-        aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
         HandleAimingInput();
 
@@ -354,6 +358,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         PlayerName.Value = val;
     }
+    public void SetSpawnLocation(Vector3 val)
+    {
+        RespawnLocation.Value = val;
+    }
 
 
 
@@ -377,4 +385,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
+
+
+    protected virtual void UseAbilityOne()
+    {
+
+    }
+    protected virtual void UseAbilityTwo()
+    {
+
+    }
+    protected virtual void UseAbilityThree()
+    {
+
+    }
+    protected virtual void UseAbilityFour()
+    {
+
+    }
 }

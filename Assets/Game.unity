@@ -3877,7 +3877,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
-  playerPrefab: {fileID: 9019977954723710385, guid: 8a677ae128560d9419cfafe6ab6ed1cc, type: 3}
+  characterPrefabs:
+  - {fileID: 9019977954723710385, guid: 7e89a7d184680474fa47f964aa82d660, type: 3}
+  - {fileID: 9019977954723710385, guid: 42c76341e6081fb48bca1b13887bed86, type: 3}
+  - {fileID: 9019977954723710385, guid: 8a677ae128560d9419cfafe6ab6ed1cc, type: 3}
+  - {fileID: 9019977954723710385, guid: b39284746b86dba4a9fd61e5f53f0bfc, type: 3}
   blueSpawn: {fileID: 914217817}
   redSpawn: {fileID: 1985640515}
   characterSelectObj: {fileID: 1893784637}

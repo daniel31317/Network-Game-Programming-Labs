@@ -11,13 +11,13 @@ public static class Definitions
     }
 
 
-
+    //need to be alphabetically ordered and then correctly set in that order in game manager
     [Serializable]
     public enum Character
     {
-        MINA,
         ABRAHAMS,
         HAZE,
+        MINA,
         SEVEN,
         RANDOM
 

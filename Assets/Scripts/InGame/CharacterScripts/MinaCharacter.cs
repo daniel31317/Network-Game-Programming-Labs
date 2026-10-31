@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Mina : NetworkPlayerCharacter
+public class MinaCharacter : NetworkPlayerCharacter
 {
     
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -19,7 +20,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
 
 
-    [SerializeField] private GameObject playerPrefab;
+    [SerializeField] private List<GameObject> characterPrefabs;
     [SerializeField] private Transform blueSpawn;
     [SerializeField] private Transform redSpawn;
 
@@ -50,7 +51,6 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
             Transform spawnPoint = GetTeamSpawnPoint(clientId);
 
-
             Character characterSelected = GetSelectedCharacter(clientId);
 
             Debug.Log($"Character Selected: {characterSelected}");
@@ -59,11 +59,17 @@ public class PlayerSpawnerManager : NetworkBehaviour
             if (spawnPoint == null)
                 continue;
 
-            GameObject temp = Instantiate(playerPrefab, spawnPoint.position, spawnPoint.rotation);
+            GameObject temp = Instantiate(characterPrefabs[(int)characterSelected], spawnPoint.position, spawnPoint.rotation);
 
             NetworkObject netObj = temp.GetComponent<NetworkObject>();
 
             netObj.SpawnAsPlayerObject(clientId, destroyWithScene: true);
+
+            if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
+            {
+                npc.RespawnLocation.Value = spawnPoint.position;
+                npc.SetPlayerName(GetPlayerName(clientId));
+            }
         }
 
         IsCharacterSelectVisibleClientRpc(false);
@@ -190,6 +196,25 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
 
         return c;
+    }
+
+
+
+    public FixedString64Bytes GetPlayerName(ulong clientId)
+    {
+        FixedString64Bytes s = $"Player {clientId}";
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
+            if (lp)
+            {
+                s = lp.PlayerName.Value;
+            }
+        }
+
+
+        return s;
     }
 
 }

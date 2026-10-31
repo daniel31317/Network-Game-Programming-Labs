@@ -721,13 +721,14 @@ GameObject:
   m_Component:
   - component: {fileID: 1884439528521144033}
   - component: {fileID: 7506239091613624517}
-  - component: {fileID: 174583857946404450}
+  - component: {fileID: 2893538473278135200}
   - component: {fileID: 5829305818801496809}
   - component: {fileID: 5649974057883950915}
   - component: {fileID: 425471463454434456}
   - component: {fileID: 5562716583191425048}
+  - component: {fileID: 1217108285541975759}
   m_Layer: 0
-  m_Name: Player
+  m_Name: Abrahams
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -762,7 +763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 472142781
+  GlobalObjectIdHash: 2404936714
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -777,7 +778,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &174583857946404450
+--- !u!114 &2893538473278135200
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -786,24 +787,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 9019977954723710385}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8378554c7812d624fb5cdbd1410fb102, type: 3}
+  m_Script: {fileID: 11500000, guid: 12b74e4ca7cc55241a02a1d3338277d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerCharacter
+  m_EditorClassIdentifier: Assembly-CSharp::AbrahamsCharacter
   ShowTopMostFoldoutHeaderGroup: 1
   PlayerName:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue:
-      utf8LengthInBytes: 0
+      utf8LengthInBytes: 6
       bytes:
         offset0000:
-          byte0000: 0
-          byte0001: 0
-          byte0002: 0
-          byte0003: 0
-          byte0004: 0
-          byte0005: 0
+          byte0000: 80
+          byte0001: 108
+          byte0002: 97
+          byte0003: 121
+          byte0004: 101
+          byte0005: 114
           byte0006: 0
           byte0007: 0
           byte0008: 0
@@ -866,7 +867,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 100
   MaxHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -881,7 +882,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 30
   MaxAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -900,9 +901,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
-  firePoint: {fileID: 4106266376379019306}
   moveSpeed: 5
-  playerVisual: {fileID: 9138743987520299267}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1050,6 +1049,20 @@ MonoBehaviour:
   UseRigidBodyForMotion: 0
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
+--- !u!114 &1217108285541975759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9019977954723710385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c910b683fe8c05749ba8ad46df10e7d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerProperties
+  firePoint: {fileID: 4106266376379019306}
+  playerVisual: {fileID: 9138743987520299267}
 --- !u!1 &9138743987520299267
 GameObject:
   m_ObjectHideFlags: 0
@@ -1139,7 +1152,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.04313724, g: 0.70798767, b: 0.8392157, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
