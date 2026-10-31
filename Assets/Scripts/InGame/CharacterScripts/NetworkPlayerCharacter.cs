@@ -327,8 +327,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
-        MuzzleFlash muzzleFlashData = muzzleFlash.GetComponent<MuzzleFlash>();
-        muzzleFlashData.SetFirePoint(firePoint);
+        BreifVisual muzzleFlashData = muzzleFlash.GetComponent<BreifVisual>();
+        muzzleFlashData.SetTransformPositonPoint(firePoint);
     }
 
     public void ShootBullet()
