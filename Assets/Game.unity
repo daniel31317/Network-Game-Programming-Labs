@@ -2165,7 +2165,7 @@ MonoBehaviour:
   m_OnEndEdit:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1495879587}
         m_TargetAssemblyTypeName: ChatManager, Assembly-CSharp
         m_MethodName: SendChatMessage
         m_Mode: 1
@@ -2183,7 +2183,7 @@ MonoBehaviour:
   m_OnSelect:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1495879587}
         m_TargetAssemblyTypeName: ChatManager, Assembly-CSharp
         m_MethodName: OnChatInputFieldSelected
         m_Mode: 1
@@ -2198,7 +2198,7 @@ MonoBehaviour:
   m_OnDeselect:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1495879587}
         m_TargetAssemblyTypeName: ChatManager, Assembly-CSharp
         m_MethodName: OnChatInputFieldDeselected
         m_Mode: 1
