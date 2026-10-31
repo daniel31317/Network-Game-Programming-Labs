@@ -47,9 +47,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Header("Respawn")]
-    [SerializeField] protected NetworkVariable<float> RespawnTime = new NetworkVariable<float>();
+    protected float RespawnTime;
     [SerializeField] private float respawnDelay = 3f;
-    public NetworkVariable<Vector3> RespawnLocation = new NetworkVariable<Vector3>();
+    public Vector3 RespawnLocation;
 
 
     protected virtual void Awake()
@@ -80,9 +80,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
 
-        CurrentAmmo.OnValueChanged += OnAmmoValueChanged;
-        MaxAmmo.OnValueChanged += OnAmmoValueChanged;
-
         IsAlive.OnValueChanged += OnIsAliveValueChanged;
 
         InitialiseCamera();
@@ -92,7 +89,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         CurrentHealth.Value = MaxHealth.Value;
-        CurrentAmmo.Value = MaxAmmo.Value;
 
     }
 
@@ -102,9 +98,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
-
-        CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
-        MaxAmmo.OnValueChanged -= OnAmmoValueChanged;
 
         IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
@@ -236,10 +229,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 if (Time.time < nextFireTime)
                     return;
 
-                if (CurrentAmmo.Value <= 0)
+                if (CurrentAmmo <= 0)
                     return;
 
-                nextFireTime = Time.time + FireInterval.Value;
+                nextFireTime = Time.time + FireInterval;
 
                 Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
             }
@@ -254,7 +247,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime.Value)
+        if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime)
         {
             RespawnRpc();
         }
@@ -288,7 +281,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             IsAlive.Value = false;
 
-            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+            RespawnTime = (float)NetworkManager.ServerTime.Time + respawnDelay;
 
             UpdateCameraFollowTargetClientRpc(shooter.GetComponent<NetworkObject>());
 
@@ -301,14 +294,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void RequestFireRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
 
-        if (!IsAlive.Value || Time.time < nextFireTime || CurrentAmmo.Value <= 0)
+        if (!IsAlive.Value || Time.time < nextFireTime || CurrentAmmo <= 0)
             return;
 
-        nextFireTime = Time.time + FireInterval.Value;
+        nextFireTime = Time.time + FireInterval;
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId, BulletDamage.Value);
+        projectileData.Initialise(OwnerClientId, BulletDamage);
         SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
         ShootBullet();
     }
@@ -325,13 +318,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if (!IsServer)
             return;
-        if (CurrentAmmo.Value == 0)
+        if (CurrentAmmo == 0)
         {
             RequestReloadRpc();
             return;
         }
 
-        CurrentAmmo.Value--;
+        CurrentAmmo--;
     }
 
     [Rpc(SendTo.Server)]
@@ -340,14 +333,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        CurrentAmmo.Value = MaxAmmo.Value;
+        CurrentAmmo = MaxAmmo;
     }
 
 
     [Rpc(SendTo.Server)]
     private void RespawnRpc()
     {
-        TeleportPlayerRpc(RespawnLocation.Value);
+        TeleportPlayerRpc(RespawnLocation);
         CurrentHealth.Value = MaxHealth.Value;
         IsAlive.Value = true;
         UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
@@ -393,7 +386,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
     public void SetSpawnLocation(Vector3 val)
     {
-        RespawnLocation.Value = val;
+        RespawnLocation = val;
     }
 
 
