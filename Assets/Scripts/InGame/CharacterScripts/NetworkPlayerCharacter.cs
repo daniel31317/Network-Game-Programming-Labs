@@ -373,6 +373,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Server)]
+    public void RequestTeleportPlayerRpc(Vector3 position)
+    {
+        TeleportPlayerRpc(position);
+    }
+
+
     public void UpdateTypingStatus(bool isTyping)
     {
         IsTyping = isTyping;

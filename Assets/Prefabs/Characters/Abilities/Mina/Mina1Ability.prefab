@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 1347563276
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -71,7 +71,7 @@ GameObject:
   - component: {fileID: 2857878763451874410}
   - component: {fileID: 6420394508671449702}
   - component: {fileID: 1815232773631603447}
-  - component: {fileID: 4722307100183580336}
+  - component: {fileID: 5163378444765707031}
   m_Layer: 0
   m_Name: Triangle
   m_TagString: Untagged
@@ -203,7 +203,7 @@ PolygonCollider2D:
       - {x: -0.5, y: -0.28866667}
       - {x: 0.5, y: -0.28866667}
   m_UseDelaunayMesh: 1
---- !u!114 &4722307100183580336
+--- !u!114 &5163378444765707031
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -212,10 +212,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8537344761520500402}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4fcff41f4a3165f47b5725a266f47f1f, type: 3}
+  m_Script: {fileID: 11500000, guid: ffc7945d97d93e94c8fa7626e09c897c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Mina1Ability
+  m_EditorClassIdentifier: Assembly-CSharp::MinaOneAbility
   ShowTopMostFoldoutHeaderGroup: 1
-  shooterClientId: 0
-  abilityLifetime: 1
+  abilityLifetime: 0.2
   abilityDamage: 100
