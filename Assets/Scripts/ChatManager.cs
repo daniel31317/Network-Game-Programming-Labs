@@ -27,6 +27,7 @@ public class ChatManager : NetworkBehaviour
             if (!ChatInputField.isFocused)
             {
                 ChatInputField.ActivateInputField();
+                return;
             }
             else
             {
