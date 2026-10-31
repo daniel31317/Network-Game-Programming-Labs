@@ -345,6 +345,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
 
+    public FixedString64Bytes GetPlayerName()
+    {
+        return PlayerName.Value;
+    }
+
+    public void SetPlayerName(FixedString64Bytes val)
+    {
+        PlayerName.Value = val;
+    }
+
+
+
     private void InitialiseCamera()
     {
         if (!IsOwner)

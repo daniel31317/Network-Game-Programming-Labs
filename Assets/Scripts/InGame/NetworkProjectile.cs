@@ -70,7 +70,7 @@ public class NetworkProjectile : NetworkBehaviour
         NetworkEnemy enemy = other.GetComponent<NetworkEnemy>();
         if (enemy != null)
         {
-            bool killedEnemy = enemy.TakeDamage(10);
+            bool killedEnemy = true;// enemy.TakeDamage(10);
             if (killedEnemy)
             {
                 NetworkPlayerCharacter shooter = FindShooter();

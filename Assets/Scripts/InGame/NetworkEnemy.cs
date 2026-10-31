@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class NetworkEnemy : NetworkBehaviour
 {
+    /*
     public NetworkVariable<int> Health =
 new NetworkVariable<int>(30);
 
@@ -16,13 +17,15 @@ new NetworkVariable<int>(30);
     private void FixedUpdate()
     {
         if (!IsServer) return;
-        PlayerNetworkData target = FindNearestPlayer();
+        //PlayerNetworkData target = FindNearestPlayer();
         if (target == null) return;
         Vector2 direction =
         ((Vector2)target.transform.position - rb.position).normalized;
         rb.MovePosition(rb.position +
         direction * moveSpeed * Time.fixedDeltaTime);
     }
+
+
     private PlayerNetworkData FindNearestPlayer()
     {
         PlayerNetworkData nearest = null;
@@ -61,5 +64,6 @@ new NetworkVariable<int>(30);
         }
         return false;
     }
+    */
 
 }

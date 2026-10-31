@@ -104,11 +104,11 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
 
-        PlayerNetworkData playerNetworkData = client.PlayerObject.GetComponent<PlayerNetworkData>();
+        NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
     
-        FixedString64Bytes name = playerNetworkData.PlayerName.Value;
+        FixedString64Bytes name = netpc.GetPlayerName();
 
-        SendChatMessageRpc(ChatInputField.text, name, playerNetworkData.AssignedColour.Value);
+        SendChatMessageRpc(ChatInputField.text, name, Color.white);
 
         ChatInputField.text = "";
 
