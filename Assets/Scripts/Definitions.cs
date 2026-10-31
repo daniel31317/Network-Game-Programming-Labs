@@ -1,8 +1,4 @@
-﻿using System.Collections;
-using UnityEngine;
-
-
-public static class Definitions
+﻿public static class Definitions
 {
     public enum Team
     {
@@ -10,5 +6,17 @@ public static class Definitions
         RED, 
         SPECTATOR
     }
-        
+
+
+
+
+    public enum Character
+    {
+        MINA,
+        ABRAHAMS,
+        HAZE,
+        SEVEN,
+        RANDOM
+
+    }
 }

@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,12 @@ public class ReadyUp : MonoBehaviour
 
 
     private bool ready = false;
+
+    public void Start()
+    {
+        readyButton.image.color = new Color32(255, 0, 0, 255);
+        buttonText.text = "Not Ready";
+    }
 
 
     public void ChangeReadyState()
@@ -26,7 +33,7 @@ public class ReadyUp : MonoBehaviour
             buttonText.text = "Not Ready";
         }
 
-        PlayerNetworkData player = FindLocalPlayerNetworkData();
+        LobbyPlayerState player = FindLocalLobbyPlayerState();
 
         if (player != null)
         {
@@ -35,17 +42,16 @@ public class ReadyUp : MonoBehaviour
     }
 
 
-    private PlayerNetworkData FindLocalPlayerNetworkData()
+    private LobbyPlayerState FindLocalLobbyPlayerState()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-        foreach (GameObject player in players)
+
+        NetworkObject localPlayerObj = NetworkManager.Singleton.LocalClient?.PlayerObject;
+
+        if (localPlayerObj != null)
         {
-            if (player.TryGetComponent<PlayerNetworkData>(out var networkData))
+            if (localPlayerObj.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
             {
-                if (networkData.IsOwner)
-                {
-                    return networkData;
-                }
+                return lps;
             }
         }
 

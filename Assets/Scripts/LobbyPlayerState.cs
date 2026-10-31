@@ -7,6 +7,9 @@ public class LobbyPlayerState : NetworkBehaviour
 {
     public NetworkVariable<FixedString32Bytes> PlayerName = new NetworkVariable<FixedString32Bytes>();
     public NetworkVariable<Team> CurrentTeam = new NetworkVariable<Team>();
+    public NetworkVariable<Character> CharacterSelected = new NetworkVariable<Character>(Character.RANDOM);
+    public NetworkVariable<bool> IsReady = new NetworkVariable<bool>(false);
+  
 
     public override void OnNetworkSpawn()
     {
@@ -48,6 +51,22 @@ public class LobbyPlayerState : NetworkBehaviour
     public void RequestTeamChangeServerRpc(Team newTeam)
     {
         CurrentTeam.Value = newTeam;
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void ToggleReadyRpc()
+    {
+        IsReady.Value = !IsReady.Value;
+
+        InGameManager.instance.CheckAllReadyRpc();
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void SetCharacterSelectedRpc(Character character)
+    {
+        CharacterSelected.Value = character;
     }
 
 

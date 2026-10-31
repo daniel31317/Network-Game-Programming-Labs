@@ -7,9 +7,24 @@ using static Definitions;
 
 public class InGameManager : NetworkBehaviour
 {
+    public static InGameManager instance;
+
+    private void Awake()
+    {
+        if(instance == null)
+        {
+            instance = this;
+        }
+    }
+
+
+
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform blueSpawn;
     [SerializeField] private Transform redSpawn;
+
+    [Header("Character Select")]
+    [SerializeField] private GameObject characterSelectObj;
 
 
     public override void OnNetworkSpawn()
@@ -19,15 +34,26 @@ public class InGameManager : NetworkBehaviour
             return;
         }
 
-        NetworkManager.SceneManager.OnLoadEventCompleted += SpawnPlayers;
+        IsCharacterSelectVisibleClientRpc(true);
+
+
     }
 
-    private void SpawnPlayers(string sceneName, UnityEngine.SceneManagement.LoadSceneMode loadSceneMode, List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
+    private void SpawnPlayers()
     {
-        foreach (ulong clientId in clientsCompleted)
+        if (!IsServer)
+            return;
+
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
 
             Transform spawnPoint = GetTeamSpawnPoint(clientId);
+
+
+            Character characterSelected = GetSelectedCharacter(clientId);
+
+            Debug.Log($"Character Selected: {characterSelected}");
 
             //skip if spectator
             if (spawnPoint == null)
@@ -39,6 +65,69 @@ public class InGameManager : NetworkBehaviour
 
             netObj.SpawnAsPlayerObject(clientId, destroyWithScene: true);
         }
+
+        IsCharacterSelectVisibleClientRpc(false);
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void CheckAllReadyRpc()
+    {
+
+        int count = 0;
+        int amountNeededToBeReady = 0;
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var networkClient))
+            {
+                NetworkObject playerNetObj = networkClient.PlayerObject;
+
+                if (playerNetObj.gameObject.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
+                {
+                    if(lps.CurrentTeam.Value == Team.BLUE || lps.CurrentTeam.Value == Team.RED)
+                    {
+                        amountNeededToBeReady++;
+
+                        if(lps.IsReady.Value)
+                        {
+                            count++;
+                        }
+                    }
+                }
+                
+            }
+
+        }
+
+
+        if(amountNeededToBeReady == count)
+        {
+            SpawnPlayers();
+        }
+    }
+
+
+
+    [Rpc(SendTo.Everyone)]
+    private void IsCharacterSelectVisibleClientRpc(bool isVisible)
+    {
+        characterSelectObj.SetActive(isVisible);
+    }
+
+
+    //called on buttons
+    public void SelectCharacter(int character)
+    {
+        NetworkObject localPlayerObj = NetworkManager.Singleton.LocalClient?.PlayerObject;
+
+        if (localPlayerObj != null)
+        {
+            if (localPlayerObj.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
+            {
+                lps.SetCharacterSelectedRpc((Character)character);
+            }
+        }
     }
 
 
@@ -46,7 +135,7 @@ public class InGameManager : NetworkBehaviour
     {
         if (IsServer && NetworkManager.Singleton && NetworkManager.Singleton.SceneManager != null)
         {
-            NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= SpawnPlayers;
+            //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= SpawnPlayers;
         }
     }
 
@@ -64,7 +153,7 @@ public class InGameManager : NetworkBehaviour
             }
         }
 
-        switch(team)
+        switch (team)
         {
             case Team.BLUE:
                 return blueSpawn;
@@ -72,8 +161,35 @@ public class InGameManager : NetworkBehaviour
                 return redSpawn;
             case Team.SPECTATOR:
                 return null;
-            default:return null;
+            default: return null;
         }
+    }
+
+
+
+
+    public Character GetSelectedCharacter(ulong clientId)
+    {
+        Character c = Character.RANDOM;
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
+            if (lp)
+            {
+                c = lp.CharacterSelected.Value;
+            }
+        }
+
+        if(c == Character.RANDOM)
+        {
+            int randCharacter = (int)Random.Range(0, 3);
+
+            c = (Character)randCharacter;
+        }
+
+
+        return c;
     }
 
 }
