@@ -10,13 +10,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Health")]
     [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(100);
     [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>(100);
-    [SerializeField] protected NetworkVariable<int> HealthRegen = new NetworkVariable<int>(3);
+    [SerializeField] protected int HealthRegen = 3;
 
     [Header("Gun")]
-    [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
-    [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
-    [SerializeField] protected NetworkVariable<float> FireInterval = new NetworkVariable<float>(0.2f);
-    [SerializeField] protected NetworkVariable<int> BulletDamage = new NetworkVariable<int>(10);
+    [SerializeField] protected int CurrentAmmo = 30;
+    [SerializeField] protected int MaxAmmo = 30;
+    [SerializeField] protected float FireInterval = 0.2f;
+    [SerializeField] protected int BulletDamage = 10;
     [SerializeField] protected NetworkObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
@@ -32,6 +32,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected PlayerControls controls;
     protected Camera mainCamera;
     protected float aimAngleOffset = -90f;
+
+
+    [Header("Ability Cooldowns")]
+    [SerializeField] protected float AbilityOneCooldown = 10.0f;
+    [SerializeField] protected float AbilityTwoCooldown = 10.0f;
+    [SerializeField] protected float AbilityThreeCooldown = 10.0f;
+    [SerializeField] protected float AbilityFourCooldown = 10.0f;
 
 
     [Header("Tracking")]
@@ -144,6 +151,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             aimInput = Vector2.zero;
         }
 
+        HandleAbilityInputs();
+
         HandleAimingInput();
 
         HandleShootingInput();
@@ -186,6 +195,30 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
 
         playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+    private void HandleAbilityInputs()
+    {
+        if(controls.Player.Ability1.IsPressed())
+        {
+            UseAbilityOne();
+        }
+    
+        if(controls.Player.Ability2.IsPressed())
+        {
+            UseAbilityTwo();
+        }
+    
+        if(controls.Player.Ability3.IsPressed())
+        {
+            UseAbilityThree();
+        }
+    
+        if(controls.Player.Ability4.IsPressed())
+        {
+            UseAbilityFour();
+        }
+    
     }
 
 

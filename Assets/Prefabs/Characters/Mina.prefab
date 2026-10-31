@@ -923,6 +923,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: {x: 0, y: 0, z: 0}
+  AbilityOnePrefab: {fileID: 2053893202314457788, guid: 075b3b8974092b843917b067a4c32062, type: 3}
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5
