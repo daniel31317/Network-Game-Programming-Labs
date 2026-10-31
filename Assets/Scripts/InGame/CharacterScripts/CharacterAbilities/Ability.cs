@@ -10,6 +10,12 @@ public class Ability : NetworkBehaviour
     [SerializeField] protected int abilityDamage = 100;
     [SerializeField] protected float abilityRange = 5f;
 
+    protected Transform positionFollowTransform = null;
+    protected Transform rotationFollowTransform = null;
+
+    private Vector3 positionOffset = Vector3.zero;
+    private Vector3 rotationOffset = Vector3.zero;
+
 
     [Rpc(SendTo.Server)]
     public virtual void InitialiseAbilityRpc(ulong clientId)
@@ -41,6 +47,19 @@ public class Ability : NetworkBehaviour
         if (!IsServer)
             return;
 
+
+        if (positionFollowTransform != null)
+        {
+            transform.position = positionFollowTransform.position + (rotationFollowTransform.up * positionOffset.y);
+        }
+
+
+        if (rotationFollowTransform != null)
+        {
+            transform.rotation = Quaternion.Euler(rotationFollowTransform.localRotation.eulerAngles + rotationOffset);
+        }
+
+
         abilityLifetime -= Time.deltaTime;
         if(abilityLifetime <= 0)
         {
@@ -70,6 +89,19 @@ public class Ability : NetworkBehaviour
     public float GetAbilityLifetime()
     {
         return abilityLifetime;
+    }
+
+
+    public void SetFollowTransforms(Transform followPos, Transform followRot)
+    {
+        positionFollowTransform = followPos;
+        rotationFollowTransform = followRot;
+    }
+
+    public void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
+    {
+        positionOffset = posOffset;
+        rotationOffset = rotOffset;
     }
 
 }

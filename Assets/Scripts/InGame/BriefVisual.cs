@@ -20,16 +20,10 @@ public class BriefVisual : MonoBehaviour
 
     private void Update()
     {
-        //check for bullets being shot whilst disconnecting or the firepoint not existing
-        if (!positionTransform)
-        {
-            Destroy(this.gameObject);
-            return;
-        }
 
-        if(positionTransform != null)
+        if(positionTransform != null && rotationTransform != null)
         {
-            transform.position = positionTransform.position + positonOffset;
+            transform.position = positionTransform.position + (rotationTransform.up * positonOffset.y);         
         }
 
 
@@ -45,29 +39,29 @@ public class BriefVisual : MonoBehaviour
         }
     }
 
-    public void SetTransformPositonPoint(Transform firePoint, Vector3 positonOffset)
+    public void SetTransformPositonPoint(Transform positionTransform, Vector3 positonOffset)
     {
-        this.positionTransform = firePoint;
+        this.positionTransform = positionTransform;
         this.positonOffset = positonOffset;
     }
 
-    public void SetTransformPositonPoint(Transform firePoint)
+    public void SetTransformPositonPoint(Transform positionTransform)
     {
-        this.positionTransform = firePoint;
+        this.positionTransform = positionTransform;
     }
 
 
-    public void SetTransformRotationPoint(Transform firePoint, Vector3 rotationOffset)
+    public void SetTransformRotationPoint(Transform rotationTransform, Vector3 rotationOffset)
     {
-        this.positionTransform = firePoint;
+        this.rotationTransform = rotationTransform;
         this.rotationOffset = rotationOffset;
     }
 
 
 
-    public void SetTransformRotationPoint(Transform firePoint)
+    public void SetTransformRotationPoint(Transform rotationTransform)
     {
-        this.positionTransform = firePoint;
+        this.rotationTransform = rotationTransform;
     }
 
 

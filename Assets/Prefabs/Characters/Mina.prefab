@@ -886,6 +886,14 @@ MonoBehaviour:
   AbilityTwoCooldown: 3
   AbilityThreeCooldown: 3
   AbilityFourCooldown: 3
+  AbilityOnePrefab: {fileID: 2053893202314457788, guid: 075b3b8974092b843917b067a4c32062, type: 3}
+  AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: dbfd29e1bd86cb84c8330e6059bdd7d0, type: 3}
+  AbilityTwoPrefab: {fileID: 2053893202314457788, guid: 170991b67f0701740840ec4afa411f02, type: 3}
+  AbilityTwoVisualPrefab: {fileID: 0}
+  AbilityThreePrefab: {fileID: 0}
+  AbilityThreeVisualPrefab: {fileID: 0}
+  AbilityFourPrefab: {fileID: 2053893202314457788, guid: 7937a5573271b10409ce903a2abcb3f0, type: 3}
+  AbilityFourVisualPrefab: {fileID: 2053893202314457788, guid: 302fbbff24e3caa4998ec05d25a95f91, type: 3}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -894,9 +902,6 @@ MonoBehaviour:
   IsTyping: 0
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
-  AbilityOnePrefab: {fileID: 2053893202314457788, guid: 075b3b8974092b843917b067a4c32062, type: 3}
-  AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: dbfd29e1bd86cb84c8330e6059bdd7d0, type: 3}
-  AbilityTwoPrefab: {fileID: 2053893202314457788, guid: 170991b67f0701740840ec4afa411f02, type: 3}
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5

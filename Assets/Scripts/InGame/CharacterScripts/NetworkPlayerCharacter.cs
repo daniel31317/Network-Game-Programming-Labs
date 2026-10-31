@@ -44,6 +44,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected float AbilityFourCooldown = 10.0f;
     protected float AbilityFourOffCooldown;
 
+    [Header("Ability Prefabs")]
+    [SerializeField] protected GameObject AbilityOnePrefab;
+    [SerializeField] protected GameObject AbilityOneVisualPrefab;
+    [SerializeField] protected GameObject AbilityTwoPrefab;
+    [SerializeField] protected GameObject AbilityTwoVisualPrefab;
+    [SerializeField] protected GameObject AbilityThreePrefab;
+    [SerializeField] protected GameObject AbilityThreeVisualPrefab;
+    [SerializeField] protected GameObject AbilityFourPrefab;
+    [SerializeField] protected GameObject AbilityFourVisualPrefab;
+
 
     [Header("Tracking")]
     [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
@@ -318,9 +328,48 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Everyone)]
+    protected void SpawnAbilityOneVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    {
+        GameObject visual = Instantiate(AbilityOneVisualPrefab, spawnPosition, spawnRotation);
+        BriefVisual visualData = visual.GetComponent<BriefVisual>();
+        visualData.SetTransformPositonPoint(transform, posOffset);
+        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
+        visualData.SetLifetime(lifetime);
+    }
 
 
+    [Rpc(SendTo.Everyone)]
+    protected void SpawnAbilityTwoVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    {
+        GameObject visual = Instantiate(AbilityTwoVisualPrefab, spawnPosition, spawnRotation);
+        BriefVisual visualData = visual.GetComponent<BriefVisual>();
+        visualData.SetTransformPositonPoint(transform, posOffset);
+        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
+        visualData.SetLifetime(lifetime);
+    }
 
+
+    [Rpc(SendTo.Everyone)]
+    protected void SpawnAbilityThreeVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    {
+        GameObject visual = Instantiate(AbilityThreeVisualPrefab, spawnPosition, spawnRotation);
+        BriefVisual visualData = visual.GetComponent<BriefVisual>();
+        visualData.SetTransformPositonPoint(transform, posOffset);
+        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
+        visualData.SetLifetime(lifetime);
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    protected void SpawnAbilityFourVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    {
+        GameObject visual = Instantiate(AbilityFourVisualPrefab, spawnPosition, spawnRotation);
+        BriefVisual visualData = visual.GetComponent<BriefVisual>();
+        visualData.SetTransformPositonPoint(transform, posOffset);
+        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
+        visualData.SetLifetime(lifetime);
+    }
 
 
     [Rpc(SendTo.Everyone)]
