@@ -2,13 +2,16 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-public class BreifVisual : MonoBehaviour
+public class BriefVisual : MonoBehaviour
 {
     [SerializeField] private float lifetime = 0.2f;
     private float despawnTime;
 
     private Transform positionTransform = null;
     private Transform rotationTransform = null;
+
+    private Vector3 positonOffset = Vector3.zero;
+    private Vector3 rotationOffset = Vector3.zero;
 
     private void Start()
     {
@@ -26,13 +29,13 @@ public class BreifVisual : MonoBehaviour
 
         if(positionTransform != null)
         {
-            transform.position = positionTransform.position;
+            transform.position = positionTransform.position + positonOffset;
         }
 
 
         if(rotationTransform != null)
         {
-            transform.rotation = rotationTransform.localRotation;
+            transform.rotation = Quaternion.Euler(rotationTransform.localRotation.eulerAngles + rotationOffset);
         }
 
 
@@ -42,14 +45,34 @@ public class BreifVisual : MonoBehaviour
         }
     }
 
+    public void SetTransformPositonPoint(Transform firePoint, Vector3 positonOffset)
+    {
+        this.positionTransform = firePoint;
+        this.positonOffset = positonOffset;
+    }
+
     public void SetTransformPositonPoint(Transform firePoint)
     {
         this.positionTransform = firePoint;
     }
 
 
+    public void SetTransformRotationPoint(Transform firePoint, Vector3 rotationOffset)
+    {
+        this.positionTransform = firePoint;
+        this.rotationOffset = rotationOffset;
+    }
+
+
+
     public void SetTransformRotationPoint(Transform firePoint)
     {
         this.positionTransform = firePoint;
+    }
+
+
+    public void SetLifetime(float lifetime)
+    {
+        this.lifetime = lifetime;
     }
 }

@@ -895,6 +895,7 @@ MonoBehaviour:
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: 075b3b8974092b843917b067a4c32062, type: 3}
+  AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: dbfd29e1bd86cb84c8330e6059bdd7d0, type: 3}
   AbilityTwoPrefab: {fileID: 2053893202314457788, guid: 170991b67f0701740840ec4afa411f02, type: 3}
 --- !u!50 &5829305818801496809
 Rigidbody2D:

@@ -323,11 +323,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
 
-    [Rpc(SendTo.Owner)]
+    [Rpc(SendTo.Everyone)]
     private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
-        BreifVisual muzzleFlashData = muzzleFlash.GetComponent<BreifVisual>();
+        BriefVisual muzzleFlashData = muzzleFlash.GetComponent<BriefVisual>();
         muzzleFlashData.SetTransformPositonPoint(firePoint);
     }
 

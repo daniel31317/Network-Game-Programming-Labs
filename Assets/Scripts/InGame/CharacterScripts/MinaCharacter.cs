@@ -5,11 +5,18 @@ using UnityEngine;
 public class MinaCharacter : NetworkPlayerCharacter
 {
     [SerializeField] private GameObject AbilityOnePrefab;
+    [SerializeField] private GameObject AbilityOneVisualPrefab;
     [SerializeField] private GameObject AbilityTwoPrefab;
 
     protected override void UseAbilityOne()
     {
-        GameObject abilityone = Instantiate(AbilityOnePrefab, transform.position, playerVisual.transform.rotation);
+        Vector3 abilityRotOffset = new Vector3(0, 0, 180);
+        Vector3 abilityPositionOffset = playerVisual.transform.up * 3.4f;
+
+        Vector3 newPos = transform.position + abilityPositionOffset;
+        Vector3 newRot = playerVisual.transform.rotation.eulerAngles + abilityRotOffset;
+
+        GameObject abilityone = Instantiate(AbilityOnePrefab, newPos, Quaternion.Euler(newRot));
 
 
         if (abilityone.TryGetComponent<NetworkObject>(out NetworkObject netObj))
@@ -20,6 +27,7 @@ public class MinaCharacter : NetworkPlayerCharacter
         if (abilityone.TryGetComponent<MinaOneAbility>(out MinaOneAbility abilityScript))
         {
             abilityScript.InitialiseAbilityRpc(OwnerClientId);
+            SpawnAbilityOneVisualClientRpc(newPos, abilityPositionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
     }
@@ -58,6 +66,17 @@ public class MinaCharacter : NetworkPlayerCharacter
         }
             
         return projectile;
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    private void SpawnAbilityOneVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    {
+        GameObject visual = Instantiate(AbilityOneVisualPrefab, spawnPosition, spawnRotation);
+        BriefVisual visualData = visual.GetComponent<BriefVisual>();
+        visualData.SetTransformPositonPoint(transform, posOffset);
+        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
+        visualData.SetLifetime(lifetime);
     }
 
 

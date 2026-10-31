@@ -67,4 +67,9 @@ public class Ability : NetworkBehaviour
 
     }
 
+    public float GetAbilityLifetime()
+    {
+        return abilityLifetime;
+    }
+
 }
