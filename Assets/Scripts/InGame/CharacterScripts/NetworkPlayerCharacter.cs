@@ -43,7 +43,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Tracking")]
     [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
-    [SerializeField] protected NetworkVariable<bool> IsTyping = new NetworkVariable<bool>(false);
+    [SerializeField] bool IsTyping = false;
 
 
     [Header("Respawn")]
@@ -138,7 +138,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
-        if (!IsAlive.Value || IsTyping.Value)
+        if (!IsAlive.Value || IsTyping)
         {
             moveInput = Vector2.zero;
             aimInput = Vector2.zero;
@@ -154,7 +154,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void FixedUpdate()
     {
 
-        if (!IsOwner || !IsAlive.Value || IsTyping.Value)
+        if (!IsOwner || !IsAlive.Value || IsTyping)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -346,6 +346,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
     }
 
+
     [Rpc(SendTo.Owner)]
     private void UpdateCameraFollowTargetClientRpc(NetworkObjectReference followNetworkObjectRef)
     {
@@ -360,6 +361,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
+
     [Rpc(SendTo.Owner)]
     private void TeleportPlayerRpc(Vector3 position)
     {
@@ -367,10 +369,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Server)]
-    public void UpdateTypingStatusRpc(bool isTyping)
+    public void UpdateTypingStatus(bool isTyping)
     {
-        IsTyping.Value = isTyping;
+        IsTyping = isTyping;
     }
 
 
