@@ -1,4 +1,5 @@
 using System;
+using Unity.Netcode;
 using UnityEngine;
 
 public class MinaCharacter : NetworkPlayerCharacter
@@ -7,6 +8,16 @@ public class MinaCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityOne()
     {
-        GameObject abilityone = Instantiate(AbilityOnePrefab);
+        GameObject abilityone = Instantiate(AbilityOnePrefab, transform.position, playerVisual.transform.rotation);
+
+        if (abilityone.TryGetComponent<MinaOneAbility>(out var abilityScript))
+        {
+            abilityScript.Initialise(OwnerClientId);
+        }
+
+        if (abilityone.TryGetComponent<NetworkObject>(out var netObj))
+        {
+            netObj.Spawn(destroyWithScene: true);
+        }
     }
 }

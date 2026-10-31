@@ -36,9 +36,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Ability Cooldowns")]
     [SerializeField] protected float AbilityOneCooldown = 10.0f;
+    protected float AbilityOneOffCooldown;
     [SerializeField] protected float AbilityTwoCooldown = 10.0f;
+    protected float AbilityTwoOffCooldown;
     [SerializeField] protected float AbilityThreeCooldown = 10.0f;
+    protected float AbilityThreeOffCooldown;
     [SerializeField] protected float AbilityFourCooldown = 10.0f;
+    protected float AbilityFourOffCooldown;
 
 
     [Header("Tracking")]
@@ -194,22 +198,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if(controls.Player.Ability1.IsPressed())
         {
-            UseAbilityOne();
+            RequestUseAbilityOneRpc();
         }
     
         if(controls.Player.Ability2.IsPressed())
         {
-            UseAbilityTwo();
+            RequestUseAbilityTwoRpc();
         }
     
         if(controls.Player.Ability3.IsPressed())
         {
-            UseAbilityThree();
+            RequestUseAbilityThreeRpc();
         }
     
         if(controls.Player.Ability4.IsPressed())
         {
-            UseAbilityFour();
+            RequestUseAbilityFourRpc();
         }
     
     }
@@ -413,10 +417,55 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Server)]
+    private void RequestUseAbilityOneRpc()
+    {
+        if (!IsAlive.Value || Time.time < AbilityOneOffCooldown)
+            return;
+
+        AbilityOneOffCooldown = Time.time + AbilityOneCooldown;
+
+        UseAbilityOne();
+    }
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityTwoRpc()
+    {
+        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldown)
+            return;
+
+        AbilityTwoOffCooldown = Time.time + AbilityTwoCooldown;
+
+        UseAbilityTwo();
+    }
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityThreeRpc()
+    {
+        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldown)
+            return;
+
+        AbilityThreeOffCooldown = Time.time + AbilityThreeCooldown;
+
+        UseAbilityThree();
+    }
+
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityFourRpc()
+    {
+        if (!IsAlive.Value || Time.time < AbilityFourOffCooldown)
+            return;
+
+        AbilityFourOffCooldown = Time.time + AbilityFourCooldown;
+
+        UseAbilityFour();
+    }
+
 
     protected virtual void UseAbilityOne()
     {
-
+        
     }
     protected virtual void UseAbilityTwo()
     {

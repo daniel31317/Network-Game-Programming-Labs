@@ -187,7 +187,7 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
         NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-        netpc.UpdateTypingStatusRpc(true);
+        netpc.UpdateTypingStatus(true);
     }
 
     public void OnChatInputFieldDeselected()
@@ -198,7 +198,7 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
         NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-        netpc.UpdateTypingStatusRpc(true);
+        netpc.UpdateTypingStatus(true);
     }
 
 }
