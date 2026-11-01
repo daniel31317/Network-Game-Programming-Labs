@@ -1461,12 +1461,12 @@ MonoBehaviour:
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   moveSpeed: 5
-  AbilityOneCooldown: 10
-  AbilityTwoCooldown: 10
-  AbilityThreeCooldown: 10
-  AbilityFourCooldown: 10
-  AbilityOnePrefab: {fileID: 0}
-  AbilityOneVisualPrefab: {fileID: 0}
+  AbilityOneCooldown: 1
+  AbilityTwoCooldown: 1
+  AbilityThreeCooldown: 1
+  AbilityFourCooldown: 1
+  AbilityOnePrefab: {fileID: 2053893202314457788, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
+  AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: 64907f345f6cae4479f68e15c652a852, type: 3}
   AbilityTwoPrefab: {fileID: 0}
   AbilityTwoVisualPrefab: {fileID: 0}
   AbilityThreePrefab: {fileID: 0}
