@@ -58,6 +58,8 @@ public class MinaFourAbility : Ability
                 RequestSpawnProjectileRpc(pos, transform.rotation * Quaternion.Euler(0, 0, 180));
             }
 
+            Debug.Log($"Count: {amountFired}");
+
         }
 
     }

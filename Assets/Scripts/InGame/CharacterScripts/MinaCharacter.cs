@@ -94,6 +94,12 @@ public class MinaCharacter : NetworkPlayerCharacter
 
 
 
+    public void AddThreeAbilityStack()
+    {
+        amountOfThreeAbilitiesApplied += 2;
+    }
+
+
 
 
 

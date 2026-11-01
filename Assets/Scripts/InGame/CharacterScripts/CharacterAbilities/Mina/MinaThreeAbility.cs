@@ -32,6 +32,12 @@ public class MinaThreeAbility : Debuff
             GetComponent<NetworkPlayerCharacter>().TakeDamage(DamageOnCompletion, shooter);
             FinalDebuffApplied = true;
 
+            MinaCharacter mina = (MinaCharacter)shooter;
+            if(mina != null)
+            {
+                mina.AddThreeAbilityStack();
+            }
+
         }
     }
 
