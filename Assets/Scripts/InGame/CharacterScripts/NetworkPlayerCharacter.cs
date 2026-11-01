@@ -182,7 +182,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    private void HandlePlayerMovement()
+    protected virtual void HandlePlayerMovement()
     {
         float speed = moveSpeed;
 

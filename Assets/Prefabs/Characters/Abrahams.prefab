@@ -1481,6 +1481,8 @@ MonoBehaviour:
   IsTyping: 0
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
+  chargeSpeed: 8
+  chargeDuration: 4
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5
