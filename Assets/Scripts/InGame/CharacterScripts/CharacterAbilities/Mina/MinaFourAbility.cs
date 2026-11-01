@@ -34,6 +34,9 @@ public class MinaFourAbility : Ability
         if (!IsServer)
             return;
 
+        if (!IsSpawned) 
+            return;
+
         float serverTime = (float)NetworkManager.Singleton.ServerTime.Time;
 
         if (serverTime > nextProjectileTime)
