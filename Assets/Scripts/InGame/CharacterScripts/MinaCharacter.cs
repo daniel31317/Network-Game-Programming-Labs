@@ -5,6 +5,10 @@ using UnityEngine;
 public class MinaCharacter : NetworkPlayerCharacter
 {
 
+    [Header("Extra Required Information")]
+    [SerializeField] private float MinaTwoAbilityRange = 5f;
+
+    private int amountOfThreeAbilitiesApplied = 0;
 
     protected override void UseAbilityOne()
     {
@@ -37,19 +41,7 @@ public class MinaCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityTwo()
     {
-        GameObject abilitytwo = Instantiate(AbilityTwoPrefab, transform.position, playerVisual.transform.rotation);
-
-
-        if (abilitytwo.TryGetComponent<NetworkObject>(out NetworkObject netObj))
-        {
-            netObj.Spawn(destroyWithScene: true);
-        }
-
-        if (abilitytwo.TryGetComponent<MinaTwoAbility>(out MinaTwoAbility abilityScript))
-        {
-            abilityScript.InitialiseAbilityRpc(OwnerClientId);
-        }
-
+        RequestTeleportPlayerRpc(transform.position + (playerVisual.transform.up * MinaTwoAbilityRange));
     }
 
 
@@ -90,6 +82,8 @@ public class MinaCharacter : NetworkPlayerCharacter
 
         if (abilityfour.TryGetComponent<MinaFourAbility>(out MinaFourAbility abilityScript))
         {
+            //we have to do this line before
+            abilityScript.AddAmountOfProjectiles(amountOfThreeAbilitiesApplied);
             abilityScript.InitialiseAbilityRpc(OwnerClientId);
             abilityScript.SetFollowTransforms(transform, playerVisual.transform);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);

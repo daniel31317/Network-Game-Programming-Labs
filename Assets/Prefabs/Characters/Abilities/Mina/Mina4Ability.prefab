@@ -126,11 +126,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinaFourAbility
   ShowTopMostFoldoutHeaderGroup: 1
-  abilityLifetime: 10
-  abilityDamage: 1
+  abilityLifetime: 4
+  abilityDamage: 5
   abilityRange: 10
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
-  numberOfProjectiles: 100
+  numberOfProjectiles: 75
 --- !u!212 &8052826134568267801
 SpriteRenderer:
   serializedVersion: 2

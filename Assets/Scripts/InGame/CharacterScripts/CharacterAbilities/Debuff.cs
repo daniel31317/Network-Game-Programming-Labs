@@ -5,7 +5,7 @@ public class Debuff : MonoBehaviour
 {
     protected int debuffCompletion = 0;
     protected ulong shooterClientId;
-    protected int debuffDamange = 50;
+
 
 
     public virtual void ApplyDebuff(ulong shooterClientId)
@@ -13,6 +13,10 @@ public class Debuff : MonoBehaviour
         this.shooterClientId = shooterClientId;
     }
 
+    protected virtual void Update()
+    {
+        
+    }
 
     protected NetworkPlayerCharacter FindShooter()
     {

@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -6,11 +7,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 {
     [Header("PlayerName")]
     [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
+    [SerializeField] protected TMP_Text PlayerNameText;
 
     [Header("Health")]
     [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(100);
     [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>(100);
     [SerializeField] protected int HealthRegen = 3;
+    [SerializeField] protected GameObject HealthBar;
+    [SerializeField] protected TMP_Text HealthText;
 
     [Header("Gun")]
     [SerializeField] protected int CurrentAmmo = 30;
@@ -118,12 +122,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void OnPlayerNameValueChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
     {
-        //UpdateHealthBarDisplay();
+        UpdateHealthBarDisplay();
     }
 
     private void OnHealthValueChanged(int previousValue, int newValue)
     {
-        //UpdateHealthBarDisplay();
+        UpdateHealthBarDisplay();
     }
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
@@ -268,6 +272,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+
     private void SetPlayerNameRpc(FixedString64Bytes newName)
     {
         string value = newName.ToString().Trim();
@@ -279,6 +284,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             value = value.Substring(0, 16);
 
         PlayerName.Value = new FixedString64Bytes(value);
+    }
+
+
+
+    private void UpdateHealthBarDisplay()
+    {
+        PlayerNameText.text = PlayerName.Value.ToString();
+
+        HealthText.text = CurrentHealth.Value.ToString();
+
+        Vector3 newHealthBarScale = new Vector3((float)CurrentHealth.Value / (float)MaxHealth.Value, 1f, 1f);
+
+        HealthBar.transform.localScale = newHealthBarScale;
     }
 
     public bool TakeDamage(int damage, NetworkPlayerCharacter shooter)
@@ -396,9 +414,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void RequestReloadRpc()
     {
-        if (!IsServer)
-            return;
-
         CurrentAmmo = MaxAmmo;
     }
 
@@ -529,6 +544,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AbilityFourOffCooldown = Time.time + AbilityFourCooldown;
 
         UseAbilityFour();
+    }
+
+
+    public int GetMissinghealth()
+    {
+        return MaxHealth.Value - CurrentHealth.Value;
     }
 
 

@@ -1,6 +1,27 @@
+using System;
 using UnityEngine;
 
 public class MinaOneAbility : Ability
 {
-    
+    [SerializeField] [Range(0, 100)] private int MissingHealthPrecentageExtraDamage = 6;
+
+    protected override void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (!IsServer)
+            return;
+        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
+
+        if (target != null)
+        {
+            if (target.OwnerClientId != shooterClientId)
+            {
+                NetworkPlayerCharacter shooter = FindShooter();
+
+                //always round up
+                int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * target.GetMissinghealth());
+
+                target.TakeDamage(abilityDamage + missingHealthDamage, shooter);
+            }
+        }
+    }
 }

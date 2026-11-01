@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 public class MinaFourAbility : Ability
 {
@@ -9,12 +10,20 @@ public class MinaFourAbility : Ability
     private float nextProjectileTime;
     private float projectileDelay;
 
-    private int count = 0;
+    private int amountFired = 0;
+
+
+    //gets more projectiles with more three abilities applied
+    public void AddAmountOfProjectiles(int extraProjectiles)
+    {
+        numberOfProjectiles += extraProjectiles;
+        Debug.Log($"Initial Amount: {numberOfProjectiles}");
+    }
 
     protected override void UseAbility()
     {
         projectileDelay = abilityLifetime / numberOfProjectiles;
-        nextProjectileTime = Time.time + projectileDelay;
+        nextProjectileTime = (float)NetworkManager.Singleton.ServerTime.Time + projectileDelay;
     }
 
 
@@ -25,16 +34,32 @@ public class MinaFourAbility : Ability
         if (!IsServer)
             return;
 
-        if (Time.time > nextProjectileTime)
+        float serverTime = (float)NetworkManager.Singleton.ServerTime.Time;
+
+        if (serverTime > nextProjectileTime)
         {
-            nextProjectileTime = Time.time + projectileDelay;
+
+
+            nextProjectileTime = serverTime + projectileDelay;
+
+            float timeElapsed = abilityLifetime - ((float)abilityDespawnTime - serverTime);
+
+            //amount of time thats passed as a percentage
+            float percentageOfTimePassed = Mathf.Clamp01(timeElapsed / abilityLifetime);
+
+            int expectedAmountFired = Mathf.FloorToInt(percentageOfTimePassed * numberOfProjectiles);
 
             Vector3 pos = transform.position + (transform.up * 3f) + (transform.right * Random.Range(-1f, 1f));
 
-            RequestSpawnProjectileRpc(pos, transform.rotation * Quaternion.Euler(0, 0, 180));
+            //since not all projectiles will be able to be spawned due to the nextprojectile time being too close
+            //we spawn any we are missing
+            while (amountFired <= expectedAmountFired && amountFired <= numberOfProjectiles)
+            {
+                RequestSpawnProjectileRpc(pos, transform.rotation * Quaternion.Euler(0, 0, 180));
+            }
 
-            count++;
-            Debug.Log($"Count {count}");
+            Debug.Log($"Count: {amountFired}");
+
         }
 
     }
@@ -54,7 +79,9 @@ public class MinaFourAbility : Ability
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, abilityDamage);
         projectileData.SetHoming(10, 500);
-
+        //this ability also appply the 3 ability
+        projectileData.ApplyDebuff(typeof(MinaThreeAbility));
+        amountFired++;
     }
 
 

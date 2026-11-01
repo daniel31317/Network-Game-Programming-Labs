@@ -127,8 +127,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinaOneAbility
   ShowTopMostFoldoutHeaderGroup: 1
   abilityLifetime: 0.2
-  abilityDamage: 100
+  abilityDamage: 60
   abilityRange: 5
+  MissingHealthPrecentageExtraDamage: 6
 --- !u!114 &-3825265569329512328
 MonoBehaviour:
   m_ObjectHideFlags: 0

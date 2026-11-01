@@ -10,6 +10,8 @@ public class Ability : NetworkBehaviour
     [SerializeField] protected int abilityDamage = 100;
     [SerializeField] protected float abilityRange = 5f;
 
+    protected double abilityDespawnTime;
+
     protected Transform positionFollowTransform = null;
     protected Transform rotationFollowTransform = null;
 
@@ -21,6 +23,7 @@ public class Ability : NetworkBehaviour
     public virtual void InitialiseAbilityRpc(ulong clientId)
     {
         shooterClientId = clientId;
+        abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
         UseAbility();
     }
 
@@ -60,8 +63,7 @@ public class Ability : NetworkBehaviour
         }
 
 
-        abilityLifetime -= Time.deltaTime;
-        if(abilityLifetime <= 0)
+        if(NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
         {
             NetworkObject.Despawn();
         }
