@@ -98,6 +98,7 @@ public class NetworkProjectile : NetworkBehaviour
         {
             if (target.OwnerClientId != shooterClientId)
             {
+
                 NetworkPlayerCharacter shooter = FindShooter();
 
                 //target is killed
@@ -112,6 +113,8 @@ public class NetworkProjectile : NetworkBehaviour
 
 
                 ApplyDebuffOnHit(other);
+
+                NetworkObject.Despawn();
             }
         }
 
@@ -129,7 +132,7 @@ public class NetworkProjectile : NetworkBehaviour
             }
         }
 
-        NetworkObject.Despawn();
+
     }
 
 

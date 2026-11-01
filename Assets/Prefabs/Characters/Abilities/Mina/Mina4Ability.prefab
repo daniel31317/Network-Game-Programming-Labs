@@ -127,8 +127,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinaFourAbility
   ShowTopMostFoldoutHeaderGroup: 1
   abilityLifetime: 10
-  abilityDamage: 200
+  abilityDamage: 1
   abilityRange: 10
+  projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
+  numberOfProjectiles: 100
 --- !u!212 &8052826134568267801
 SpriteRenderer:
   serializedVersion: 2
@@ -179,7 +181,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 0.023534894, g: 1, b: 0, a: 1}
+  m_Color: {r: 0, g: 1, b: 0, a: 0.19607843}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

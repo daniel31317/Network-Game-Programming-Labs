@@ -63,7 +63,6 @@ public class MinaCharacter : NetworkPlayerCharacter
             if(projectile.TryGetComponent<NetworkProjectile>(out NetworkProjectile np))
             {
                 np.ApplyDebuff(typeof(MinaThreeAbility));
-                np.SetHoming(10, 500);
             }
         }
             
