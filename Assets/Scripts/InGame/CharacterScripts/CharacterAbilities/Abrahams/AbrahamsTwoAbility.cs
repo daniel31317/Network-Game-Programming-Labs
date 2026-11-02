@@ -12,8 +12,8 @@ public class AbrahamsTwoAbility : Ability
     private Rigidbody2D targetRb;
     private Rigidbody2D shooterRb;
 
-    Collider2D targetCollider;
-    Collider2D shooterCollider;
+    private Collider2D targetCollider;
+    private Collider2D shooterCollider;
 
 
     protected override void UseAbility()
@@ -79,7 +79,7 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null && targetRb != null)
         {
-            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
+            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 1f;
             Vector2 desiredPosition = shooterRb.position + positionOffset;
 
             target.MoveTargetRigidBodyClientRpc(desiredPosition);
