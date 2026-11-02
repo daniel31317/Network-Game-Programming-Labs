@@ -1,7 +1,9 @@
+using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
@@ -36,6 +38,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected PlayerControls controls;
     protected Camera mainCamera;
     protected float aimAngleOffset = -90f;
+    protected NetworkVariable<bool> CanMove = new NetworkVariable<bool>(true);
 
 
     [Header("Ability Cooldowns")]
@@ -184,6 +187,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void HandlePlayerMovement()
     {
+        if (!CanMove.Value)
+            return;
+
         float speed = moveSpeed;
 
         if (controls.Player.Sprint.IsPressed())
@@ -457,6 +463,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Owner)]
+    public void MoveTargetRigidBodyClientRpc(Vector2 targetPosition)
+    {
+        rb.MovePosition(targetPosition);
+    }
+
+
     public void UpdateTypingStatus(bool isTyping)
     {
         IsTyping = isTyping;
@@ -550,6 +563,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public int GetMissinghealth()
     {
         return MaxHealth.Value - CurrentHealth.Value;
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void UpdateIfPlayerCanMoveRpc(bool canMove)
+    {
+        CanMove.Value = canMove;
+    }
+
+
+    public Vector3 GetForwardDirection()
+    {
+        return playerVisual.transform.up;
     }
 
 

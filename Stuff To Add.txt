@@ -13,6 +13,8 @@ backdoor protection
 Rotated map for each side
 handle late joining
 Bullets hitting spectators potential issue
+Bullet Damage Drop Off
+Velocity of bullets
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 

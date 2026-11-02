@@ -15,8 +15,6 @@ public class MinaOneAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                NetworkPlayerCharacter shooter = FindShooter();
-
                 //always round up
                 int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * target.GetMissinghealth());
 

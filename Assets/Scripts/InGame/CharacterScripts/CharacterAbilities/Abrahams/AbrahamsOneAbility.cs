@@ -16,8 +16,6 @@ public class AbrahamsOneAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                NetworkPlayerCharacter shooter = FindShooter();
-
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage * Time.deltaTime), shooter);
             }
         }

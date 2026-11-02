@@ -1444,19 +1444,19 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 1000
+    m_InternalValue: 800
   MaxHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 1000
+    m_InternalValue: 800
   HealthRegen: 3
   HealthBar: {fileID: 2290111778208660354}
   HealthText: {fileID: 8414387183145459665}
-  CurrentAmmo: 30
-  MaxAmmo: 30
-  FireInterval: 0.2
-  BulletDamage: 10
+  CurrentAmmo: 9
+  MaxAmmo: 9
+  FireInterval: 0.66
+  BulletDamage: 40
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
@@ -1467,8 +1467,8 @@ MonoBehaviour:
   AbilityFourCooldown: 1
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
   AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: 64907f345f6cae4479f68e15c652a852, type: 3}
-  AbilityTwoPrefab: {fileID: 0}
-  AbilityTwoVisualPrefab: {fileID: 0}
+  AbilityTwoPrefab: {fileID: 2053893202314457788, guid: 30d85b0473dcbef40b3057d456284ba2, type: 3}
+  AbilityTwoVisualPrefab: {fileID: 2053893202314457788, guid: 29668632cf8990c42a06dfa451261cc3, type: 3}
   AbilityThreePrefab: {fileID: 0}
   AbilityThreeVisualPrefab: {fileID: 0}
   AbilityFourPrefab: {fileID: 0}
@@ -1482,7 +1482,7 @@ MonoBehaviour:
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
   chargeSpeed: 8
-  chargeDuration: 4
+  chargeDuration: 2
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5

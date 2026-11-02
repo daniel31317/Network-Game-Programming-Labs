@@ -5,6 +5,7 @@ using UnityEngine;
 public class Ability : NetworkBehaviour
 {
     protected ulong shooterClientId;
+    protected NetworkPlayerCharacter shooter;
 
     [SerializeField] protected float abilityLifetime = 1f;
     [SerializeField] protected int abilityDamage = 100;
@@ -24,6 +25,7 @@ public class Ability : NetworkBehaviour
     {
         shooterClientId = clientId;
         abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
+        shooter = FindShooter();
         UseAbility();
     }
 
@@ -37,8 +39,6 @@ public class Ability : NetworkBehaviour
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                NetworkPlayerCharacter shooter = FindShooter();
-
                 target.TakeDamage(abilityDamage, shooter);
             }
         }
@@ -69,6 +69,11 @@ public class Ability : NetworkBehaviour
         }
     }
 
+
+    protected virtual void FixedUpdate()
+    {
+
+    }
 
     protected virtual NetworkPlayerCharacter FindShooter()
     {
