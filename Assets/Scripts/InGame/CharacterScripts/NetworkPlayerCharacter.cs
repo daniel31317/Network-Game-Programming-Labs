@@ -600,6 +600,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+
     [Rpc(SendTo.Server)]
     public void SetParentNetworkObjectRpc(NetworkObjectReference obj)
     {

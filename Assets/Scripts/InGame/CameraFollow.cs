@@ -19,7 +19,7 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 desiredPosition = target.position + offset;
 
-        transform.position = Vector3.Lerp(transform.position, desiredPosition, followSpeed * Time.deltaTime);
+        transform.position = desiredPosition;// Vector3.Lerp(transform.position, desiredPosition, followSpeed * Time.deltaTime);
     }
 
 
