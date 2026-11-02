@@ -75,12 +75,6 @@ public class Ability : NetworkBehaviour
 
     }
 
-
-    protected virtual void DespawnAbility()
-    {
-
-    }
-
     protected virtual NetworkPlayerCharacter FindShooter()
     {
         if (!NetworkManager.ConnectedClients.TryGetValue(

@@ -220,3 +220,5 @@ MonoBehaviour:
   abilityLifetime: 2
   abilityDamage: 30
   abilityRange: 5
+  userRb: {fileID: 0}
+  targetRb: {fileID: 0}

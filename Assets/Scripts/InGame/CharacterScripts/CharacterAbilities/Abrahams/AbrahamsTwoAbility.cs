@@ -9,8 +9,12 @@ public class AbrahamsTwoAbility : Ability
 {
 
     private NetworkPlayerCharacter target = null;
-
+    private Rigidbody2D targetRb;
     private Rigidbody2D shooterRb;
+
+    Collider2D targetCollider;
+    Collider2D shooterCollider;
+
 
     protected override void UseAbility()
     {
@@ -31,14 +35,17 @@ public class AbrahamsTwoAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
- 
-                target.SetRigidBodyTypeClientRpc(RigidbodyType2D.Kinematic);
+                targetRb = target.GetComponent<Rigidbody2D>();
+                targetRb.bodyType = RigidbodyType2D.Kinematic;
+                targetRb.linearVelocity = Vector2.zero;
+                targetRb.angularVelocity = 0f;
 
-                SetIfCollisionDetectedBetweenObjectsClientRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), true);
+                targetCollider = target.GetComponent<Collider2D>();
+                shooterCollider = shooter.GetComponent<Collider2D>();
+
+                Physics2D.IgnoreCollision(targetCollider, shooterCollider, true);
 
                 target.UpdateIfPlayerCanMoveRpc(false);
-
-                target.ChangeEnabledStatusOfNetworkTransformClientRpc(false);
 
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
             }
@@ -75,54 +82,25 @@ public class AbrahamsTwoAbility : Ability
         if (!IsServer)
             return;
 
-        if (!IsSpawned)       
+        if (!IsSpawned)
             return;
-            
 
         UpdateGrabbedTargetPosition();
     }
 
     private void UpdateGrabbedTargetPosition()
     {
-        if(target != null)
+        if(target != null && targetRb != null)
         {
             //just ahving the position offset meant the enemy player was laggingbehind so add prediction
             Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
-            Vector2 futurePosition = shooterRb.linearVelocity * Time.fixedDeltaTime;
-            Vector2 desiredPosition = shooterRb.position + positionOffset + futurePosition;
+            //Vector2 futurePosition = shooterRb.linearVelocity * Time.fixedDeltaTime;
+            Vector2 desiredPosition = shooterRb.position + positionOffset; //+ futurePosition;
 
             target.MoveTargetRigidBodyClientRpc(desiredPosition);
 
         }
 
-    }
-
-
-    protected override void DespawnAbility()
-    {
-        target.SetRigidBodyTypeClientRpc(RigidbodyType2D.Dynamic);
-
-        SetIfCollisionDetectedBetweenObjectsClientRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
-
-        target.UpdateIfPlayerCanMoveRpc(true);
-
-        target.ChangeEnabledStatusOfNetworkTransformClientRpc(true);
-    }
-
-
-    [Rpc(SendTo.Everyone)]
-    private void SetIfCollisionDetectedBetweenObjectsClientRpc(NetworkObjectReference shooterRef, NetworkObjectReference targetRef, bool ignore)
-    {
-        if (shooterRef.TryGet(out NetworkObject shooterObj) && targetRef.TryGet(out NetworkObject targetObj))
-        {
-            Collider2D sCollider = shooterObj.GetComponent<Collider2D>();
-            Collider2D tCollider = targetObj.GetComponent<Collider2D>();
-
-            if (sCollider != null && tCollider != null)
-            {
-                Physics2D.IgnoreCollision(tCollider, sCollider, ignore);
-            }
-        }
     }
 
 
