@@ -15,7 +15,7 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         if(IsServer)
         {
-            CurrentTeam.Value = Team.BLUE;
+            CurrentTeam.Value = Team.SPECTATOR;
         }
 
 
