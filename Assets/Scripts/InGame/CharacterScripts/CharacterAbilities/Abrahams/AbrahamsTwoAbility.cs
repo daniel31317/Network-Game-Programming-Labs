@@ -79,10 +79,8 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null && targetRb != null)
         {
-            //just ahving the position offset meant the enemy player was laggingbehind so add prediction
             Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
-            //Vector2 futurePosition = shooterRb.linearVelocity * Time.fixedDeltaTime;
-            Vector2 desiredPosition = shooterRb.position + positionOffset; //+ futurePosition;
+            Vector2 desiredPosition = shooterRb.position + positionOffset;
 
             target.MoveTargetRigidBodyClientRpc(desiredPosition);
 

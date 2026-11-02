@@ -66,7 +66,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             abilityScript.SetFollowTransforms(transform, playerVisual.transform);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
             chargeDuration = abilityScript.GetAbilityLifetime();
-            SpawnAbilityOneVisualClientRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
+            SpawnAbilityTwoVisualClientRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
 

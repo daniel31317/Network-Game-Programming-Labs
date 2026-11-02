@@ -463,7 +463,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Owner)]
+    [Rpc(SendTo.Everyone)]
     public void MoveTargetRigidBodyClientRpc(Vector2 targetPosition)
     {
         rb.MovePosition(targetPosition);
