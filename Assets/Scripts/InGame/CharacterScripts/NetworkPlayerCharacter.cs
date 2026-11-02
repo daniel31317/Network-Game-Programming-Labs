@@ -112,6 +112,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentHealth.Value = MaxHealth.Value;
 
+   
+
     }
 
     public override void OnNetworkDespawn()
@@ -479,13 +481,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Everyone)]
-    public void MoveTargetRigidBodyClientRpc(Vector2 targetPosition)
-    {
-        rb.MovePosition(targetPosition);
-    }
-
-
     public void UpdateTypingStatus(bool isTyping)
     {
         IsTyping = isTyping;
@@ -591,6 +586,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Rpc(SendTo.Server)]
     public void UpdatePlayerNetworkRigidbody2DRpc(bool usesRbForMotion)
+    {
+        GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+
+        UpdatePlayerNetworkRigidbody2DClientRpc(usesRbForMotion);
+    }
+
+    [Rpc(SendTo.Everyone)]
+    public void UpdatePlayerNetworkRigidbody2DClientRpc(bool usesRbForMotion)
     {
         GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
     }

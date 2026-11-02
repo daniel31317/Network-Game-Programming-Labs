@@ -60,9 +60,13 @@ public class AbrahamsTwoAbility : Ability
         if(target != null)
         {
             target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
+
             target.UpdateIfPlayerCanMoveRpc(true);
-            target.ClearParentNetworkObjectRpc();
+
             target.UpdatePlayerNetworkRigidbody2DRpc(false);
+
+            target.ClearParentNetworkObjectRpc();
+            
         }
     }
 
