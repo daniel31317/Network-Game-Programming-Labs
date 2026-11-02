@@ -65,12 +65,19 @@ public class Ability : NetworkBehaviour
 
         if(NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
         {
+            DespawnAbility();
             NetworkObject.Despawn();
         }
     }
 
 
     protected virtual void FixedUpdate()
+    {
+
+    }
+
+
+    protected virtual void DespawnAbility()
     {
 
     }

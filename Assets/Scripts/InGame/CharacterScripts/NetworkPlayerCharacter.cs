@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
@@ -463,10 +464,24 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Owner)]
+    [Rpc(SendTo.Everyone)]
     public void MoveTargetRigidBodyClientRpc(Vector2 targetPosition)
     {
         rb.MovePosition(targetPosition);
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    public void ChangeEnabledStatusOfNetworkTransformClientRpc(bool newValue)
+    {
+        GetComponent<NetworkTransform>().enabled = newValue;
+    }
+
+
+    [Rpc(SendTo.Owner)]
+    public void SetRigidBodyTypeClientRpc(RigidbodyType2D type)
+    {
+        rb.bodyType = type;
     }
 
 
