@@ -587,7 +587,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void UpdatePlayerNetworkRigidbody2DRpc(bool usesRbForMotion)
     {
-        GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+        //GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+
+        if(usesRbForMotion)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
+        else
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+        }
+
+        GetComponent<NetworkTransform>().Interpolate = !usesRbForMotion;
 
         UpdatePlayerNetworkRigidbody2DClientRpc(usesRbForMotion);
     }
@@ -595,7 +606,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     public void UpdatePlayerNetworkRigidbody2DClientRpc(bool usesRbForMotion)
     {
-        GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+        //GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+
+        if (usesRbForMotion)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
+        else
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+        }
+
+        GetComponent<NetworkTransform>().Interpolate = !usesRbForMotion;
     }
 
 
