@@ -79,7 +79,7 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null && targetRb != null)
         {
-            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 1f;
+            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
             Vector2 desiredPosition = shooterRb.position + positionOffset;
 
             target.MoveTargetRigidBodyClientRpc(desiredPosition);

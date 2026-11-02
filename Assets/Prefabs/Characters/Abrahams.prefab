@@ -1482,7 +1482,6 @@ MonoBehaviour:
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
   chargeSpeed: 8
-  chargeDuration: 2
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5
@@ -1561,11 +1560,11 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   NetworkTransformExpanded: 0
   AutoOwnerAuthorityTickOffset: 1
-  PositionInterpolationType: 0
+  PositionInterpolationType: 2
   RotationInterpolationType: 0
   ScaleInterpolationType: 0
   PositionLerpSmoothing: 1
-  PositionMaxInterpolationTime: 0.1
+  PositionMaxInterpolationTime: 0.2
   RotationLerpSmoothing: 1
   RotationMaxInterpolationTime: 0.1
   ScaleLerpSmoothing: 1
