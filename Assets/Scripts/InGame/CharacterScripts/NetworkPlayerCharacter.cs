@@ -158,6 +158,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
+        Debug.Log($"Position: {transform.position}, Linear Velocity: {rb.linearVelocity}");
+
 
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
@@ -571,10 +573,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    public void UpdateRigidbodyAndInterpolateClientRpc(bool usesKinematic, bool usesInterpolation)
+    public void UpdateRigidbodyAndInterpolateClientRpc(bool usesKinematic)
     {
-        //GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
-
         if (usesKinematic)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;
@@ -586,7 +586,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             rb.linearVelocity = Vector2.zero;
         }
 
-        //GetComponent<NetworkTransform>().Interpolate = usesInterpolation;
     }
 
 
