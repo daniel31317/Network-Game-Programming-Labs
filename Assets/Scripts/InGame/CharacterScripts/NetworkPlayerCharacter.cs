@@ -578,30 +578,25 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (usesKinematic)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.linearVelocity = Vector2.zero;
         }
         else
         {
             rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.linearVelocity = Vector2.zero;
         }
 
-        GetComponent<NetworkTransform>().Interpolate = usesInterpolation;
+        //GetComponent<NetworkTransform>().Interpolate = usesInterpolation;
     }
 
-
-
-    [Rpc(SendTo.Server)]
-    public void UpdateLocalPlayerPositionRpc(Vector3 localPosition)
-    {
-        //update position on the server and then send it to the client so they both keept rack
-        transform.localPosition = localPosition;
-
-        SetLocalPLayerPositionClientRpc(localPosition);
-    }
 
 
     [Rpc(SendTo.Owner)]
     public void SetLocalPLayerPositionClientRpc(Vector3 localPosition)
     {
+        if (transform.parent == null)
+            return;
+
         transform.localPosition = localPosition;
     }
 
@@ -636,8 +631,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
     protected virtual void UseAbilityTwo()
     {
-
+         
     }
+
     protected virtual void UseAbilityThree()
     {
 

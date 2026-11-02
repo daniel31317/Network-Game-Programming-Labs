@@ -37,7 +37,7 @@ public class AbrahamsTwoAbility : Ability
             {
                 target.UpdateIfPlayerCanMoveRpc(false);
 
-                target.UpdateRigidbodyAndInterpolateClientRpc(true, false);
+                target.UpdateRigidbodyAndInterpolateClientRpc(true);
 
                 target.SetParentNetworkObjectRpc(shooter.GetComponent<NetworkObject>());
 
@@ -59,10 +59,10 @@ public class AbrahamsTwoAbility : Ability
         {
             target.UpdateIfPlayerCanMoveRpc(true);
 
-            target.UpdateRigidbodyAndInterpolateClientRpc(false, true);
+            target.UpdateRigidbodyAndInterpolateClientRpc(false);
 
             target.ClearParentNetworkObjectRpc();
-            
+  
         }
     }
 
@@ -83,7 +83,7 @@ public class AbrahamsTwoAbility : Ability
         {
             Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 
-            target.UpdateLocalPlayerPositionRpc(positionOffset);
+            target.SetLocalPLayerPositionClientRpc(positionOffset);
 
         }
 

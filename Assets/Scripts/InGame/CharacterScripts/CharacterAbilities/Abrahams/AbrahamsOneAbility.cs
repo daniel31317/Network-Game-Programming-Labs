@@ -10,6 +10,7 @@ public class AbrahamsOneAbility : Ability
     {
         if (!IsServer)
             return;
+
         NetworkPlayerCharacter target = other.GetComponent<NetworkPlayerCharacter>();
 
         if (target != null)
