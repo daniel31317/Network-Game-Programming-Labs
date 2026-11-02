@@ -35,11 +35,9 @@ public class AbrahamsTwoAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), true);
-
                 target.UpdateIfPlayerCanMoveRpc(false);
 
-                target.UpdatePlayerNetworkRigidbody2DRpc(true);
+                target.UpdateRigidbodyAndInterpolateClientRpc(true, false);
 
                 target.SetParentNetworkObjectRpc(shooter.GetComponent<NetworkObject>());
 
@@ -59,11 +57,9 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null)
         {
-            target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
-
             target.UpdateIfPlayerCanMoveRpc(true);
 
-            target.UpdatePlayerNetworkRigidbody2DRpc(false);
+            target.UpdateRigidbodyAndInterpolateClientRpc(false, true);
 
             target.ClearParentNetworkObjectRpc();
             

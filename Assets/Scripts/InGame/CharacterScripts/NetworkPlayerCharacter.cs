@@ -436,20 +436,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
     }
 
-    [Rpc(SendTo.Everyone)]
-    public void IgnoreCollisionBetweenNetworkObjectRpc(NetworkObjectReference shooterObj, NetworkObjectReference targetObj, bool isIgnoringCollisions)
-    {
-        if (shooterObj.TryGet(out NetworkObject shooterNetworkObject) && targetObj.TryGet(out NetworkObject targetNetworkObject))
-        {
-            Collider2D shooterCollider = shooterNetworkObject.GetComponent<Collider2D>();
-            Collider2D targetCollider = targetNetworkObject.GetComponent<Collider2D>();
-
-            if (shooterCollider != null && targetCollider != null)
-            {
-                Physics2D.IgnoreCollision(targetCollider, shooterCollider, isIgnoringCollisions);
-            }
-        }
-    }
 
 
     [Rpc(SendTo.Owner)]
@@ -584,31 +570,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Server)]
-    public void UpdatePlayerNetworkRigidbody2DRpc(bool usesRbForMotion)
-    {
-        //GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
-
-        if(usesRbForMotion)
-        {
-            rb.bodyType = RigidbodyType2D.Kinematic;
-        }
-        else
-        {
-            rb.bodyType = RigidbodyType2D.Dynamic;
-        }
-
-        GetComponent<NetworkTransform>().Interpolate = !usesRbForMotion;
-
-        UpdatePlayerNetworkRigidbody2DClientRpc(usesRbForMotion);
-    }
-
     [Rpc(SendTo.Everyone)]
-    public void UpdatePlayerNetworkRigidbody2DClientRpc(bool usesRbForMotion)
+    public void UpdateRigidbodyAndInterpolateClientRpc(bool usesKinematic, bool usesInterpolation)
     {
         //GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
 
-        if (usesRbForMotion)
+        if (usesKinematic)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;
         }
@@ -617,7 +584,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             rb.bodyType = RigidbodyType2D.Dynamic;
         }
 
-        GetComponent<NetworkTransform>().Interpolate = !usesRbForMotion;
+        GetComponent<NetworkTransform>().Interpolate = usesInterpolation;
     }
 
 
