@@ -38,7 +38,7 @@ public class AbrahamsTwoAbility : Ability
 
                 target.UpdateIfPlayerCanMoveRpc(false);
 
-                target.StartBeingGrabbedClientRpc(shooter.GetComponent<NetworkObject>(), new Vector2(0f, 2f));
+                target.ChangeEnabledStatusOfNetworkTransformClientRpc(false);
 
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
             }
@@ -79,6 +79,22 @@ public class AbrahamsTwoAbility : Ability
             return;
             
 
+        UpdateGrabbedTargetPosition();
+    }
+
+    private void UpdateGrabbedTargetPosition()
+    {
+        if(target != null)
+        {
+            //just ahving the position offset meant the enemy player was laggingbehind so add prediction
+            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
+            Vector2 futurePosition = shooterRb.linearVelocity * Time.fixedDeltaTime;
+            Vector2 desiredPosition = shooterRb.position + positionOffset + futurePosition;
+
+            target.MoveTargetRigidBodyClientRpc(desiredPosition);
+
+        }
+
     }
 
 
@@ -90,7 +106,7 @@ public class AbrahamsTwoAbility : Ability
 
         target.UpdateIfPlayerCanMoveRpc(true);
 
-        target.StopBeingGrabbedClientRpc();
+        target.ChangeEnabledStatusOfNetworkTransformClientRpc(true);
     }
 
 

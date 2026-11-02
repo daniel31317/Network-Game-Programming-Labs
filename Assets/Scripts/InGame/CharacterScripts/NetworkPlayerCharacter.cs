@@ -465,30 +465,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    public void StartBeingGrabbedClientRpc(NetworkObjectReference shooterRef, Vector2 offset)
+    public void MoveTargetRigidBodyClientRpc(Vector2 targetPosition)
     {
-        if (shooterRef.TryGet(out NetworkObject shooterObj))
-        {
-            NetworkObject netObj = GetComponent<NetworkObject>();
-            if (netObj != null)
-            {
-                netObj.TrySetParent(shooterObj, true);
-
-                transform.localPosition = offset;
-            }
-        }
+        rb.MovePosition(targetPosition);
     }
 
 
-    [Rpc(SendTo.Owner)]
-    public void StopBeingGrabbedClientRpc()
+    [Rpc(SendTo.Everyone)]
+    public void ChangeEnabledStatusOfNetworkTransformClientRpc(bool newValue)
     {
-        NetworkObject netObj = GetComponent<NetworkObject>();
-        if (netObj != null)
-        {
-            // Pass null to unparent via Netcode
-            netObj.TrySetParent((Transform)null, true);
-        }
+        GetComponent<NetworkTransform>().enabled = newValue;
     }
 
 
@@ -504,11 +490,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         IsTyping = isTyping;
     }
 
-
-    public Transform GetPlayerVisualTransform()
-    {
-        return playerVisual.transform;
-    }
 
 
     public FixedString64Bytes GetPlayerName()
