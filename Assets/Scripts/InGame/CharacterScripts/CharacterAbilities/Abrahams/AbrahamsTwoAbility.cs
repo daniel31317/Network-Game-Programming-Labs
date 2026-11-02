@@ -52,8 +52,11 @@ public class AbrahamsTwoAbility : Ability
 
     protected override void DespawnAbility()
     {
-        target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
-        target.UpdateIfPlayerCanMoveRpc(true);
+        if(target != null)
+        {
+            target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
+            target.UpdateIfPlayerCanMoveRpc(true);
+        }
     }
 
     protected override void FixedUpdate()
@@ -71,7 +74,7 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null)
         {
-            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
+            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 1.5f;
             Vector2 desiredPosition = shooterRb.position + positionOffset;
 
             target.MoveTargetRigidBodyClientRpc(desiredPosition);

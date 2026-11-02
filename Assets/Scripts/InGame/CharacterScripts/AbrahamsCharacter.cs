@@ -5,11 +5,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 {
 
     [Header("Extra Required Information")]
-    private bool usingTwoAbility;
+    private NetworkVariable<bool> usingTwoAbility = new NetworkVariable<bool>(false);
+    private NetworkVariable<double> chargeEndTime = new NetworkVariable<double>(0);
 
     [SerializeField] private float chargeSpeed = 10f;
-
-    private double chargeEndTime;
 
 
     protected override void UseAbilityOne()
@@ -69,16 +68,17 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             SpawnAbilityTwoVisualClientRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
-
-        usingTwoAbility = true;
-        chargeEndTime = NetworkManager.Singleton.ServerTime.Time + chargeDuration;
+        RequestChangeInUsingTwoAbilityRpc(true, NetworkManager.Singleton.ServerTime.Time + chargeDuration);
     }
+
+
+
 
 
     //override some things if using ability 2 to charge
     protected override void HandlePlayerMovement()
     {
-        if(!usingTwoAbility)
+        if(!usingTwoAbility.Value)
         {
             base.HandlePlayerMovement();
         }
@@ -89,9 +89,18 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             rb.linearVelocity = playerVisual.transform.up * speed;
         }
 
-        if(NetworkManager.Singleton.ServerTime.Time > chargeEndTime)
+        if (NetworkManager.Singleton.ServerTime.Time >= chargeEndTime.Value && usingTwoAbility.Value)
         {
-            usingTwoAbility = false;
+            RequestChangeInUsingTwoAbilityRpc(false, NetworkManager.Singleton.ServerTime.Time);
         }
     }
+
+    [Rpc(SendTo.Server)]
+    private void RequestChangeInUsingTwoAbilityRpc(bool newValue, double newChargeEndTime)
+    {
+        usingTwoAbility.Value = newValue;
+        chargeEndTime.Value = newChargeEndTime;
+    }
+
+
 }
