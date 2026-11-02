@@ -58,13 +58,14 @@ public class AbrahamsTwoAbility : Ability
 
         if (!IsServer)
             return;
+
+        if (!IsSpawned)
+        {
+            if (target != null)
+                target.UpdateIfPlayerCanMoveRpc(true);
+        }
+
         
-    }
-
-
-    protected override void DespawnAbility()
-    {
-        target.UpdateIfPlayerCanMoveRpc(true);
     }
 
 

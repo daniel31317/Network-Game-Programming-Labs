@@ -99,10 +99,6 @@ public class Ability : NetworkBehaviour
     {
 
     }
-    protected virtual void DespawnAbility()
-    {
-
-    }
 
     public float GetAbilityLifetime()
     {
