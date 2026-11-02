@@ -158,7 +158,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
-        Debug.Log($"Position: {transform.position}, Linear Velocity: {rb.linearVelocity}");
 
 
         moveInput = controls.Player.Move.ReadValue<Vector2>();
