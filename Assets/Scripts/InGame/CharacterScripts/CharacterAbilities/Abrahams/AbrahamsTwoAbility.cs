@@ -9,7 +9,6 @@ public class AbrahamsTwoAbility : Ability
 {
 
     private NetworkPlayerCharacter target = null;
-    private Rigidbody2D targetRb;
     private Rigidbody2D shooterRb;
 
     private Collider2D targetCollider;
@@ -35,15 +34,7 @@ public class AbrahamsTwoAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                targetRb = target.GetComponent<Rigidbody2D>();
-                targetRb.bodyType = RigidbodyType2D.Kinematic;
-                targetRb.linearVelocity = Vector2.zero;
-                targetRb.angularVelocity = 0f;
-
-                targetCollider = target.GetComponent<Collider2D>();
-                shooterCollider = shooter.GetComponent<Collider2D>();
-
-                Physics2D.IgnoreCollision(targetCollider, shooterCollider, true);
+                target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), true);
 
                 target.UpdateIfPlayerCanMoveRpc(false);
 
@@ -61,6 +52,7 @@ public class AbrahamsTwoAbility : Ability
 
     protected override void DespawnAbility()
     {
+        target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
         target.UpdateIfPlayerCanMoveRpc(true);
     }
 
@@ -77,7 +69,7 @@ public class AbrahamsTwoAbility : Ability
 
     private void UpdateGrabbedTargetPosition()
     {
-        if(target != null && targetRb != null)
+        if(target != null)
         {
             Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 2f;
             Vector2 desiredPosition = shooterRb.position + positionOffset;
