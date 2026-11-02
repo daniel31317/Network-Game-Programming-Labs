@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
@@ -585,6 +586,49 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void UpdateIfPlayerCanMoveRpc(bool canMove)
     {
         CanMove.Value = canMove;
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void UpdatePlayerNetworkRigidbody2DRpc(bool usesRbForMotion)
+    {
+        GetComponent<NetworkRigidbody2D>().UseRigidBodyForMotion = usesRbForMotion;
+    }
+
+
+
+    [Rpc(SendTo.Server)]
+    public void UpdateLocalPlayerPositionRpc(Vector3 localPosition)
+    {
+        //update position on the server and then send it to the client so they both keept rack
+        transform.localPosition = localPosition;
+
+        SetLocalPLayerPositionClientRpc(localPosition);
+    }
+
+
+    [Rpc(SendTo.Owner)]
+    public void SetLocalPLayerPositionClientRpc(Vector3 localPosition)
+    {
+        transform.localPosition = localPosition;
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void SetParentNetworkObjectRpc(NetworkObjectReference obj)
+    {
+        if (obj.TryGet(out NetworkObject targetNetworkObject))
+        {
+            GetComponent<NetworkObject>().TrySetParent(targetNetworkObject);
+        }
+    }
+
+
+
+    [Rpc(SendTo.Server)]
+    public void ClearParentNetworkObjectRpc()
+    {
+        GetComponent<NetworkObject>().TrySetParent((Transform)null);
     }
 
 

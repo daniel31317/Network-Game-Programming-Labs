@@ -1,5 +1,6 @@
 ﻿using System;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEditor.Build;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
@@ -38,6 +39,10 @@ public class AbrahamsTwoAbility : Ability
 
                 target.UpdateIfPlayerCanMoveRpc(false);
 
+                target.UpdatePlayerNetworkRigidbody2DRpc(true);
+
+                target.SetParentNetworkObjectRpc(shooter.GetComponent<NetworkObject>());
+
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
             }
             else
@@ -56,6 +61,8 @@ public class AbrahamsTwoAbility : Ability
         {
             target.IgnoreCollisionBetweenNetworkObjectRpc(shooter.GetComponent<NetworkObject>(), target.GetComponent<NetworkObject>(), false);
             target.UpdateIfPlayerCanMoveRpc(true);
+            target.ClearParentNetworkObjectRpc();
+            target.UpdatePlayerNetworkRigidbody2DRpc(false);
         }
     }
 
@@ -74,10 +81,9 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null)
         {
-            Vector2 positionOffset = (Vector2)shooter.GetForwardDirection() * 1.5f;
-            Vector2 desiredPosition = shooterRb.position + positionOffset;
+            Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 
-            target.MoveTargetRigidBodyClientRpc(desiredPosition);
+            target.UpdateLocalPlayerPositionRpc(positionOffset);
 
         }
 
