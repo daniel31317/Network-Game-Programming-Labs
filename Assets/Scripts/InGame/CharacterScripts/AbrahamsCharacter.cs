@@ -149,7 +149,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             abilityScript.InitialiseAbilityRpc(OwnerClientId);
             abilityScript.SetFollowTransforms(followTransform.transform, (Transform)null);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            abilityScript.SetIsDetectingRpc(false);
             chargeDuration = abilityScript.GetAbilityLifetime();
             SpawnAbilityFourVisualClientRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime(), followNetObj);
         }
@@ -221,11 +220,13 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         {
             RequestChangeInUsingFourAbilityRpc(false);
 
-            abilityFourObject.GetComponent<AbrahamsFourAbility>().SetIsDetectingRpc(true);
-            abilityFourObject.GetComponent<AbrahamsFourAbility>().StopFollowingTransforms();
-            abilityFourObject.GetComponent<AbrahamsFourAbility>().UpdateAbilityLifetime(0.5f);
-            abilityFourObject.GetComponent<AbrahamsFourAbility>().SetHasUsedAbilityRpc(true);
+            AbrahamsFourAbility afour = abilityFourObject.GetComponent<AbrahamsFourAbility>();
 
+            afour.SetHasUsedAbilityRpc(true);
+            afour.StopFollowingTransforms();
+            afour.ApplyAbilityDamageInRadiusRpc();
+
+            afour.UpdateAbilityLifetime(0.5f);
             UpdateClientVisualLifetimeAbilityFourClientRpc(0.5f);
 
             RequestTeleportPlayerRpc(abilityFourObject.transform.position);

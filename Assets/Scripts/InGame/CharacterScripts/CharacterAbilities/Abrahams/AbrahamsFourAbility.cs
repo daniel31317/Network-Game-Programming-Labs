@@ -3,43 +3,32 @@ using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor.Build;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 
 public class AbrahamsFourAbility : Ability
 {
 
-    private NetworkVariable<bool> IsDetecting = new NetworkVariable<bool>(true);
-    private bool serverHasTriggeredThisFrame = false;
-
     private NetworkVariable<bool> HasUsedAbility = new NetworkVariable<bool>(false);
 
-    protected override void OnTriggerStay2D(Collider2D other)
+
+    [Rpc(SendTo.Server)]
+    public void ApplyAbilityDamageInRadiusRpc()
     {
-        if (!IsServer)
-            return;
+        Collider2D[] foundColliders = Physics2D.OverlapCircleAll(transform.position, abilityRange);
 
-        if (!IsDetecting.Value || serverHasTriggeredThisFrame)
-            return;
-
-        NetworkPlayerCharacter target = other.GetComponent<NetworkPlayerCharacter>();
-
-        if (target != null)
+        foreach (Collider2D coll in foundColliders)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if(coll.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
             {
-                serverHasTriggeredThisFrame = true;
-                IsDetecting.Value = false;
-
-                target.TakeDamage(abilityDamage, shooter);
+                if (npc.OwnerClientId != shooterClientId)
+                {
+                    npc.TakeDamage(abilityDamage, shooter);
+                }
             }
         }
     }
 
-    //we dont want this detection so dont count it
-    protected override void OnTriggerEnter2D(Collider2D collision)
-    {
-        return;
-    }
 
     protected override bool DespawnAbility()
     {
@@ -57,13 +46,6 @@ public class AbrahamsFourAbility : Ability
         }
 
         return true;
-    }
-
-
-    [Rpc(SendTo.Server)]
-    public void SetIsDetectingRpc(bool isDetecting)
-    {
-        this.IsDetecting.Value = isDetecting;
     }
 
 
