@@ -133,7 +133,8 @@ public class Ability : NetworkBehaviour
         rotationFollowTransform = null;
     }
 
-    public void UpdateAbilityLifetime(float newLifetime)
+    [Rpc(SendTo.Server)]
+    public void UpdateAbilityLifetimeRpc(float newLifetime)
     {
         abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + newLifetime;
     }

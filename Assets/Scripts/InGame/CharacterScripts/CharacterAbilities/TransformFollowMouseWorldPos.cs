@@ -15,7 +15,13 @@ public class TransformFollowMouseWorldPos : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void RequestDespawnRpc()
     {
-        GetComponent<NetworkObject>().Despawn(); 
+        if(TryGetComponent<NetworkObject>(out NetworkObject n))
+        {
+            if (n.IsSpawned)
+            {
+                n.Despawn();
+            }
+        }
     }
 
    

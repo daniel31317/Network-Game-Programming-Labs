@@ -15,7 +15,7 @@ public class AbrahamsFourAbility : Ability
     [Rpc(SendTo.Server)]
     public void ApplyAbilityDamageInRadiusRpc()
     {
-        Collider2D[] foundColliders = Physics2D.OverlapCircleAll(transform.position, abilityRange);
+        Collider2D[] foundColliders = Physics2D.OverlapCircleAll(transform.position, abilityRange / 2f);
 
         foreach (Collider2D coll in foundColliders)
         {
@@ -38,8 +38,8 @@ public class AbrahamsFourAbility : Ability
 
             if (character != null)
             {
-                character.SetUsedAbilityClientRpc(true);
-                UpdateAbilityLifetime(0.5f);
+                character.SetUsedAbilityOwnerRpc(true);
+                UpdateAbilityLifetimeRpc(0.5f);
 
                 return false;
             }

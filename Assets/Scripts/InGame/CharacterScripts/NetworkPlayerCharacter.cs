@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Collections;
@@ -596,6 +597,39 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
 
         transform.localPosition = localPosition;
+    }
+
+    [Rpc(SendTo.Owner)]
+    protected void StartLerpPositionOwnerRpc(Vector3 targetPosition, float duration)
+    {
+        StartCoroutine(StartLerpPosition(targetPosition, duration));
+    }
+
+
+    protected virtual IEnumerator StartLerpPosition(Vector3 targetPosition, float duration)
+    {
+        Vector3 startPosition = transform.position;
+        float elapsedTime = 0f;
+
+        while (elapsedTime < duration)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsedTime / duration);
+            transform.position = Vector3.Lerp(startPosition, targetPosition, t);
+            yield return null;
+        }
+
+        transform.position = targetPosition;
+
+        UpdateIfPlayerCanMoveRpc(true);
+
+        OnLerpPositionComplete();
+    }
+
+
+    protected virtual void OnLerpPositionComplete()
+    {
+        
     }
 
 
