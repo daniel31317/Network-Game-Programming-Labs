@@ -57,6 +57,11 @@ public class Ability : NetworkBehaviour
             }
         }
     }
+    protected virtual void OnTriggerExit2D(Collider2D collision)
+    {
+        if (!IsServer)
+            return;
+    }
 
 
     protected virtual void Update()
@@ -131,6 +136,13 @@ public class Ability : NetworkBehaviour
     {
         positionFollowTransform = null;
         rotationFollowTransform = null;
+    }
+
+
+    public void SetStartPositionAndRotation(Vector3 pos, Vector3 rot)
+    {
+        transform.position = pos;
+        transform.rotation = Quaternion.Euler(rot);
     }
 
     [Rpc(SendTo.Server)]
