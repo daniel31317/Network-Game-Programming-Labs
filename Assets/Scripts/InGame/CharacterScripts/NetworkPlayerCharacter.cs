@@ -45,13 +45,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Ability Cooldowns")]
     [SerializeField] protected float AbilityOneCooldown = 10.0f;
-    protected float AbilityOneOffCooldown;
+    protected NetworkVariable<float> AbilityOneOffCooldown = new NetworkVariable<float>(10.0f);
     [SerializeField] protected float AbilityTwoCooldown = 10.0f;
-    protected float AbilityTwoOffCooldown;
+    protected NetworkVariable<float> AbilityTwoOffCooldown = new NetworkVariable<float>(10.0f);
     [SerializeField] protected float AbilityThreeCooldown = 10.0f;
-    protected float AbilityThreeOffCooldown;
+    protected NetworkVariable<float> AbilityThreeOffCooldown = new NetworkVariable<float>(10.0f);
     [SerializeField] protected float AbilityFourCooldown = 10.0f;
-    protected float AbilityFourOffCooldown;
+    protected NetworkVariable<float> AbilityFourOffCooldown = new NetworkVariable<float>(10.0f);
 
     [Header("Ability Prefabs")]
     [SerializeField] protected GameObject AbilityOnePrefab;
@@ -62,6 +62,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected GameObject AbilityThreeVisualPrefab;
     [SerializeField] protected GameObject AbilityFourPrefab;
     [SerializeField] protected GameObject AbilityFourVisualPrefab;
+
+    protected AbilityUIManager abilityUiManager;
 
 
     [Header("Tracking")]
@@ -81,7 +83,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerProperties playerProps = GetComponent<PlayerProperties>();
         firePoint = playerProps.firePoint;
         playerVisual = playerProps.playerVisual;
-
+        abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
         controls = new PlayerControls();
     }
 
@@ -113,7 +115,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentHealth.Value = MaxHealth.Value;
 
-   
+        
 
     }
 
@@ -171,6 +173,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         HandleAbilityInputs();
+
+        UpdateAbilityUI();
 
         HandleAimingInput();
 
@@ -513,13 +517,24 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    private void UpdateAbilityUI()
+    {
+        abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((AbilityOneOffCooldown.Value - Time.time) / AbilityOneCooldown);
+        abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((AbilityTwoOffCooldown.Value - Time.time) / AbilityTwoCooldown);
+        abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((AbilityThreeOffCooldown.Value - Time.time) / AbilityThreeCooldown);
+        abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((AbilityFourOffCooldown.Value - Time.time) / AbilityFourCooldown);
+    }
+
+
+
+
     [Rpc(SendTo.Server)]
     private void RequestUseAbilityOneRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityOneOffCooldown)
+        if (!IsAlive.Value || Time.time < AbilityOneOffCooldown.Value)
             return;
 
-        AbilityOneOffCooldown = Time.time + AbilityOneCooldown;
+        AbilityOneOffCooldown.Value = Time.time + AbilityOneCooldown ;
 
         UseAbilityOne();
     }
@@ -527,10 +542,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityTwoRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldown)
+        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldown.Value)
             return;
 
-        AbilityTwoOffCooldown = Time.time + AbilityTwoCooldown;
+        AbilityTwoOffCooldown.Value = Time.time + AbilityTwoCooldown;
 
         UseAbilityTwo();
     }
@@ -538,10 +553,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityThreeRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldown)
+        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldown.Value)
             return;
 
-        AbilityThreeOffCooldown = Time.time + AbilityThreeCooldown;
+        AbilityThreeOffCooldown.Value = Time.time + AbilityThreeCooldown;
 
         UseAbilityThree();
     }
@@ -550,10 +565,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityFourRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityFourOffCooldown)
+        if (!IsAlive.Value || Time.time < AbilityFourOffCooldown.Value)
             return;
 
-        AbilityFourOffCooldown = Time.time + AbilityFourCooldown;
+        AbilityFourOffCooldown.Value = Time.time + AbilityFourCooldown;
 
         UseAbilityFour();
     }
