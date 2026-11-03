@@ -49,7 +49,7 @@ public class AbrahamsFourAbility : Ability
 
             if (character != null)
             {
-                character.UseAbiltiyFourClientRpc();
+                character.SetUsedAbilityClientRpc(true);
                 UpdateAbilityLifetime(0.5f);
 
                 return false;

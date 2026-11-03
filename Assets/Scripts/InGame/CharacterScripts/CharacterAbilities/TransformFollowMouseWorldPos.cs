@@ -6,16 +6,17 @@ public class TransformFollowMouseWorldPos : NetworkBehaviour
 {
 
     [Rpc(SendTo.Server)]
-    public void SetTransformPositionRpc(Vector3 mousePosition)
+    public void SetTransformPositionRpc(Vector3 targetWorldPos)
     {
-        //Vector3 mouseScreenPos = Input.mousePosition;
-
-        mousePosition.z = Mathf.Abs(Camera.main.transform.position.z);
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mousePosition);
-        mouseWorldPos.z = 0f;
-        transform.position = mouseWorldPos;
+        transform.position = targetWorldPos;
     }
 
+
+    [Rpc(SendTo.Server)]
+    public void RequestDespawnRpc()
+    {
+        GetComponent<NetworkObject>().Despawn(); 
+    }
 
    
     
