@@ -221,22 +221,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAbilityInputs()
     {
-        if(controls.Player.Ability1.IsPressed())
+        if(controls.Player.Ability1.WasPressedThisFrame())
         {
             RequestUseAbilityOneRpc();
         }
     
-        if(controls.Player.Ability2.IsPressed())
+        if(controls.Player.Ability2.WasPressedThisFrame())
         {
             RequestUseAbilityTwoRpc();
         }
     
-        if(controls.Player.Ability3.IsPressed())
+        if(controls.Player.Ability3.WasPressedThisFrame())
         {
             RequestUseAbilityThreeRpc();
         }
     
-        if(controls.Player.Ability4.IsPressed())
+        if(controls.Player.Ability4.WasPressedThisFrame())
         {
             RequestUseAbilityFourRpc();
         }
@@ -244,7 +244,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    private void HandleShootingInput()
+    protected virtual void HandleShootingInput()
     {
         if (controls.Player.Reload.WasPressedThisFrame())
         {
@@ -265,7 +265,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
                 Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
             }
-            RequestFireRpc(firePoint.position, firePoint.rotation);
+            RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
     }
 
@@ -334,7 +334,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void RequestFireRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         FireWeapon(spawnPosition, spawnRotation);
     }

@@ -1,8 +1,57 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
 public class SevenCharacter : NetworkPlayerCharacter
 {
+    private bool isCurrentlyBurstFiring = false;
+    protected override void HandleShootingInput()
+    {
+        if (controls.Player.Reload.WasPressedThisFrame())
+        {
+            RequestReloadRpc();
+        }
+
+        if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
+        {
+
+            if (Time.time < nextFireTime)
+                return;
+
+            if (CurrentAmmo <= 0)
+                return;
+
+            StartCoroutine(StartBurstFireCoroutine());
+        }
+    }
+
+
+    private IEnumerator StartBurstFireCoroutine()
+    {
+        int bulletsToFire = Mathf.Min(CurrentAmmo, 3);
+        isCurrentlyBurstFiring = true;
+
+        while(bulletsToFire > 0)
+        {
+            if (!IsServer)
+            {
+                Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
+            }
+
+            RequestFireServerRpc(firePoint.position, firePoint.rotation);
+
+            bulletsToFire--;
+
+            nextFireTime = Time.time + 0.1f;
+
+            yield return new WaitForSeconds(0.1f);
+        }
+
+        isCurrentlyBurstFiring = false;
+        nextFireTime = Time.time + FireInterval;
+    }
+
+
     protected override void UseAbilityOne()
     {
         Vector3 positionOffset = new Vector3(0.0f, 0.0f, 0.0f);

@@ -236,7 +236,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
 
-        if ((controls.Player.AbilityConfirm.IsPressed() || usedAbilityFour))
+        if ((controls.Player.AbilityConfirm.WasPressedThisFrame() || usedAbilityFour))
         {
             RequestChangeInUsingFourAbilityRpc(false);
 
