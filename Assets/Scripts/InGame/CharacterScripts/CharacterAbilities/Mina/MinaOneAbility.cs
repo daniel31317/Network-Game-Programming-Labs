@@ -28,4 +28,8 @@ public class MinaOneAbility : Ability
     {
         return;
     }
+    protected override void OnTriggerExit2D(Collider2D collision)
+    {
+        return;
+    }
 }

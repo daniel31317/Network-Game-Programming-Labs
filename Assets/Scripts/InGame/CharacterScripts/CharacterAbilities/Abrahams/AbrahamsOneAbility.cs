@@ -10,6 +10,10 @@ public class AbrahamsOneAbility : Ability
     {
         return;
     }
+    protected override void OnTriggerExit2D(Collider2D other)
+    {
+        return;
+    }
     protected override void OnTriggerStay2D(Collider2D other)
     {
         if (!IsServer)

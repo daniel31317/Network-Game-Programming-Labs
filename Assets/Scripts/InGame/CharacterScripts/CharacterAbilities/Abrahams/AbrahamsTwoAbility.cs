@@ -10,15 +10,11 @@ public class AbrahamsTwoAbility : Ability
 {
 
     private NetworkPlayerCharacter target = null;
-    private Rigidbody2D shooterRb;
-
-    private Collider2D targetCollider;
-    private Collider2D shooterCollider;
 
 
     protected override void UseAbility()
     {
-        shooterRb = shooter.GetComponent<Rigidbody2D>();
+
     }
 
 
@@ -50,6 +46,15 @@ public class AbrahamsTwoAbility : Ability
                 target = null;
             }
         }
+    }
+
+    protected override void OnTriggerStay2D(Collider2D collision)
+    {
+        return;
+    }
+    protected override void OnTriggerExit2D(Collider2D collision)
+    {
+        return;
     }
 
 
