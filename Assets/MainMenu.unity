@@ -746,8 +746,6 @@ MonoBehaviour:
   gameState: 0
   playerNameInput: {fileID: 488147884}
   menuCanvas: {fileID: 1329422062}
-  enemyPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
-  enemyRespawnDelay: 3
 --- !u!114 &673996355
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -21,7 +21,8 @@ public class AbrahamsTwoAbility : Ability
         shooterRb = shooter.GetComponent<Rigidbody2D>();
     }
 
-    private void OnTriggerStay2D(Collider2D other)
+
+    protected override void OnTriggerEnter2D(Collider2D other)
     {
         if (!IsServer)
             return;
@@ -53,7 +54,7 @@ public class AbrahamsTwoAbility : Ability
 
 
 
-    protected override void DespawnAbility()
+    protected override bool DespawnAbility()
     {
         if(target != null)
         {
@@ -64,6 +65,8 @@ public class AbrahamsTwoAbility : Ability
             target.ClearParentNetworkObjectRpc();
   
         }
+
+        return true;
     }
 
     protected override void FixedUpdate()

@@ -147,7 +147,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    void Update()
+    protected virtual void Update()
     {
         //future return conditions mess up this function hence its here
         HandleRespawn();
@@ -176,7 +176,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         HandleShootingInput();
     }
 
-    private void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
 
         if (!IsOwner || !IsAlive.Value || IsTyping)
@@ -357,7 +357,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected void SpawnAbilityOneVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    protected virtual void SpawnAbilityOneVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityOneVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -368,7 +368,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected void SpawnAbilityTwoVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    protected virtual void SpawnAbilityTwoVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityTwoVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -379,7 +379,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected void SpawnAbilityThreeVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    protected virtual void SpawnAbilityThreeVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityThreeVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -390,7 +390,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected void SpawnAbilityFourVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime)
+    protected virtual void SpawnAbilityFourVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityFourVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();

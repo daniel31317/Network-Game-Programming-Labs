@@ -1471,8 +1471,8 @@ MonoBehaviour:
   AbilityTwoVisualPrefab: {fileID: 2053893202314457788, guid: 29668632cf8990c42a06dfa451261cc3, type: 3}
   AbilityThreePrefab: {fileID: 0}
   AbilityThreeVisualPrefab: {fileID: 0}
-  AbilityFourPrefab: {fileID: 0}
-  AbilityFourVisualPrefab: {fileID: 0}
+  AbilityFourPrefab: {fileID: 2053893202314457788, guid: 6b6831e67f1b2184a93b42c80be2e850, type: 3}
+  AbilityFourVisualPrefab: {fileID: 2053893202314457788, guid: 77b7af691710dae4fb3acdc3f7a50c40, type: 3}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1481,6 +1481,7 @@ MonoBehaviour:
   IsTyping: 0
   respawnDelay: 3
   RespawnLocation: {x: 0, y: 0, z: 0}
+  TransformFollowMouseWorldPosPrefab: {fileID: 3677246453649087583, guid: 4963b70de679e864395f536cbcf16e3e, type: 3}
   chargeSpeed: 8
 --- !u!50 &5829305818801496809
 Rigidbody2D:

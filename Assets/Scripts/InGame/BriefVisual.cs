@@ -13,6 +13,8 @@ public class BriefVisual : MonoBehaviour
     private Vector3 positonOffset = Vector3.zero;
     private Vector3 rotationOffset = Vector3.zero;
 
+    private bool shouldDestroy = true;
+
     private void Start()
     {
         despawnTime = Time.time + lifetime;
@@ -33,7 +35,7 @@ public class BriefVisual : MonoBehaviour
         }
 
 
-        if (Time.time >= despawnTime)
+        if (Time.time >= despawnTime && shouldDestroy)
         {
             Destroy(this.gameObject);
         }
@@ -68,5 +70,21 @@ public class BriefVisual : MonoBehaviour
     public void SetLifetime(float lifetime)
     {
         this.lifetime = lifetime;
+    }
+
+    public void UpdateAbilityLifetime(float newLifetime)
+    {
+        despawnTime = Time.time + newLifetime;
+    }
+
+
+    public void StopAutomaticDestroy()
+    {
+        shouldDestroy = false;
+    }
+
+    public void AllowAutoDestroy()
+    {
+        shouldDestroy = true;
     }
 }

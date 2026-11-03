@@ -43,6 +43,20 @@ public class Ability : NetworkBehaviour
             }
         }
     }
+    protected virtual void OnTriggerStay2D(Collider2D collision)
+    {
+        if (!IsServer)
+            return;
+        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
+
+        if (target != null)
+        {
+            if (target.OwnerClientId != shooterClientId)
+            {
+                target.TakeDamage(abilityDamage, shooter);
+            }
+        }
+    }
 
 
     protected virtual void Update()
@@ -53,7 +67,14 @@ public class Ability : NetworkBehaviour
 
         if (positionFollowTransform != null)
         {
-            transform.position = positionFollowTransform.position + (rotationFollowTransform.up * positionOffset.y);
+            Vector3 offset = Vector3.zero;
+
+            if(rotationFollowTransform != null)
+            {
+                offset = rotationFollowTransform.up * positionOffset.y;
+            }
+
+            transform.position = positionFollowTransform.position + offset;
         }
 
 
@@ -65,8 +86,10 @@ public class Ability : NetworkBehaviour
 
         if(NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
         {
-            DespawnAbility();
-            NetworkObject.Despawn();
+            if(DespawnAbility())
+            {
+                NetworkObject.Despawn();
+            }
         }
     }
 
@@ -94,9 +117,9 @@ public class Ability : NetworkBehaviour
 
     }
 
-    protected virtual void DespawnAbility()
+    protected virtual bool DespawnAbility()
     {
-
+        return true;
     }
 
     public float GetAbilityLifetime()
@@ -104,14 +127,24 @@ public class Ability : NetworkBehaviour
         return abilityLifetime;
     }
 
+    public void StopFollowingTransforms()
+    {
+        positionFollowTransform = null;
+        rotationFollowTransform = null;
+    }
 
-    public void SetFollowTransforms(Transform followPos, Transform followRot)
+    public void UpdateAbilityLifetime(float newLifetime)
+    {
+        abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + newLifetime;
+    }
+
+    public virtual void SetFollowTransforms(Transform followPos, Transform followRot)
     {
         positionFollowTransform = followPos;
         rotationFollowTransform = followRot;
     }
 
-    public void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
+    public virtual void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
     {
         positionOffset = posOffset;
         rotationOffset = rotOffset;
