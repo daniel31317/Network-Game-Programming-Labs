@@ -248,7 +248,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             afour.UpdateAbilityLifetimeRpc(0.4f);
             UpdateClientVisualLifetimeAbilityFourEveryoneRpc(0.4f);
 
-            StartLerpPositionOwnerRpc(followTransformObject.transform.position, 0.3f);
+            StartLerpPositionCoroutineOwnerRpc(followTransformObject.transform.position, 0.3f);
             UpdateIfPlayerCanMoveRpc(false);
 
             RequestChangeInUsingFourAbilityRpc(false);

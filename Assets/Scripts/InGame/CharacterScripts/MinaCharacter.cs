@@ -41,7 +41,7 @@ public class MinaCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityTwo()
     {
-        RequestTeleportPlayerRpc(transform.position + (playerVisual.transform.up * MinaTwoAbilityRange));
+        StartLerpPositionCoroutineOwnerRpc(transform.position + (playerVisual.transform.up * MinaTwoAbilityRange), 0.1f);
     }
 
 

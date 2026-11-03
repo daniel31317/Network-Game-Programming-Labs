@@ -600,7 +600,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Owner)]
-    protected void StartLerpPositionOwnerRpc(Vector3 targetPosition, float duration)
+    protected void StartLerpPositionCoroutineOwnerRpc(Vector3 targetPosition, float duration)
     {
         StartCoroutine(StartLerpPosition(targetPosition, duration));
     }
