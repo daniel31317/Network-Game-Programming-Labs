@@ -13,7 +13,7 @@ public class AbrahamsFourAbility : Ability
 
 
     [Rpc(SendTo.Server)]
-    public void ApplyAbilityDamageInRadiusRpc()
+    public void ApplyAbilityDamageInRadiusServerRpc()
     {
         Collider2D[] foundColliders = Physics2D.OverlapCircleAll(transform.position, abilityRange / 2f);
 
@@ -39,7 +39,7 @@ public class AbrahamsFourAbility : Ability
             if (character != null)
             {
                 character.SetUsedAbilityOwnerRpc(true);
-                UpdateAbilityLifetimeRpc(0.5f);
+                UpdateAbilityLifetimeServerRpc(0.5f);
 
                 return false;
             }
@@ -50,7 +50,7 @@ public class AbrahamsFourAbility : Ability
 
 
     [Rpc(SendTo.Server)]
-    public void SetHasUsedAbilityRpc(bool hasUsed)
+    public void SetHasUsedAbilityServerRpc(bool hasUsed)
     {
         this.HasUsedAbility.Value = hasUsed;
     }

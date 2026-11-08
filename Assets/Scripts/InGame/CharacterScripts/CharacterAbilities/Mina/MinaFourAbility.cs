@@ -58,7 +58,7 @@ public class MinaFourAbility : Ability
             //we spawn any we are missing
             while (amountFired <= expectedAmountFired && amountFired <= numberOfProjectiles)
             {
-                RequestSpawnProjectileRpc(pos, transform.rotation * Quaternion.Euler(0, 0, 180));
+                RequestSpawnProjectileServerRpc(pos, transform.rotation * Quaternion.Euler(0, 0, 180));
             }
 
             Debug.Log($"Count: {amountFired}");
@@ -69,7 +69,7 @@ public class MinaFourAbility : Ability
 
 
     [Rpc(SendTo.Server)]
-    private void RequestSpawnProjectileRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    private void RequestSpawnProjectileServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         SpawnProjectile(spawnPosition, spawnRotation);
     }

@@ -21,7 +21,7 @@ public class Ability : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    public virtual void InitialiseAbilityRpc(ulong clientId)
+    public virtual void InitialiseAbilityServerRpc(ulong clientId)
     {
         shooterClientId = clientId;
         abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
@@ -146,7 +146,7 @@ public class Ability : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void UpdateAbilityLifetimeRpc(float newLifetime)
+    public void UpdateAbilityLifetimeServerRpc(float newLifetime)
     {
         abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + newLifetime;
     }

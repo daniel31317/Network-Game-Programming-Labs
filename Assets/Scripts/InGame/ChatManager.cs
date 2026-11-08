@@ -108,7 +108,7 @@ public class ChatManager : NetworkBehaviour
     
         FixedString64Bytes name = netpc.GetPlayerName();
 
-        SendChatMessageRpc(ChatInputField.text, name, Color.white);
+        SendChatMessageServerRpc(ChatInputField.text, name, Color.white);
 
         ChatInputField.text = "";
 
@@ -121,16 +121,16 @@ public class ChatManager : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    private void SendChatMessageRpc(string msg, FixedString64Bytes playerName, Color32 txtColour)
+    private void SendChatMessageServerRpc(string msg, FixedString64Bytes playerName, Color32 txtColour)
     {
         string formattedMsg = $"{playerName}: " + msg;
 
-        RecieveChatMessageClientRpc(formattedMsg, txtColour);   
+        RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);   
     }
 
 
     [Rpc(SendTo.Everyone)]
-    private void RecieveChatMessageClientRpc(string formattedMsg, Color32 txtColour)
+    private void RecieveChatMessageEveryoneRpc(string formattedMsg, Color32 txtColour)
     {
         GameObject chatMsgObj = Instantiate(ChatMsgPrefab);
 

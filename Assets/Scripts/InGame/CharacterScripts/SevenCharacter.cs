@@ -9,7 +9,7 @@ public class SevenCharacter : NetworkPlayerCharacter
     {
         if (controls.Player.Reload.WasPressedThisFrame())
         {
-            RequestReloadRpc();
+            RequestReloadServerRpc();
         }
 
         if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
@@ -73,7 +73,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         if (abilityone.TryGetComponent<SevenOneAbility>(out SevenOneAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityRpc(OwnerClientId);
+            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
             abilityScript.SetStartPositionAndRotation(newPos, newRot);
         }
     }
@@ -101,10 +101,10 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         if (abilityfour.TryGetComponent<SevenFourAbility>(out SevenFourAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityRpc(OwnerClientId);
+            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
             abilityScript.SetFollowTransforms(transform, playerVisual.transform);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            SpawnAbilityFourVisualClientRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
+            SpawnAbilityFourVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
     }
 }

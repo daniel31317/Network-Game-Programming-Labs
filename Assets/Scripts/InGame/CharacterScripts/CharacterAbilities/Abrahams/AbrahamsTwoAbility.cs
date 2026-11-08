@@ -32,11 +32,11 @@ public class AbrahamsTwoAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId)
             {
-                target.UpdateIfPlayerCanMoveRpc(false);
+                target.UpdateIfPlayerCanMoveServerRpc(false);
 
-                target.UpdateRigidbodyAndInterpolateClientRpc(true);
+                target.UpdateRigidbodyAndInterpolateEveryoneRpc(true);
 
-                target.SetParentNetworkObjectRpc(shooter.GetComponent<NetworkObject>());
+                target.SetParentNetworkObjectServerRpc(shooter.GetComponent<NetworkObject>());
 
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
             }
@@ -63,11 +63,11 @@ public class AbrahamsTwoAbility : Ability
     {
         if(target != null)
         {
-            target.UpdateIfPlayerCanMoveRpc(true);
+            target.UpdateIfPlayerCanMoveServerRpc(true);
 
-            target.UpdateRigidbodyAndInterpolateClientRpc(false);
+            target.UpdateRigidbodyAndInterpolateEveryoneRpc(false);
 
-            target.ClearParentNetworkObjectRpc();
+            target.ClearParentNetworkObjectServerRpc();
   
         }
 
@@ -91,7 +91,7 @@ public class AbrahamsTwoAbility : Ability
         {
             Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 
-            target.SetLocalPLayerPositionClientRpc(positionOffset);
+            target.SetLocalPLayerPositionOwnerRpc(positionOffset);
 
         }
 

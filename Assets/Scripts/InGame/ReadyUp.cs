@@ -37,7 +37,7 @@ public class ReadyUp : MonoBehaviour
 
         if (player != null)
         {
-            player.ToggleReadyRpc();
+            player.ToggleReadyServerRpc();
         }
     }
 

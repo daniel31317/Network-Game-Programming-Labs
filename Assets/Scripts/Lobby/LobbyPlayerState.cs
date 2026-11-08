@@ -55,16 +55,16 @@ public class LobbyPlayerState : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    public void ToggleReadyRpc()
+    public void ToggleReadyServerRpc()
     {
         IsReady.Value = !IsReady.Value;
 
-        PlayerSpawnerManager.instance.CheckAllReadyRpc();
+        PlayerSpawnerManager.instance.CheckAllReadyServerRpc();
     }
 
 
     [Rpc(SendTo.Server)]
-    public void SetCharacterSelectedRpc(Character character)
+    public void SetCharacterSelectedServerRpc(Character character)
     {
         CharacterSelected.Value = character;
     }

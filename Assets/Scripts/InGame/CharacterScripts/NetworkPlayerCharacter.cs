@@ -1,11 +1,8 @@
 using System.Collections;
-using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
-using Unity.Netcode.Components;
 using UnityEngine;
-using static UnityEngine.GraphicsBuffer;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
@@ -232,22 +229,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if(controls.Player.Ability1.WasPressedThisFrame())
         {
-            RequestUseAbilityOneRpc();
+            RequestUseAbilityOneServerRpc();
         }
     
         if(controls.Player.Ability2.WasPressedThisFrame())
         {
-            RequestUseAbilityTwoRpc();
+            RequestUseAbilityTwoServerRpc();
         }
     
         if(controls.Player.Ability3.WasPressedThisFrame())
         {
-            RequestUseAbilityThreeRpc();
+            RequestUseAbilityThreeServerRpc();
         }
     
         if(controls.Player.Ability4.WasPressedThisFrame())
         {
-            RequestUseAbilityFourRpc();
+            RequestUseAbilityFourServerRpc();
         }
     
     }
@@ -257,7 +254,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if (controls.Player.Reload.WasPressedThisFrame())
         {
-            RequestReloadRpc();
+            RequestReloadServerRpc();
         }
 
         if (controls.Player.FireWeapon.IsPressed())
@@ -287,7 +284,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime)
         {
-            RespawnRpc();
+            RespawnServerRpc();
         }
     }
 
@@ -335,7 +332,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             RespawnTime = (float)NetworkManager.ServerTime.Time + respawnDelay;
 
-            UpdateCameraFollowTargetClientRpc(shooter.GetComponent<NetworkObject>());
+            UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
             return true;
         }
@@ -359,7 +356,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
-        SpawnMuzzleFlashClientRpc(spawnPosition, spawnRotation);
+        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
 
         return projectile;
@@ -367,7 +364,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityOneVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
+    protected virtual void SpawnAbilityOneVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityOneVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -378,7 +375,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityTwoVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
+    protected virtual void SpawnAbilityTwoVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityTwoVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -389,7 +386,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityThreeVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
+    protected virtual void SpawnAbilityThreeVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityThreeVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -400,7 +397,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityFourVisualClientRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
+    protected virtual void SpawnAbilityFourVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
     {
         GameObject visual = Instantiate(AbilityFourVisualPrefab, spawnPosition, spawnRotation);
         BriefVisual visualData = visual.GetComponent<BriefVisual>();
@@ -411,7 +408,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    private void SpawnMuzzleFlashClientRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    private void SpawnMuzzleFlashEveryoneRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
         BriefVisual muzzleFlashData = muzzleFlash.GetComponent<BriefVisual>();
@@ -424,7 +421,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         if (CurrentAmmo == 0)
         {
-            RequestReloadRpc();
+            RequestReloadServerRpc();
             return;
         }
 
@@ -432,25 +429,25 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void RequestReloadRpc()
+    public void RequestReloadServerRpc()
     {
         CurrentAmmo = MaxAmmo;
     }
 
 
     [Rpc(SendTo.Server)]
-    private void RespawnRpc()
+    private void RespawnServerRpc()
     {
-        TeleportPlayerRpc(RespawnLocation);
+        TeleportPlayerOwnerRpc(RespawnLocation);
         CurrentHealth.Value = MaxHealth.Value;
         IsAlive.Value = true;
-        UpdateCameraFollowTargetClientRpc(GetComponent<NetworkObject>());
+        UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
     }
 
 
 
     [Rpc(SendTo.Owner)]
-    private void UpdateCameraFollowTargetClientRpc(NetworkObjectReference followNetworkObjectRef)
+    private void UpdateCameraFollowTargetOwnerRpc(NetworkObjectReference followNetworkObjectRef)
     {
         CameraFollow cam = Camera.main.gameObject.GetComponent<CameraFollow>();
 
@@ -465,16 +462,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Owner)]
-    private void TeleportPlayerRpc(Vector3 position)
+    private void TeleportPlayerOwnerRpc(Vector3 position)
     {
         transform.position = position;
     }
 
 
     [Rpc(SendTo.Server)]
-    public void RequestTeleportPlayerRpc(Vector3 position)
+    public void RequestTeleportPlayerServerRpc(Vector3 position)
     {
-        TeleportPlayerRpc(position);
+        TeleportPlayerOwnerRpc(position);
     }
 
 
@@ -536,7 +533,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    private void RequestUseAbilityOneRpc()
+    private void RequestUseAbilityOneServerRpc()
     {
         if (!IsAlive.Value || Time.time < AbilityOneOffCooldown.Value)
             return;
@@ -549,7 +546,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityTwoRpc()
+    protected void RequestUseAbilityTwoServerRpc()
     {
         if (!IsAlive.Value || Time.time < AbilityTwoOffCooldown.Value)
             return;
@@ -562,7 +559,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityThreeRpc()
+    protected void RequestUseAbilityThreeServerRpc()
     {
         if (!IsAlive.Value || Time.time < AbilityThreeOffCooldown.Value)
             return;
@@ -576,7 +573,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityFourRpc()
+    protected void RequestUseAbilityFourServerRpc()
     {
         if (!IsAlive.Value || Time.time < AbilityFourOffCooldown.Value)
             return;
@@ -594,14 +591,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    public void UpdateIfPlayerCanMoveRpc(bool canMove)
+    public void UpdateIfPlayerCanMoveServerRpc(bool canMove)
     {
         CanMove.Value = canMove;
     }
 
 
     [Rpc(SendTo.Everyone)]
-    public void UpdateRigidbodyAndInterpolateClientRpc(bool usesKinematic)
+    public void UpdateRigidbodyAndInterpolateEveryoneRpc(bool usesKinematic)
     {
         if (usesKinematic)
         {
@@ -619,7 +616,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Owner)]
-    public void SetLocalPLayerPositionClientRpc(Vector3 localPosition)
+    public void SetLocalPLayerPositionOwnerRpc(Vector3 localPosition)
     {
         if (transform.parent == null)
             return;
@@ -649,7 +646,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         transform.position = targetPosition;
 
-        UpdateIfPlayerCanMoveRpc(true);
+        UpdateIfPlayerCanMoveServerRpc(true);
 
         OnLerpPositionComplete();
     }
@@ -663,7 +660,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    public void SetParentNetworkObjectRpc(NetworkObjectReference obj)
+    public void SetParentNetworkObjectServerRpc(NetworkObjectReference obj)
     {
         if (obj.TryGet(out NetworkObject targetNetworkObject))
         {
@@ -674,7 +671,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    public void ClearParentNetworkObjectRpc()
+    public void ClearParentNetworkObjectServerRpc()
     {
         GetComponent<NetworkObject>().TrySetParent((Transform)null);
     }

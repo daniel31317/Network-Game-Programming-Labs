@@ -35,7 +35,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
             return;
         }
 
-        IsCharacterSelectVisibleClientRpc(true);
+        IsCharacterSelectVisibleEveryoneRpc(true);
 
 
     }
@@ -72,12 +72,12 @@ public class PlayerSpawnerManager : NetworkBehaviour
             }
         }
 
-        IsCharacterSelectVisibleClientRpc(false);
+        IsCharacterSelectVisibleEveryoneRpc(false);
     }
 
 
     [Rpc(SendTo.Server)]
-    public void CheckAllReadyRpc()
+    public void CheckAllReadyServerRpc()
     {
 
         int count = 0;
@@ -116,7 +116,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    private void IsCharacterSelectVisibleClientRpc(bool isVisible)
+    private void IsCharacterSelectVisibleEveryoneRpc(bool isVisible)
     {
         characterSelectObj.SetActive(isVisible);
     }
@@ -131,7 +131,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
         {
             if (localPlayerObj.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
             {
-                lps.SetCharacterSelectedRpc((Character)character);
+                lps.SetCharacterSelectedServerRpc((Character)character);
             }
         }
     }
