@@ -54,6 +54,8 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityOne()
     {
+        base.UseAbilityOne();
+
         Vector3 positionOffset = new Vector3(0.0f, 0.0f, 0.0f);
         Vector3 abilityRotOffset = new Vector3(0, 0, 0);
 
@@ -80,6 +82,8 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityFour()
     {
+        base.UseAbilityFour();
+
         Vector3 positionOffset = new Vector3(0.0f, 0.0f, 0.0f);
         Vector3 abilityRotOffset = new Vector3(0, 0, 0);
 

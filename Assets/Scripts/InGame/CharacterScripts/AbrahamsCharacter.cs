@@ -23,6 +23,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityOne()
     {
+        base.UseAbilityOne();
+
         Vector3 positionOffset = new Vector3(0.0f, 0.0f, 0.0f);
         Vector3 abilityRotOffset = new Vector3(0, 0, 0);
 
@@ -51,6 +53,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void UseAbilityTwo()
     {
+        base.UseAbilityTwo();
+
         Vector3 positionOffset = new Vector3(0.0f, 0.0f, 0.0f);
         Vector3 abilityRotOffset = new Vector3(0, 0, 0);
 
@@ -119,6 +123,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         if(usingFourAbility.Value)
             return;
 
+        base.UseAbilityFour();
 
         SetUsedAbilityOwnerRpc(false);
         ResetFollowObjectDespawnedOwnerRpc();

@@ -45,13 +45,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Ability Cooldowns")]
     [SerializeField] protected float AbilityOneCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityOneOffCooldown = new NetworkVariable<float>(10.0f);
+    protected NetworkVariable<float> AbilityOneOffCooldown = new NetworkVariable<float>(0.0f);
     [SerializeField] protected float AbilityTwoCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityTwoOffCooldown = new NetworkVariable<float>(10.0f);
+    protected NetworkVariable<float> AbilityTwoOffCooldown = new NetworkVariable<float>(0.0f);
     [SerializeField] protected float AbilityThreeCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityThreeOffCooldown = new NetworkVariable<float>(10.0f);
+    protected NetworkVariable<float> AbilityThreeOffCooldown = new NetworkVariable<float>(0.0f);
     [SerializeField] protected float AbilityFourCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityFourOffCooldown = new NetworkVariable<float>(10.0f);
+    protected NetworkVariable<float> AbilityFourOffCooldown = new NetworkVariable<float>(0.0f);
+    protected float abilityOneOffCooldownLocal = 0.0f;
+    protected float abilityTwoOffCooldownLocal = 0.0f;
+    protected float abilityThreeOffCooldownLocal = 0.0f;
+    protected float abilityFourOffCooldownLocal = 0.0f;
+
 
     [Header("Ability Prefabs")]
     [SerializeField] protected GameObject AbilityOnePrefab;
@@ -519,10 +524,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void UpdateAbilityUI()
     {
-        abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((AbilityOneOffCooldown.Value - Time.time) / AbilityOneCooldown);
-        abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((AbilityTwoOffCooldown.Value - Time.time) / AbilityTwoCooldown);
-        abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((AbilityThreeOffCooldown.Value - Time.time) / AbilityThreeCooldown);
-        abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((AbilityFourOffCooldown.Value - Time.time) / AbilityFourCooldown);
+        Debug.Log($"Time Off Cooldown: {abilityOneOffCooldownLocal}, Time Left: {abilityOneOffCooldownLocal - Time.time}");
+
+        abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((abilityOneOffCooldownLocal - Time.time) / AbilityOneCooldown);
+        abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((abilityTwoOffCooldownLocal - Time.time) / AbilityTwoCooldown);
+        abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((abilityThreeOffCooldownLocal - Time.time) / AbilityThreeCooldown);
+        abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((abilityFourOffCooldownLocal - Time.time) / AbilityFourCooldown);
     }
 
 
@@ -537,6 +544,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AbilityOneOffCooldown.Value = Time.time + AbilityOneCooldown ;
 
         UseAbilityOne();
+
+        UpdateLocalAbilityOneTimeOwnerRpc();
     }
 
     [Rpc(SendTo.Server)]
@@ -548,6 +557,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AbilityTwoOffCooldown.Value = Time.time + AbilityTwoCooldown;
 
         UseAbilityTwo();
+
+        UpdateLocalAbilityTwoTimeOwnerRpc();
     }
 
     [Rpc(SendTo.Server)]
@@ -559,6 +570,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AbilityThreeOffCooldown.Value = Time.time + AbilityThreeCooldown;
 
         UseAbilityThree();
+
+        UpdateLocalAbilityThreeTimeOwnerRpc();
     }
 
 
@@ -570,7 +583,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         AbilityFourOffCooldown.Value = Time.time + AbilityFourCooldown;
 
-        UseAbilityFour();
+        UpdateLocalAbilityFourTimeOwnerRpc();
     }
 
 
@@ -675,11 +688,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void UseAbilityOne()
     {
-        
+
     }
     protected virtual void UseAbilityTwo()
     {
-         
+
     }
 
     protected virtual void UseAbilityThree()
@@ -689,5 +702,29 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual void UseAbilityFour()
     {
 
+    }
+
+    [Rpc(SendTo.Owner)]
+    protected void UpdateLocalAbilityOneTimeOwnerRpc()
+    {
+        abilityOneOffCooldownLocal = Time.time + AbilityOneCooldown;
+    }
+
+    [Rpc(SendTo.Owner)]
+    protected void UpdateLocalAbilityTwoTimeOwnerRpc()
+    {
+        abilityTwoOffCooldownLocal = Time.time + AbilityTwoCooldown;
+    }
+
+    [Rpc(SendTo.Owner)]
+    protected void UpdateLocalAbilityThreeTimeOwnerRpc()
+    {
+        abilityThreeOffCooldownLocal = Time.time + AbilityThreeCooldown;
+    }
+
+    [Rpc(SendTo.Owner)]
+    protected void UpdateLocalAbilityFourTimeOwnerRpc()
+    {
+        abilityFourOffCooldownLocal = Time.time + AbilityFourCooldown;
     }
 }
