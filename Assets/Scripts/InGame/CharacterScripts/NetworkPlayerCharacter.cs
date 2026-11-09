@@ -116,9 +116,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(IsOwner)
         {
-            FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
-            SetPlayerNameServerRpc(localName);
-            SetPlayerTeamServerRpc(PlayerSpawnerManager.instance.GetTeam(OwnerClientId));
+            if(PlayerSpawnerManager.instance != null)
+            {
+                SetPlayerNameServerRpc(PlayerSpawnerManager.instance.GetPlayerName(OwnerClientId));
+                SetPlayerTeamServerRpc(PlayerSpawnerManager.instance.GetTeam(OwnerClientId));
+            }
         }
 
         if (IsServer)
