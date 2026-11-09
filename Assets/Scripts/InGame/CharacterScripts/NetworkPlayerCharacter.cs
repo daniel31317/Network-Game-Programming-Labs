@@ -3,6 +3,7 @@ using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using static Definitions;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
@@ -71,6 +72,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Tracking")]
     [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
     [SerializeField] bool IsTyping = false;
+    protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
 
 
     [Header("Respawn")]
@@ -112,15 +114,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         InitialiseCamera();
 
-        if (!IsServer)
-            return;
+        if(IsOwner)
+        {
+            FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
+            SetPlayerNameServerRpc(localName);
+        }
+
+        if (IsServer)
+        {
+            CurrentHealth.Value = MaxHealth.Value;
+        }
 
 
-        CurrentHealth.Value = MaxHealth.Value;
-
-        string localName = NetworkGameManager.instance.GetPlayerName();
-        PlayerName.Value = localName;
-
+        UpdateHealthBarDisplay();
     }
 
     public override void OnNetworkDespawn()
@@ -173,7 +179,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if(Time.time >= respawnTimeLocal)
+        if(!IsAlive.Value && Time.time >= respawnTimeLocal)
         {
             RequestRespawnServerRpc();
         }
@@ -291,18 +297,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-
-    private void SetPlayerNameRpc(FixedString64Bytes newName)
+    [Rpc(SendTo.Server)]
+    private void SetPlayerNameServerRpc(FixedString64Bytes newName)
     {
-        string value = newName.ToString().Trim();
-
-        if (string.IsNullOrEmpty(value))
-            value = $"Player {OwnerClientId}";
-
-        if (value.Length > 16)
-            value = value.Substring(0, 16);
-
-        PlayerName.Value = new FixedString64Bytes(value);
+        PlayerName.Value = newName;
     }
 
 
@@ -333,6 +331,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             IsAlive.Value = false;
 
             RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+
+            UpdateLocalRespawnTimeOwnerRpc();
 
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
@@ -522,8 +522,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void UpdateAbilityUI()
     {
-        Debug.Log($"Time Off Cooldown: {abilityOneOffCooldownLocal}, Time Left: {abilityOneOffCooldownLocal - Time.time}");
-
         abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((abilityOneOffCooldownLocal - Time.time) / AbilityOneCooldown);
         abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((abilityTwoOffCooldownLocal - Time.time) / AbilityTwoCooldown);
         abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((abilityThreeOffCooldownLocal - Time.time) / AbilityThreeCooldown);

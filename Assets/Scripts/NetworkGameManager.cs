@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
 public class NetworkGameManager : MonoBehaviour
@@ -41,7 +43,7 @@ public class NetworkGameManager : MonoBehaviour
 
     [SerializeField] private Canvas menuCanvas;
 
-    private string playerName;
+    private FixedString64Bytes playerName;
 
     public void StartHost()
     {
@@ -95,7 +97,7 @@ public class NetworkGameManager : MonoBehaviour
     }
 
 
-    public string GetPlayerName()
+    public FixedString64Bytes GetPlayerName()
     {
         return playerName;
     }
@@ -112,9 +114,19 @@ public class NetworkGameManager : MonoBehaviour
 
     public void AssignInitialPlayerName()
     {
-        playerName = playerNameInput.text;
-        if (string.IsNullOrWhiteSpace(playerName))
-            playerName = $"Player {NetworkManager.Singleton.LocalClientId}";
+        string value = playerNameInput.text.ToString().Trim();
+
+        if (string.IsNullOrEmpty(value))
+            value = $"Player {NetworkManager.Singleton.LocalClientId}";
+
+        if (value.Length > 16)
+            value = value.Substring(0, 16);
+
+        if (string.IsNullOrWhiteSpace(value))
+            value = $"Player {NetworkManager.Singleton.LocalClientId}";
+
+
+        playerName = value;
     }
 
     private void Update()

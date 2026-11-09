@@ -5,7 +5,7 @@ using static Definitions;
 
 public class LobbyPlayerState : NetworkBehaviour
 {
-    public NetworkVariable<FixedString32Bytes> PlayerName = new NetworkVariable<FixedString32Bytes>();
+    public NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>();
     public NetworkVariable<Team> CurrentTeam = new NetworkVariable<Team>();
     public NetworkVariable<Character> CharacterSelected = new NetworkVariable<Character>(Character.RANDOM);
     public NetworkVariable<bool> IsReady = new NetworkVariable<bool>(false);
@@ -22,7 +22,7 @@ public class LobbyPlayerState : NetworkBehaviour
         if (IsOwner && NetworkGameManager.instance != null)
         {
             NetworkGameManager.instance.AssignInitialPlayerName();
-            string localName = NetworkGameManager.instance.GetPlayerName();
+            FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
             SetPlayerNameServerRpc(localName);
         }
 
@@ -31,7 +31,7 @@ public class LobbyPlayerState : NetworkBehaviour
         CurrentTeam.OnValueChanged += OnTeamChange;
     }
 
-    private void UpdatePlayerName(FixedString32Bytes oldValue, FixedString32Bytes newValue)
+    private void UpdatePlayerName(FixedString64Bytes oldValue, FixedString64Bytes newValue)
     {
         LobbyManager.instance.RebuildLobbyCards();
     }
@@ -42,7 +42,7 @@ public class LobbyPlayerState : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    private void SetPlayerNameServerRpc(string name)
+    private void SetPlayerNameServerRpc(FixedString64Bytes name)
     {
         PlayerName.Value = name;
     }
