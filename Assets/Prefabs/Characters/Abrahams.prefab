@@ -1452,6 +1452,7 @@ MonoBehaviour:
     m_InternalValue: 800
   HealthRegen: 3
   HealthBar: {fileID: 2290111778208660354}
+  HealthBarVisual: {fileID: 4283464851703460840}
   HealthText: {fileID: 8414387183145459665}
   CurrentAmmo: 9
   MaxAmmo: 9
@@ -1479,7 +1480,11 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
   IsTyping: 0
-  respawnDelay: 3
+  PlayerTeam:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 2
   RespawnLocation: {x: 0, y: 0, z: 0}
   TransformFollowMouseWorldPosPrefab: {fileID: 3677246453649087583, guid: 4963b70de679e864395f536cbcf16e3e, type: 3}
   chargeSpeed: 8

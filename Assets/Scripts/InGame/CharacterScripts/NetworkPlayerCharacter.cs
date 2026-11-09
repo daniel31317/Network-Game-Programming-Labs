@@ -2,7 +2,9 @@ using System.Collections;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
+using UnityEngine.UI;
 using static Definitions;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
@@ -16,6 +18,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>(100);
     [SerializeField] protected int HealthRegen = 3;
     [SerializeField] protected GameObject HealthBar;
+    [SerializeField] protected Image HealthBarVisual;
     [SerializeField] protected TMP_Text HealthText;
 
     [Header("Gun")]
@@ -106,6 +109,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         PlayerName.OnValueChanged += OnPlayerNameValueChanged;
+        PlayerTeam.OnValueChanged += OnPlayerTeamChanged;
 
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
@@ -116,7 +120,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(IsOwner)
         {
-            if(PlayerSpawnerManager.instance != null)
+            if (PlayerSpawnerManager.instance != null)
             {
                 SetPlayerNameServerRpc(PlayerSpawnerManager.instance.GetPlayerName(OwnerClientId));
                 SetPlayerTeamServerRpc(PlayerSpawnerManager.instance.GetTeam(OwnerClientId));
@@ -130,11 +134,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         UpdateHealthBarDisplay();
+
+        SetHealthBarAndPlayerNameColour();
     }
 
     public override void OnNetworkDespawn()
     {
         PlayerName.OnValueChanged -= OnPlayerNameValueChanged;
+        PlayerTeam.OnValueChanged -= OnPlayerTeamChanged;
 
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
@@ -150,6 +157,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void OnHealthValueChanged(int previousValue, int newValue)
     {
         UpdateHealthBarDisplay();
+    }
+
+    private void OnPlayerTeamChanged(Team previousTeam, Team newTeam)
+    {
+        SetHealthBarAndPlayerNameColour();
     }
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
@@ -310,6 +322,43 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void SetPlayerTeamServerRpc(Team newTeam)
     {
         PlayerTeam.Value = newTeam;
+    }
+
+    private void SetHealthBarAndPlayerNameColour()
+    {
+        Color white = new Color32(255, 255, 255, 255);
+        Color red = new Color32(255, 30, 30, 255);
+
+        if (IsOwner)
+        {
+            PlayerNameText.color = Color.white;
+            HealthBarVisual.color = Color.white;
+            HealthText.color = Color.black;
+            return;
+        }
+
+        Team team = Team.SPECTATOR;
+        
+        //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
+        //i still kicking about but check just in case
+        if (PlayerSpawnerManager.instance != null)
+        {
+            team = PlayerSpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
+
+
+        if (team == PlayerTeam.Value)
+        {
+            PlayerNameText.color = Color.white;
+            HealthBarVisual.color = Color.white;
+            HealthText.color = Color.black;
+        }
+        else
+        {
+            PlayerNameText.color = red;
+            HealthBarVisual.color = red;
+            HealthText.color = Color.white;
+        }
     }
 
 
@@ -506,6 +555,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return PlayerName.Value;
     }
 
+    public Team GetPlayerTeam()
+    {
+        return PlayerTeam.Value;
+    }
 
 
     private void InitialiseCamera()

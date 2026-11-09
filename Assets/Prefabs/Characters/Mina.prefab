@@ -1452,6 +1452,7 @@ MonoBehaviour:
     m_InternalValue: 660
   HealthRegen: 2
   HealthBar: {fileID: 2301849859051921031}
+  HealthBarVisual: {fileID: 1161654801085497820}
   HealthText: {fileID: 2167324505548157892}
   CurrentAmmo: 12
   MaxAmmo: 12
@@ -1479,7 +1480,11 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
   IsTyping: 0
-  respawnDelay: 3
+  PlayerTeam:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 2
   RespawnLocation: {x: 0, y: 0, z: 0}
   MinaTwoAbilityRange: 5
 --- !u!50 &5829305818801496809

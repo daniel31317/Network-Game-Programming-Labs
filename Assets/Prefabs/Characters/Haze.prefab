@@ -1452,6 +1452,7 @@ MonoBehaviour:
     m_InternalValue: 1000
   HealthRegen: 3
   HealthBar: {fileID: 3441105269847256614}
+  HealthBarVisual: {fileID: 2663310560667659136}
   HealthText: {fileID: 2537489307971443583}
   CurrentAmmo: 30
   MaxAmmo: 30
@@ -1479,7 +1480,11 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
   IsTyping: 0
-  respawnDelay: 3
+  PlayerTeam:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 2
   RespawnLocation: {x: 0, y: 0, z: 0}
 --- !u!50 &5829305818801496809
 Rigidbody2D:
