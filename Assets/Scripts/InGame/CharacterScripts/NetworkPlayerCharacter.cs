@@ -72,7 +72,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Tracking")]
     [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
     [SerializeField] bool IsTyping = false;
-    protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
+    [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
 
 
     [Header("Respawn")]
@@ -118,6 +118,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
             SetPlayerNameServerRpc(localName);
+            SetPlayerTeamServerRpc(PlayerSpawnerManager.instance.GetTeam(OwnerClientId));
         }
 
         if (IsServer)
@@ -301,6 +302,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void SetPlayerNameServerRpc(FixedString64Bytes newName)
     {
         PlayerName.Value = newName;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SetPlayerTeamServerRpc(Team newTeam)
+    {
+        PlayerTeam.Value = newTeam;
     }
 
 

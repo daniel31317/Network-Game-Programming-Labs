@@ -170,6 +170,22 @@ public class PlayerSpawnerManager : NetworkBehaviour
         }
     }
 
+    public Team GetTeam(ulong clientId)
+    {
+        Team team = Team.BLUE;
+
+        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        {
+            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
+            if (lp)
+            {
+                team = lp.CurrentTeam.Value;
+            }
+        }
+
+        return team;
+    }
+
 
 
 
