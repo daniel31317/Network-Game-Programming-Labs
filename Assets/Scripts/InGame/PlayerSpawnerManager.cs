@@ -68,7 +68,6 @@ public class PlayerSpawnerManager : NetworkBehaviour
             if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
             {
                 npc.RespawnLocation = spawnPoint.position;
-                npc.SetPlayerName(GetPlayerName(clientId));
             }
         }
 

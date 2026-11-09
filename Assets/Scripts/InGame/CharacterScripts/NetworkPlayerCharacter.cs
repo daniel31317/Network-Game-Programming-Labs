@@ -117,7 +117,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentHealth.Value = MaxHealth.Value;
 
-        
+        string localName = NetworkGameManager.instance.GetPlayerName();
+        PlayerName.Value = localName;
 
     }
 
@@ -487,15 +488,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return PlayerName.Value;
     }
 
-    public void SetPlayerName(FixedString64Bytes val)
-    {
-        PlayerName.Value = val;
-    }
-    public void SetSpawnLocation(Vector3 val)
-    {
-        RespawnLocation = val;
-    }
-
 
 
     private void InitialiseCamera()
@@ -579,6 +571,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
 
         AbilityFourOffCooldown.Value = Time.time + AbilityFourCooldown;
+
+        UseAbilityFour();
 
         UpdateLocalAbilityFourTimeOwnerRpc();
     }
