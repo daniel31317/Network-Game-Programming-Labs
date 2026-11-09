@@ -74,8 +74,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Header("Respawn")]
-    protected float RespawnTime;
-    [SerializeField] private float respawnDelay = 3f;
+    protected NetworkVariable<float> RespawnTime = new NetworkVariable<float>(0.0f);
+    protected float respawnTimeLocal = 0.0f;
+    [SerializeField] private const float respawnDelay = 3f;
     public Vector3 RespawnLocation;
 
 
@@ -155,10 +156,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void Update()
     {
-        //future return conditions mess up this function hence its here
-        HandleRespawn();
-
-
         if (!IsOwner)
         {
             return;
@@ -174,6 +171,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             moveInput = Vector2.zero;
             aimInput = Vector2.zero;
         }
+
+
+        if(Time.time >= respawnTimeLocal)
+        {
+            RequestRespawnServerRpc();
+        }
+
 
         HandleAbilityInputs();
 
@@ -277,13 +281,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    private void HandleRespawn()
+    [Rpc(SendTo.Server)]
+    private void RequestRespawnServerRpc()
     {
-        //respawn
-        if (!IsServer)
-            return;
-
-        if (!IsAlive.Value && (float)NetworkManager.ServerTime.Time >= RespawnTime)
+        if (!IsAlive.Value && Time.time >= RespawnTime.Value)
         {
             RespawnServerRpc();
         }
@@ -331,7 +332,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             IsAlive.Value = false;
 
-            RespawnTime = (float)NetworkManager.ServerTime.Time + respawnDelay;
+            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
 
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
@@ -339,6 +340,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
         return false;
     }
+
+    [Rpc(SendTo.Owner)]
+    private void UpdateLocalRespawnTimeOwnerRpc()
+    {
+        respawnTimeLocal = Time.time + respawnDelay;
+    }
+
+
 
     [Rpc(SendTo.Server)]
     protected void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
