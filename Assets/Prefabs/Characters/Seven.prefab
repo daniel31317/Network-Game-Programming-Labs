@@ -1339,7 +1339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1588603261
+  GlobalObjectIdHash: 534683317
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1467,13 +1467,9 @@ MonoBehaviour:
   AbilityThreeCooldown: 1
   AbilityFourCooldown: 1
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: b03b9fbffa8bea84b8404d82c2899081, type: 3}
-  AbilityOneVisualPrefab: {fileID: 0}
   AbilityTwoPrefab: {fileID: 0}
-  AbilityTwoVisualPrefab: {fileID: 0}
   AbilityThreePrefab: {fileID: 0}
-  AbilityThreeVisualPrefab: {fileID: 0}
   AbilityFourPrefab: {fileID: 2053893202314457788, guid: 60cc19c57e2f7954796cf66555ef6fd9, type: 3}
-  AbilityFourVisualPrefab: {fileID: 2053893202314457788, guid: a7721836be1db104bb5ee2fcb49af434, type: 3}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1510,7 +1506,7 @@ Rigidbody2D:
     serializedVersion: 2
     m_Bits: 0
   m_Interpolate: 1
-  m_SleepingMode: 1
+  m_SleepingMode: 0
   m_CollisionDetection: 0
   m_Constraints: 4
 --- !u!58 &5649974057883950915
