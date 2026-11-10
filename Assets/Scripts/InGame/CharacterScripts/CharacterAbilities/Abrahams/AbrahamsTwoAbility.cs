@@ -28,19 +28,21 @@ public class AbrahamsTwoAbility : Ability
 
         NetworkPlayerCharacter hitCharacter = other.GetComponent<NetworkPlayerCharacter>();
 
-        if (hitCharacter != null)
-        {
-            if (hitCharacter.OwnerClientId != shooterClientId.Value)
-            {
-                target = hitCharacter;
+        if (hitCharacter == null)
+            return;
 
-                target.UpdateIfPlayerCanMove(false);
+        if (hitCharacter.OwnerClientId == shooterClientId.Value)
+            return;
 
-                target.UpdateRigidbodyAndInterpolateEveryoneRpc(true);
+        target = hitCharacter;
 
-                target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
-            }
-        }
+        target.SetParentNetworkObject(shooter.GetComponent<NetworkObject>());
+
+        target.UpdateIfPlayerCanMove(false);
+
+        target.UpdateRigidbodyAndInterpolateEveryoneRpc(true);
+
+        target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
     }
 
     protected override void OnTriggerStay2D(Collider2D collision)
@@ -63,6 +65,8 @@ public class AbrahamsTwoAbility : Ability
             target.UpdateIfPlayerCanMove(true);
 
             target.UpdateRigidbodyAndInterpolateEveryoneRpc(false);
+
+            target.ClearParentNetworkObject();
         }
 
         return true;

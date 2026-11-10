@@ -6,6 +6,7 @@ using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.UI;
 using static Definitions;
+using static UnityEngine.GraphicsBuffer;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
@@ -637,11 +638,37 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    public void SetParentNetworkObject(NetworkObjectReference obj)
+    {
+        if (!IsServer)
+            return;
+
+
+        if (obj.TryGet(out NetworkObject targetNetworkObject))
+        {
+            GetComponent<NetworkObject>().TrySetParent(targetNetworkObject);
+        }
+    }
+
+
+
+    public void ClearParentNetworkObject()
+    {
+        if (!IsServer)
+            return;
+
+        GetComponent<NetworkObject>().TrySetParent((Transform)null);
+    }
+
+
 
     [Rpc(SendTo.Owner)]
-    public void SetPlayerPositionOwnerRpc(Vector3 pos)
+    public void SetLocalPLayerPositionOwnerRpc(Vector3 localPosition)
     {
-        transform.position = pos;
+        if (transform.parent == null)
+            return;
+
+        transform.localPosition = localPosition;
     }
 
     [Rpc(SendTo.Owner)]

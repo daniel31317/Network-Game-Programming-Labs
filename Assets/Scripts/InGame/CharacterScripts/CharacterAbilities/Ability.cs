@@ -133,9 +133,7 @@ public class Ability : NetworkBehaviour
 
     protected virtual NetworkPlayerCharacter FindShooter()
     {
-        if (!NetworkManager.ConnectedClients.TryGetValue(
-        followNetworkObjectId.Value,
-        out NetworkClient client))
+        if (!NetworkManager.ConnectedClients.TryGetValue(shooterClientId.Value, out NetworkClient client))
             return null;
         if (client.PlayerObject == null)
             return null;

@@ -15,7 +15,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [SerializeField] private float chargeSpeed = 10f;
     private NetworkObject followTransformObject;
     private NetworkObject abilityFourObject;
-    private GameObject abilityFourClientObject;
 
     private bool usedAbilityFour = false;
 
