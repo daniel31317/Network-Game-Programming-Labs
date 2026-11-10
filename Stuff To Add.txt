@@ -16,6 +16,7 @@ Bullets hitting spectators potential issue
 Bullet Damage Drop Off
 Velocity of bullets maybe hitscan
 lab 9 for bullet id for client projectiles
+Objects not within distance not spawned (Interest Management)
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
