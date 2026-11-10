@@ -34,7 +34,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected float nextFireTime;
 
     [Header("Movement")]
-    [SerializeField] protected float moveSpeed = 5f;
+    [SerializeField] protected const float moveSpeed = 5f;
     protected GameObject playerVisual;
     protected Rigidbody2D rb;
     protected Vector2 moveInput;
@@ -43,6 +43,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected Camera mainCamera;
     protected float aimAngleOffset = -90f;
     protected NetworkVariable<bool> CanMove = new NetworkVariable<bool>(true);
+    protected NetworkVariable<bool> IsZiplining = new NetworkVariable<bool>(false);
+    [SerializeField] protected const float ziplineMoveSpeed = 7.5f;
+    [SerializeField] protected float ziplineDirection = 1.0f;
 
 
     [Header("Ability Cooldowns")]
@@ -204,6 +207,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         HandleAimingInput();
 
         HandleShootingInput();
+
+        HandleZiplineInput();
     }
 
     protected virtual void FixedUpdate()
@@ -297,6 +302,71 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
     }
+
+
+    private void HandleZiplineInput()
+    {
+        if (controls.Player.Zipline.WasPressedThisFrame())
+        {
+            if (!CanZipline())
+                return;
+
+            if (!IsZiplining.Value)
+            {
+                SetZipliningStateServerRpc(true);
+                UpdateRigidbodyAndInterpolateEveryoneRpc(true);
+
+                Vector3 zipPos = new Vector3(0, transform.position.y, transform.position.z - 2);
+                StartCoroutine(StartZiplineLerpPosition(zipPos, 0.3f));
+
+                Vector2 forwardDir = GetForwardDirection();
+                if(forwardDir.y >= 0)
+                {
+                    ziplineDirection = 1.0f;
+                }
+                else
+                {
+                    ziplineDirection = -1.0f;
+                }
+
+            }
+            else
+            {
+                Vector3 offPos = new Vector3(0, transform.position.y, transform.position.z + 2);
+                StartCoroutine(StartZiplineLerpPosition(offPos, 0.1f));
+
+                SetZipliningStateServerRpc(false);
+                UpdateRigidbodyAndInterpolateEveryoneRpc(false);
+            }
+            
+        }
+
+
+        if(IsZiplining.Value)
+        {
+            moveInput = new Vector2(0, ziplineDirection);
+
+            rb.linearVelocity = moveInput * ziplineMoveSpeed;
+        }
+
+
+
+    }
+
+
+    private bool CanZipline()
+    {
+        if (Mathf.Abs(transform.position.x) <= 3.0f)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+
+
+
 
 
     [Rpc(SendTo.Server)]
@@ -709,11 +779,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Owner)]
     protected void StartLerpPositionCoroutineOwnerRpc(Vector3 targetPosition, float duration)
     {
-        StartCoroutine(StartLerpPosition(targetPosition, duration));
+        StartCoroutine(StartAbilityLerpPosition(targetPosition, duration));
     }
 
 
-    protected virtual IEnumerator StartLerpPosition(Vector3 targetPosition, float duration)
+    [Rpc(SendTo.Server)]
+    protected void SetZipliningStateServerRpc(bool onZipline)
+    {
+        IsZiplining.Value = onZipline;
+        CanMove.Value = !onZipline;
+    }
+
+
+    protected virtual IEnumerator StartAbilityLerpPosition(Vector3 targetPosition, float duration)
     {
         Vector3 startPosition = transform.position;
         float elapsedTime = 0f;
@@ -731,6 +809,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         UpdateIfPlayerCanMoveServerRpc(true);
 
         OnLerpPositionComplete();
+    }
+
+    protected virtual IEnumerator StartZiplineLerpPosition(Vector3 targetPosition, float duration)
+    {
+        Vector3 startPosition = transform.position;
+        float elapsedTime = 0f;
+
+        while (elapsedTime < duration)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsedTime / duration);
+            transform.position = Vector3.Lerp(startPosition, targetPosition, t);
+            yield return null;
+        }
+
+        transform.position = targetPosition;
     }
 
 

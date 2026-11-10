@@ -201,6 +201,16 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Zipline"",
+                    ""type"": ""Button"",
+                    ""id"": ""073e565c-3885-4fee-9613-85a07e86a0ae"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -416,11 +426,22 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""c9482cb5-9b4b-46fb-894e-a17a5c10cd17"",
-                    ""path"": ""<Keyboard>/space"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""AbilityConfirm"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9539e0f4-74a2-4619-98d3-e9a99cde605f"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Zipline"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -442,6 +463,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_Ability3 = m_Player.FindAction("Ability3", throwIfNotFound: true);
         m_Player_Ability4 = m_Player.FindAction("Ability4", throwIfNotFound: true);
         m_Player_AbilityConfirm = m_Player.FindAction("AbilityConfirm", throwIfNotFound: true);
+        m_Player_Zipline = m_Player.FindAction("Zipline", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
@@ -533,6 +555,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Ability3;
     private readonly InputAction m_Player_Ability4;
     private readonly InputAction m_Player_AbilityConfirm;
+    private readonly InputAction m_Player_Zipline;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -588,6 +611,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/AbilityConfirm".
         /// </summary>
         public InputAction @AbilityConfirm => m_Wrapper.m_Player_AbilityConfirm;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Zipline".
+        /// </summary>
+        public InputAction @Zipline => m_Wrapper.m_Player_Zipline;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -647,6 +674,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @AbilityConfirm.started += instance.OnAbilityConfirm;
             @AbilityConfirm.performed += instance.OnAbilityConfirm;
             @AbilityConfirm.canceled += instance.OnAbilityConfirm;
+            @Zipline.started += instance.OnZipline;
+            @Zipline.performed += instance.OnZipline;
+            @Zipline.canceled += instance.OnZipline;
         }
 
         /// <summary>
@@ -691,6 +721,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @AbilityConfirm.started -= instance.OnAbilityConfirm;
             @AbilityConfirm.performed -= instance.OnAbilityConfirm;
             @AbilityConfirm.canceled -= instance.OnAbilityConfirm;
+            @Zipline.started -= instance.OnZipline;
+            @Zipline.performed -= instance.OnZipline;
+            @Zipline.canceled -= instance.OnZipline;
         }
 
         /// <summary>
@@ -808,5 +841,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnAbilityConfirm(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Zipline" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnZipline(InputAction.CallbackContext context);
     }
 }

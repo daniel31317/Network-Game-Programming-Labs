@@ -113,8 +113,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
         //set teams
         if (blueTower.TryGetComponent<TowerGuardian>(out TowerGuardian btg))
         {
-            //change back but easier for testing
-            btg.SetTeam(Team.RED);
+            btg.SetTeam(Team.BLUE);
         }
         if (redTower.TryGetComponent<TowerGuardian>(out TowerGuardian rtg))
         {

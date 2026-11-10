@@ -115,6 +115,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Zipline",
+                    "type": "Button",
+                    "id": "073e565c-3885-4fee-9613-85a07e86a0ae",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -330,11 +340,22 @@
                 {
                     "name": "",
                     "id": "c9482cb5-9b4b-46fb-894e-a17a5c10cd17",
-                    "path": "<Keyboard>/space",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "AbilityConfirm",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9539e0f4-74a2-4619-98d3-e9a99cde605f",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Zipline",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -268,7 +268,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void OnLerpPositionComplete()
     {
-        if (abilityFourObject.IsSpawned)
+        if (abilityFourObject != null && abilityFourObject.IsSpawned)
         {
             abilityFourObject.GetComponent<AbrahamsFourAbility>().ApplyAbilityDamageInRadiusServerRpc();
         }

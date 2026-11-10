@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerProjectile
   ShowTopMostFoldoutHeaderGroup: 1
-  towerDamage: 1
+  towerDamage: 25
 --- !u!61 &-2227574340427834575
 BoxCollider2D:
   m_ObjectHideFlags: 0
