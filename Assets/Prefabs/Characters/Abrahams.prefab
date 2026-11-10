@@ -1466,14 +1466,10 @@ MonoBehaviour:
   AbilityTwoCooldown: 1
   AbilityThreeCooldown: 1
   AbilityFourCooldown: 1
-  AbilityOnePrefab: {fileID: 2053893202314457788, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
-  AbilityOneVisualPrefab: {fileID: 2053893202314457788, guid: 64907f345f6cae4479f68e15c652a852, type: 3}
-  AbilityTwoPrefab: {fileID: 2053893202314457788, guid: 30d85b0473dcbef40b3057d456284ba2, type: 3}
-  AbilityTwoVisualPrefab: {fileID: 2053893202314457788, guid: 29668632cf8990c42a06dfa451261cc3, type: 3}
+  AbilityOnePrefab: {fileID: 6500311764354342641, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
+  AbilityTwoPrefab: {fileID: 4143097836213562486, guid: 9fb17b0a7f14c4e4293d03256fd9e970, type: 3}
   AbilityThreePrefab: {fileID: 0}
-  AbilityThreeVisualPrefab: {fileID: 0}
-  AbilityFourPrefab: {fileID: 2053893202314457788, guid: 6b6831e67f1b2184a93b42c80be2e850, type: 3}
-  AbilityFourVisualPrefab: {fileID: 2053893202314457788, guid: 77b7af691710dae4fb3acdc3f7a50c40, type: 3}
+  AbilityFourPrefab: {fileID: 834266268488247634, guid: 61b154c0799ed1a4abacb996f79d6003, type: 3}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0

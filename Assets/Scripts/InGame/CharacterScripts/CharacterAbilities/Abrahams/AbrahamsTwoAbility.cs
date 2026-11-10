@@ -26,24 +26,19 @@ public class AbrahamsTwoAbility : Ability
         if (target != null)
             return;
 
-        target = other.GetComponent<NetworkPlayerCharacter>();
+        NetworkPlayerCharacter hitCharacter = other.GetComponent<NetworkPlayerCharacter>();
 
-        if (target != null)
+        if (hitCharacter != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (hitCharacter.OwnerClientId != shooterClientId.Value)
             {
-                target.UpdateIfPlayerCanMoveServerRpc(false);
+                target = hitCharacter;
+
+                target.UpdateIfPlayerCanMove(false);
 
                 target.UpdateRigidbodyAndInterpolateEveryoneRpc(true);
 
-                target.SetParentNetworkObjectServerRpc(shooter.GetComponent<NetworkObject>());
-
                 target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
-            }
-            else
-            {
-                //null target again if it was user detected
-                target = null;
             }
         }
     }
@@ -61,14 +56,13 @@ public class AbrahamsTwoAbility : Ability
 
     protected override bool DespawnAbility()
     {
-        if(target != null)
+        if (!IsServer) return false;
+
+        if (target != null)
         {
-            target.UpdateIfPlayerCanMoveServerRpc(true);
+            target.UpdateIfPlayerCanMove(true);
 
             target.UpdateRigidbodyAndInterpolateEveryoneRpc(false);
-
-            target.ClearParentNetworkObjectServerRpc();
-  
         }
 
         return true;
@@ -87,7 +81,7 @@ public class AbrahamsTwoAbility : Ability
 
     private void UpdateGrabbedTargetPosition()
     {
-        if(target != null)
+        if (target != null)
         {
             Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 

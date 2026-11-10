@@ -80,7 +80,7 @@ public class MinaFourAbility : Ability
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(shooterClientId, abilityDamage);
+        projectileData.Initialise(shooterClientId.Value, abilityDamage);
         projectileData.SetHoming(10, 500);
         //this ability also appply the 3 ability
         projectileData.ApplyDebuff(typeof(MinaThreeAbility));

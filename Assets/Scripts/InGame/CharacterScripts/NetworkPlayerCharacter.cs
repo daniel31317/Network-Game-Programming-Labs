@@ -61,13 +61,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Ability Prefabs")]
     [SerializeField] protected GameObject AbilityOnePrefab;
-    [SerializeField] protected GameObject AbilityOneVisualPrefab;
     [SerializeField] protected GameObject AbilityTwoPrefab;
-    [SerializeField] protected GameObject AbilityTwoVisualPrefab;
     [SerializeField] protected GameObject AbilityThreePrefab;
-    [SerializeField] protected GameObject AbilityThreeVisualPrefab;
     [SerializeField] protected GameObject AbilityFourPrefab;
-    [SerializeField] protected GameObject AbilityFourVisualPrefab;
 
     protected AbilityUIManager abilityUiManager;
 
@@ -431,50 +427,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityOneVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
-    {
-        GameObject visual = Instantiate(AbilityOneVisualPrefab, spawnPosition, spawnRotation);
-        BriefVisual visualData = visual.GetComponent<BriefVisual>();
-        visualData.SetTransformPositonPoint(transform, posOffset);
-        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
-        visualData.SetLifetime(lifetime);
-    }
-
-
-    [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityTwoVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
-    {
-        GameObject visual = Instantiate(AbilityTwoVisualPrefab, spawnPosition, spawnRotation);
-        BriefVisual visualData = visual.GetComponent<BriefVisual>();
-        visualData.SetTransformPositonPoint(transform, posOffset);
-        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
-        visualData.SetLifetime(lifetime);
-    }
-
-
-    [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityThreeVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
-    {
-        GameObject visual = Instantiate(AbilityThreeVisualPrefab, spawnPosition, spawnRotation);
-        BriefVisual visualData = visual.GetComponent<BriefVisual>();
-        visualData.SetTransformPositonPoint(transform, posOffset);
-        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
-        visualData.SetLifetime(lifetime);
-    }
-
-
-    [Rpc(SendTo.Everyone)]
-    protected virtual void SpawnAbilityFourVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef = default)
-    {
-        GameObject visual = Instantiate(AbilityFourVisualPrefab, spawnPosition, spawnRotation);
-        BriefVisual visualData = visual.GetComponent<BriefVisual>();
-        visualData.SetTransformPositonPoint(transform, posOffset);
-        visualData.SetTransformRotationPoint(playerVisual.transform, rotOffset);
-        visualData.SetLifetime(lifetime);
-    }
-
-
-    [Rpc(SendTo.Everyone)]
     private void SpawnMuzzleFlashEveryoneRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
@@ -658,6 +610,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CanMove.Value = canMove;
     }
 
+    public void UpdateIfPlayerCanMove(bool canMove)
+    {
+        if (!IsServer)
+            return;
+
+        CanMove.Value = canMove;
+    }
+
+
 
     [Rpc(SendTo.Everyone)]
     public void UpdateRigidbodyAndInterpolateEveryoneRpc(bool usesKinematic)
@@ -678,12 +639,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Owner)]
-    public void SetLocalPLayerPositionOwnerRpc(Vector3 localPosition)
+    public void SetPlayerPositionOwnerRpc(Vector3 pos)
     {
-        if (transform.parent == null)
-            return;
-
-        transform.localPosition = localPosition;
+        transform.position = pos;
     }
 
     [Rpc(SendTo.Owner)]
@@ -717,25 +675,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual void OnLerpPositionComplete()
     {
         
-    }
-
-
-
-    [Rpc(SendTo.Server)]
-    public void SetParentNetworkObjectServerRpc(NetworkObjectReference obj)
-    {
-        if (obj.TryGet(out NetworkObject targetNetworkObject))
-        {
-            GetComponent<NetworkObject>().TrySetParent(targetNetworkObject);
-        }
-    }
-
-
-
-    [Rpc(SendTo.Server)]
-    public void ClearParentNetworkObjectServerRpc()
-    {
-        GetComponent<NetworkObject>().TrySetParent((Transform)null);
     }
 
 

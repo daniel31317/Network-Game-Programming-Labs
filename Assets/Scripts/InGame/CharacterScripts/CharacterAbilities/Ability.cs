@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class Ability : NetworkBehaviour
 {
-    protected ulong shooterClientId;
+    [SerializeField] protected NetworkVariable<ulong> followNetworkObjectId = new NetworkVariable<ulong>();
+    [SerializeField] protected NetworkVariable<ulong> shooterClientId = new NetworkVariable<ulong>();
     protected NetworkPlayerCharacter shooter;
 
     [SerializeField] protected float abilityLifetime = 1f;
@@ -19,12 +20,29 @@ public class Ability : NetworkBehaviour
     private Vector3 positionOffset = Vector3.zero;
     private Vector3 rotationOffset = Vector3.zero;
 
+    protected Collider2D serverCollider;
+
+
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer)
+        {
+            abilityDespawnTime = (float)NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
+        }
+
+        serverCollider = GetComponent<Collider2D>();
+
+        if (serverCollider != null)
+        {
+            serverCollider.enabled = IsServer;
+        }
+    }
+
 
     [Rpc(SendTo.Server)]
     public virtual void InitialiseAbilityServerRpc(ulong clientId)
     {
-        shooterClientId = clientId;
-        abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
+        shooterClientId.Value = clientId;
         shooter = FindShooter();
         UseAbility();
     }
@@ -37,7 +55,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (target.OwnerClientId != shooterClientId.Value)
             {
                 target.TakeDamage(abilityDamage, shooter);
             }
@@ -51,7 +69,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (target.OwnerClientId != shooterClientId.Value)
             {
                 target.TakeDamage(abilityDamage, shooter);
             }
@@ -66,8 +84,14 @@ public class Ability : NetworkBehaviour
 
     protected virtual void Update()
     {
-        if (!IsServer)
-            return;
+        if((positionFollowTransform == null || rotationFollowTransform == null) && followNetworkObjectId.Value != 0)
+        {
+            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(followNetworkObjectId.Value, out NetworkObject playerNetObj))
+            {
+                positionFollowTransform = playerNetObj.transform;
+                rotationFollowTransform = playerNetObj.transform;
+            }
+        }
 
 
         if (positionFollowTransform != null)
@@ -89,7 +113,10 @@ public class Ability : NetworkBehaviour
         }
 
 
-        if(NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
+        if (!IsServer)
+            return;
+
+        if (NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
         {
             if(DespawnAbility())
             {
@@ -107,7 +134,7 @@ public class Ability : NetworkBehaviour
     protected virtual NetworkPlayerCharacter FindShooter()
     {
         if (!NetworkManager.ConnectedClients.TryGetValue(
-        shooterClientId,
+        followNetworkObjectId.Value,
         out NetworkClient client))
             return null;
         if (client.PlayerObject == null)
@@ -151,10 +178,11 @@ public class Ability : NetworkBehaviour
         abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + newLifetime;
     }
 
-    public virtual void SetFollowTransforms(Transform followPos, Transform followRot)
+    public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId)
     {
-        positionFollowTransform = followPos;
-        rotationFollowTransform = followRot;
+        if(!IsServer) return;
+
+        followNetworkObjectId.Value = NetworkObjectId;
     }
 
     public virtual void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)

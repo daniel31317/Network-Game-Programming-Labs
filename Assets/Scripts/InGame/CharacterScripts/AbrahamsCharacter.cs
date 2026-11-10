@@ -43,9 +43,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         if (abilityone.TryGetComponent<AbrahamsOneAbility>(out AbrahamsOneAbility abilityScript))
         {
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(transform, playerVisual.transform);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            SpawnAbilityOneVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
     }
@@ -76,10 +75,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         if (abilityone.TryGetComponent<AbrahamsTwoAbility>(out AbrahamsTwoAbility abilityScript))
         {
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(transform, playerVisual.transform);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
             chargeDuration = abilityScript.GetAbilityLifetime();
-            SpawnAbilityTwoVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
         RequestChangeInUsingTwoAbilityServerRpc(true, NetworkManager.Singleton.ServerTime.Time + chargeDuration);
@@ -149,21 +147,16 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         if (followTransform.TryGetComponent<NetworkObject>(out NetworkObject followNetObj))
         {
-            followNetObj.Spawn(destroyWithScene: true);
+            followNetObj.SpawnWithOwnership(OwnerClientId, destroyWithScene: true);
         }
 
         SetNetworkObjectsOwnerRpc(followNetObj, abilityFourNetObj);
 
-        //get charge duration so we can charge on the character for the same amount of time
-        float chargeDuration = 0;
-
         if (abilityfour.TryGetComponent<AbrahamsFourAbility>(out AbrahamsFourAbility abilityScript))
         {
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(followTransform.transform, (Transform)null);
+            abilityScript.SetFollowNetworkObjectId(followNetObj.NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            chargeDuration = abilityScript.GetAbilityLifetime();
-            SpawnAbilityFourVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime(), followNetObj);
         }
 
         RequestChangeInUsingFourAbilityServerRpc(true);
@@ -176,19 +169,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         usingFourAbility.Value = val;
     }
 
-
-    [Rpc(SendTo.Everyone)]
-    protected override void SpawnAbilityFourVisualEveryoneRpc(Vector3 spawnPosition, Vector3 posOffset, Quaternion spawnRotation, Vector3 rotOffset, float lifetime, NetworkObjectReference netObjRef)
-    {
-        if (netObjRef.TryGet(out NetworkObject followNetObj))
-        {
-            GameObject visual = Instantiate(AbilityFourVisualPrefab, spawnPosition, spawnRotation);
-            BriefVisual visualData = visual.GetComponent<BriefVisual>();
-            visualData.SetLifetime(lifetime);
-            visualData.StopAutomaticDestroy();
-            abilityFourClientObject = visual;
-        }
-    }
 
 
     [Rpc(SendTo.Owner)]
@@ -234,9 +214,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         {
             mousePosition.z = Mathf.Abs(Camera.main.transform.position.z);
             Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mousePosition);
-            mouseWorldPos.z = 0f; 
-            followTransformObject.GetComponent<TransformFollowMouseWorldPos>().SetTransformPositionServerRpc(mouseWorldPos);
-            SetAbilityFourClientPositionEveryoneRpc(mouseWorldPos);
+            mouseWorldPos.z = 0f;
+            followTransformObject.transform.position = mouseWorldPos;
+            UpdateFollowObjectPositionServerRpc(mouseWorldPos);
         }
 
 
@@ -251,7 +231,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             afour.StopFollowingTransforms();
 
             afour.UpdateAbilityLifetimeServerRpc(0.4f);
-            UpdateClientVisualLifetimeAbilityFourEveryoneRpc(0.4f);
 
             StartLerpPositionCoroutineOwnerRpc(followTransformObject.transform.position, 0.3f);
             UpdateIfPlayerCanMoveServerRpc(false);
@@ -264,19 +243,13 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         }
     }
 
-
-    [Rpc(SendTo.Everyone)]
-    private void SetAbilityFourClientPositionEveryoneRpc(Vector3 mouseWorldPos)
+    [Rpc(SendTo.Server)]
+    private void UpdateFollowObjectPositionServerRpc(Vector3 newWorldPosition)
     {
-        abilityFourClientObject.transform.position = mouseWorldPos;
-    }
-
-    [Rpc(SendTo.Everyone)]
-    private void UpdateClientVisualLifetimeAbilityFourEveryoneRpc(float lifetime)
-    {
-        BriefVisual visualData = abilityFourClientObject.GetComponent<BriefVisual>();
-        visualData.UpdateAbilityLifetime(lifetime);
-        visualData.AllowAutoDestroy();
+        if (followTransformObject != null && followTransformObject.IsSpawned)
+        {
+            followTransformObject.transform.position = newWorldPosition;
+        }
     }
 
 

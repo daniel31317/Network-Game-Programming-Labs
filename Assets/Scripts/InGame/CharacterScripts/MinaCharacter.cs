@@ -33,9 +33,8 @@ public class MinaCharacter : NetworkPlayerCharacter
         if (abilityone.TryGetComponent<MinaOneAbility>(out MinaOneAbility abilityScript))
         {
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(transform, playerVisual.transform);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            SpawnAbilityOneVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
     }
@@ -91,9 +90,8 @@ public class MinaCharacter : NetworkPlayerCharacter
             //we have to do this line before
             abilityScript.AddAmountOfProjectiles(amountOfThreeAbilitiesApplied);
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(transform, playerVisual.transform);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            SpawnAbilityFourVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
 
     }

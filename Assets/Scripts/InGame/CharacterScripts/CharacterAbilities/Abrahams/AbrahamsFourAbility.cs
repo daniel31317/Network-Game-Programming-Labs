@@ -21,7 +21,7 @@ public class AbrahamsFourAbility : Ability
         {
             if(coll.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
             {
-                if (npc.OwnerClientId != shooterClientId)
+                if (npc.OwnerClientId != shooterClientId.Value)
                 {
                     npc.TakeDamage(abilityDamage, shooter);
                 }

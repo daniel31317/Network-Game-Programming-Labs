@@ -13,7 +13,7 @@ public class MinaOneAbility : Ability
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (target.OwnerClientId != shooterClientId.Value)
             {
                 //always round up
                 int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * target.GetMissinghealth());

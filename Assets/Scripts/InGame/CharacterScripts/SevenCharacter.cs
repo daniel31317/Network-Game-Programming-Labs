@@ -102,9 +102,8 @@ public class SevenCharacter : NetworkPlayerCharacter
         if (abilityfour.TryGetComponent<SevenFourAbility>(out SevenFourAbility abilityScript))
         {
             abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
-            abilityScript.SetFollowTransforms(transform, playerVisual.transform);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
-            SpawnAbilityFourVisualEveryoneRpc(newPos, positionOffset, Quaternion.Euler(newRot), abilityRotOffset, abilityScript.GetAbilityLifetime());
         }
     }
 }
