@@ -395,6 +395,39 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return false;
     }
 
+
+
+    public bool TakeDamage(int damage, NetworkObject shooter)
+    {
+        if (!IsServer)
+            return false;
+
+        if (!IsAlive.Value)
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            IsAlive.Value = false;
+
+            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+
+            UpdateLocalRespawnTimeOwnerRpc();
+
+            UpdateCameraFollowTargetOwnerRpc(shooter);
+
+            return true;
+        }
+        return false;
+    }
+
+
+
+
+
+
+
     [Rpc(SendTo.Owner)]
     private void UpdateLocalRespawnTimeOwnerRpc()
     {
@@ -714,6 +747,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return playerVisual.transform;
     }
 
+    public bool GetIsAlive()
+    {
+        return IsAlive.Value;
+    }
 
     protected virtual void UseAbilityOne()
     {

@@ -22,6 +22,23 @@ public class TowerEnemyDetection : NetworkBehaviour
     }
 
 
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (!IsServer)
+            return;
+
+        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
+
+        if (target != null)
+        {
+            if (!target.GetIsAlive())
+            {
+                towerGuardianRef.RemoveEnemyFromList(collision.GetComponent<NetworkObject>());
+            }
+        }
+    }
+
+
 
     private void OnTriggerExit2D(Collider2D other)
     {
