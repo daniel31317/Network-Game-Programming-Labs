@@ -27,6 +27,10 @@ public class PlayerSpawnerManager : NetworkBehaviour
     [Header("Character Select")]
     [SerializeField] private GameObject characterSelectObj;
 
+    [SerializeField] private GameObject towerPrefab;
+    [SerializeField] private Transform blueTowerSpawn;
+    [SerializeField] private Transform redTowerSpawn;
+
 
     public override void OnNetworkSpawn()
     {
@@ -40,11 +44,20 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
     }
 
-    private void SpawnPlayers()
+
+    private void SpawnNetworkObjects()
     {
         if (!IsServer)
             return;
 
+        SpawnPlayers();
+        SpawnTowers();
+    }
+
+    private void SpawnPlayers()
+    {
+        if (!IsServer)
+            return;
 
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
@@ -72,6 +85,41 @@ public class PlayerSpawnerManager : NetworkBehaviour
         }
 
         IsCharacterSelectVisibleEveryoneRpc(false);
+    }
+
+
+
+
+    private void SpawnTowers()
+    {
+        if (!IsServer)
+            return;
+
+        //blue tower
+        GameObject blueTower = Instantiate(towerPrefab, new Vector3(blueTowerSpawn.position.x, blueTowerSpawn.position.y, 0), Quaternion.identity);
+
+        NetworkObject netObj = blueTower.GetComponent<NetworkObject>();
+
+        netObj.Spawn(destroyWithScene: true);
+
+        //red tower
+        GameObject redTower = Instantiate(towerPrefab, new Vector3(redTowerSpawn.position.x, redTowerSpawn.position.y, 0), Quaternion.identity);
+
+        netObj = redTower.GetComponent<NetworkObject>();
+
+        netObj.Spawn(destroyWithScene: true);
+
+
+        //set teams
+        if (blueTower.TryGetComponent<TowerGuardian>(out TowerGuardian btg))
+        {
+            //change back but easier for testing
+            btg.SetTeam(Team.RED);
+        }
+        if (redTower.TryGetComponent<TowerGuardian>(out TowerGuardian rtg))
+        {
+            rtg.SetTeam(Team.RED);
+        }
     }
 
 
@@ -108,7 +156,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
         if(amountNeededToBeReady == count)
         {
-            SpawnPlayers();
+            SpawnNetworkObjects();
         }
     }
 

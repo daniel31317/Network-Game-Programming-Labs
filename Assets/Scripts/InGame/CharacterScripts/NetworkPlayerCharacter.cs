@@ -326,14 +326,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void SetHealthBarAndPlayerNameColour()
     {
-        Color white = new Color32(255, 255, 255, 255);
         Color red = new Color32(255, 30, 30, 255);
 
         if (IsOwner)
         {
             PlayerNameText.color = Color.white;
             HealthBarVisual.color = Color.white;
-            HealthText.color = Color.black;
+            HealthText.color = red;
             return;
         }
 
@@ -351,7 +350,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             PlayerNameText.color = Color.white;
             HealthBarVisual.color = Color.white;
-            HealthText.color = Color.black;
+            HealthText.color = red;
         }
         else
         {
