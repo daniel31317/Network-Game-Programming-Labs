@@ -11,25 +11,38 @@ public class TowerGuardian : NetworkBehaviour
 
 
     [SerializeField] private NetworkVariable<Team> team = new NetworkVariable<Team>();
+    [SerializeField] private NetworkVariable<ulong> currentTargetEnemyId = new NetworkVariable<ulong>();
     [SerializeField] private List<NetworkObject> enemiesInRange = new List<NetworkObject>();
 
     private void Update()
     {
-        if (!IsServer)
-            return;
-
-        if(enemiesInRange.Count > 0)
+        //get closest enemy on server
+        if (IsServer)
         {
-            Vector2 direction = (Vector2)GetClosestEnemy().transform.position - (Vector2)towerVisual.position;
+            if (enemiesInRange.Count > 0)
+            {
+                currentTargetEnemyId.Value = GetClosestEnemy();
+            }
+        }
+        
+        //only rotate viusal on client
+        if(!IsServer && !IsClient)
+        {
+            return;
+        }
+
+
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(currentTargetEnemyId.Value, out NetworkObject targetObject))
+        {
+            Vector2 direction = (Vector2)targetObject.transform.position - (Vector2)towerVisual.position;
 
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
 
             towerVisual.rotation = Quaternion.Euler(0, 0, angle);
-        }
-        
+        }    
     }
 
-    private NetworkObject GetClosestEnemy()
+    private ulong GetClosestEnemy()
     {
         float closestDistance = float.MaxValue;
         NetworkObject closestEnemy = null;
@@ -45,7 +58,7 @@ public class TowerGuardian : NetworkBehaviour
             }
         }
 
-        return closestEnemy;
+        return closestEnemy.NetworkObjectId;
 
     }
 
