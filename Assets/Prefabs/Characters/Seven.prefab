@@ -1469,7 +1469,7 @@ MonoBehaviour:
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: b03b9fbffa8bea84b8404d82c2899081, type: 3}
   AbilityTwoPrefab: {fileID: 0}
   AbilityThreePrefab: {fileID: 0}
-  AbilityFourPrefab: {fileID: 2053893202314457788, guid: 60cc19c57e2f7954796cf66555ef6fd9, type: 3}
+  AbilityFourPrefab: {fileID: 2750194535114696487, guid: 3679b36b63c9d6e42b7624a37de0a919, type: 3}
   IsAlive:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0

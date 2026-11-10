@@ -8,6 +8,7 @@ public class Ability : NetworkBehaviour
     [SerializeField] protected NetworkVariable<ulong> followNetworkObjectId = new NetworkVariable<ulong>();
     [SerializeField] protected NetworkVariable<ulong> shooterClientId = new NetworkVariable<ulong>();
     [SerializeField] protected NetworkVariable<bool> usesPlayerVisualForFollowRotation = new NetworkVariable<bool>(false);
+    [SerializeField] protected NetworkVariable<bool> followingSomething = new NetworkVariable<bool>(false);
     protected NetworkPlayerCharacter shooter;
 
     [SerializeField] protected float abilityLifetime = 1f;
@@ -86,7 +87,7 @@ public class Ability : NetworkBehaviour
 
     protected virtual void Update()
     {
-        if((positionFollowTransform == null || rotationFollowTransform == null) && followNetworkObjectId.Value != 0)
+        if(followingSomething.Value && (positionFollowTransform == null || rotationFollowTransform == null) && followNetworkObjectId.Value != 0)
         {
             if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(followNetworkObjectId.Value, out NetworkObject playerNetObj))
             {
@@ -200,6 +201,13 @@ public class Ability : NetworkBehaviour
 
         followNetworkObjectId.Value = NetworkObjectId;
     }
+
+    public virtual void DontFollowAnything()
+    {
+
+    }
+
+
     public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId, bool usesPLayerVisual)
     {
         if(!IsServer) 
@@ -207,6 +215,7 @@ public class Ability : NetworkBehaviour
 
         followNetworkObjectId.Value = NetworkObjectId;
         usesPlayerVisualForFollowRotation.Value = usesPLayerVisual;
+        followingSomething.Value = true;
     }
 
     public virtual void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
