@@ -1,11 +1,13 @@
 using System;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 
 public class Ability : NetworkBehaviour
 {
     [SerializeField] protected NetworkVariable<ulong> followNetworkObjectId = new NetworkVariable<ulong>();
     [SerializeField] protected NetworkVariable<ulong> shooterClientId = new NetworkVariable<ulong>();
+    [SerializeField] protected NetworkVariable<bool> usesPlayerVisualForFollowRotation = new NetworkVariable<bool>(false);
     protected NetworkPlayerCharacter shooter;
 
     [SerializeField] protected float abilityLifetime = 1f;
@@ -17,8 +19,8 @@ public class Ability : NetworkBehaviour
     protected Transform positionFollowTransform = null;
     protected Transform rotationFollowTransform = null;
 
-    private Vector3 positionOffset = Vector3.zero;
-    private Vector3 rotationOffset = Vector3.zero;
+    private NetworkVariable<Vector3> positionOffset = new NetworkVariable<Vector3>(Vector3.zero);
+    private NetworkVariable<Vector3> rotationOffset = new NetworkVariable<Vector3>(Vector3.zero);
 
     protected Collider2D serverCollider;
 
@@ -89,7 +91,23 @@ public class Ability : NetworkBehaviour
             if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(followNetworkObjectId.Value, out NetworkObject playerNetObj))
             {
                 positionFollowTransform = playerNetObj.transform;
-                rotationFollowTransform = playerNetObj.transform;
+
+                if (usesPlayerVisualForFollowRotation.Value)
+                {
+                    if (NetworkManager.Singleton.ConnectedClients.TryGetValue(shooterClientId.Value, out NetworkClient client))
+                    {
+                        NetworkPlayerCharacter p = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
+
+                        if (p != null)
+                        {
+                            rotationFollowTransform = p.GetPlayerVisualTransform();
+                        }
+                    }
+                }
+                else
+                {
+                    rotationFollowTransform = playerNetObj.transform;
+                }
             }
         }
 
@@ -100,7 +118,7 @@ public class Ability : NetworkBehaviour
 
             if(rotationFollowTransform != null)
             {
-                offset = rotationFollowTransform.up * positionOffset.y;
+                offset = rotationFollowTransform.up * positionOffset.Value.y;
             }
 
             transform.position = positionFollowTransform.position + offset;
@@ -109,7 +127,7 @@ public class Ability : NetworkBehaviour
 
         if (rotationFollowTransform != null)
         {
-            transform.rotation = Quaternion.Euler(rotationFollowTransform.localRotation.eulerAngles + rotationOffset);
+            transform.rotation = Quaternion.Euler(rotationFollowTransform.localRotation.eulerAngles + rotationOffset.Value);
         }
 
 
@@ -137,8 +155,7 @@ public class Ability : NetworkBehaviour
             return null;
         if (client.PlayerObject == null)
             return null;
-        return client.PlayerObject
-        .GetComponent<NetworkPlayerCharacter>();
+        return client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
     }
 
 
@@ -178,15 +195,27 @@ public class Ability : NetworkBehaviour
 
     public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId)
     {
-        if(!IsServer) return;
+        if(!IsServer) 
+            return;
 
         followNetworkObjectId.Value = NetworkObjectId;
+    }
+    public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId, bool usesPLayerVisual)
+    {
+        if(!IsServer) 
+            return;
+
+        followNetworkObjectId.Value = NetworkObjectId;
+        usesPlayerVisualForFollowRotation.Value = usesPLayerVisual;
     }
 
     public virtual void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
     {
-        positionOffset = posOffset;
-        rotationOffset = rotOffset;
+        if (!IsServer)
+            return;
+
+        positionOffset.Value = posOffset;
+        rotationOffset.Value = rotOffset;
     }
 
 }

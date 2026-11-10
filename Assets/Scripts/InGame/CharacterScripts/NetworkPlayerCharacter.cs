@@ -709,6 +709,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         return playerVisual.transform.up;
     }
+    public Transform GetPlayerVisualTransform()
+    {
+        return playerVisual.transform;
+    }
 
 
     protected virtual void UseAbilityOne()
