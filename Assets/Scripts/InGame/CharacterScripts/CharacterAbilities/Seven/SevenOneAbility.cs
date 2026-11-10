@@ -39,7 +39,7 @@ public class SevenOneAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId.Value)
             {
-                target.TakeDamage(Mathf.CeilToInt(abilityDamage * Time.deltaTime), shooter);
+                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
 
                 enemiesInAbility.Add(collision);
             }

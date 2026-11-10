@@ -15,8 +15,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected TMP_Text PlayerNameText;
 
     [Header("Health")]
-    [SerializeField] protected NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(100);
-    [SerializeField] protected NetworkVariable<int> MaxHealth = new NetworkVariable<int>(100);
+    [SerializeField] protected NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100f);
+    [SerializeField] protected NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100f);
     [SerializeField] protected int HealthRegen = 3;
     [SerializeField] protected GameObject HealthBar;
     [SerializeField] protected Image HealthBarVisual;
@@ -151,7 +151,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         UpdateHealthBarDisplay();
     }
 
-    private void OnHealthValueChanged(int previousValue, int newValue)
+    private void OnHealthValueChanged(float previousValue, float newValue)
     {
         UpdateHealthBarDisplay();
     }
@@ -363,14 +363,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         PlayerNameText.text = PlayerName.Value.ToString();
 
-        HealthText.text = CurrentHealth.Value.ToString();
+        int health = Mathf.CeilToInt(CurrentHealth.Value);
 
-        Vector3 newHealthBarScale = new Vector3((float)CurrentHealth.Value / (float)MaxHealth.Value, 1f, 1f);
+        HealthText.text = health.ToString();
+
+        Vector3 newHealthBarScale = new Vector3(CurrentHealth.Value / MaxHealth.Value, 1f, 1f);
 
         HealthBar.transform.localScale = newHealthBarScale;
     }
 
-    public bool TakeDamage(int damage, NetworkPlayerCharacter shooter)
+    public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
     {
         if (!IsServer)
             return false;
@@ -397,7 +399,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
 
-    public bool TakeDamage(int damage, NetworkObject shooter)
+    public bool TakeDamage(float damage, NetworkObject shooter)
     {
         if (!IsServer)
             return false;
@@ -632,7 +634,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    public int GetMissinghealth()
+    public float GetMissinghealth()
     {
         return MaxHealth.Value - CurrentHealth.Value;
     }

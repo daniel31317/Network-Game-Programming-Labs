@@ -26,7 +26,7 @@ public class SevenFourAbility : Ability
         {
             if (target.OwnerClientId != shooterClientId.Value)
             {
-                target.TakeDamage(Mathf.CeilToInt(abilityDamage * Time.deltaTime), shooter);
+                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
             }
         }
     }

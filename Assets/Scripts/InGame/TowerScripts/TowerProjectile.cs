@@ -68,7 +68,7 @@ public class TowerProjectile : NetworkBehaviour
 
         if (target != null)
         {
-            if(target.TakeDamage(Mathf.CeilToInt(towerDamage * Time.deltaTime), GetComponent<NetworkObject>()))
+            if(target.TakeDamage(towerDamage * Time.deltaTime, GetComponent<NetworkObject>()))
             {
                 Debug.Log("Firing My Laser");
                 shouldFire.Value = false;

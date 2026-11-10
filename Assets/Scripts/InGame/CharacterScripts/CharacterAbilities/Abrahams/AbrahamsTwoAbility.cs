@@ -42,7 +42,7 @@ public class AbrahamsTwoAbility : Ability
 
         target.UpdateRigidbodyAndInterpolateEveryoneRpc(true);
 
-        target.TakeDamage(Mathf.CeilToInt(abilityDamage), shooter);
+        target.TakeDamage(abilityDamage, shooter);
     }
 
     protected override void OnTriggerStay2D(Collider2D collision)
