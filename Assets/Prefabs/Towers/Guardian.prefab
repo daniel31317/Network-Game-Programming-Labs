@@ -1266,7 +1266,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3134506378
+  GlobalObjectIdHash: 349618558
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1298,6 +1298,18 @@ MonoBehaviour:
   leftEye: {fileID: 3535279015928029410}
   rightEye: {fileID: 2265992555395632010}
   towerProjectilePrefab: {fileID: 7415140962582963632, guid: ac20f12c46852354c88572d5f7401150, type: 3}
+  CurrentHealth:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 5000
+  MaxHealth:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 5000
+  HealthBar: {fileID: 1329737471064001407}
+  HealthText: {fileID: 1267985287143575802}
   team:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1309,6 +1321,16 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   enemiesInRange: []
+  leftProjectileNetworkObjectId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  rightProjectileNetworkObjectId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5
@@ -1333,7 +1355,7 @@ Rigidbody2D:
     serializedVersion: 2
     m_Bits: 0
   m_Interpolate: 1
-  m_SleepingMode: 1
+  m_SleepingMode: 0
   m_CollisionDetection: 0
   m_Constraints: 7
 --- !u!58 &5649974057883950915

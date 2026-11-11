@@ -91,8 +91,10 @@ public class NetworkProjectile : NetworkBehaviour
     {
         if (!IsServer)
             return;
-        NetworkPlayerCharacter target =
-        other.GetComponent<NetworkPlayerCharacter>();
+
+
+        //players
+        NetworkPlayerCharacter target = other.GetComponent<NetworkPlayerCharacter>();
 
         if (target != null)
         {
@@ -117,6 +119,42 @@ public class NetworkProjectile : NetworkBehaviour
                 NetworkObject.Despawn();
             }
         }
+
+
+        TowerGuardian tower = other.GetComponent<TowerGuardian>();
+
+        if (tower != null)
+        {
+
+            NetworkPlayerCharacter shooter = FindShooter();
+
+            //tower is killed
+            if (tower.TakeDamage(damage, shooter))
+            {
+
+                if (shooter != null)
+                {
+                    //shooter.AddScore(1);
+                }
+            }
+
+
+            ApplyDebuffOnHit(other);
+
+            NetworkObject.Despawn();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
 
         NetworkEnemy enemy = other.GetComponent<NetworkEnemy>();
         if (enemy != null)

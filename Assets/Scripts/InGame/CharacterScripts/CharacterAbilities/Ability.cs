@@ -54,20 +54,26 @@ public class Ability : NetworkBehaviour
     {
         if (!IsServer)
             return;
-        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
 
-        if (target != null)
-        {
-            if (target.OwnerClientId != shooterClientId.Value)
-            {
-                target.TakeDamage(abilityDamage, shooter);
-            }
-        }
+        ApplyDamageToCollider(collision);
     }
     protected virtual void OnTriggerStay2D(Collider2D collision)
     {
         if (!IsServer)
             return;
+
+        ApplyDamageToCollider(collision);
+    }
+    protected virtual void OnTriggerExit2D(Collider2D collision)
+    {
+        if (!IsServer)
+            return;
+    }
+
+
+
+    protected virtual bool ApplyDamageToCollider(Collider2D collision)
+    {
         NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
 
         if (target != null)
@@ -75,13 +81,52 @@ public class Ability : NetworkBehaviour
             if (target.OwnerClientId != shooterClientId.Value)
             {
                 target.TakeDamage(abilityDamage, shooter);
+
+                return true;
             }
         }
+
+
+        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+
+        if (tower != null)
+        {
+            tower.TakeDamage(abilityDamage, shooter);
+
+            return true;
+        }
+
+
+        return false;
     }
-    protected virtual void OnTriggerExit2D(Collider2D collision)
+
+
+    protected virtual bool ApplyDamageToColliderOverTime(Collider2D collision)
     {
-        if (!IsServer)
-            return;
+        //player
+        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
+
+        if (target != null)
+        {
+            if (target.OwnerClientId != shooterClientId.Value)
+            {
+                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+
+                return true;
+            }
+        }
+
+
+        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+
+        if (tower != null)
+        {
+            tower.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+
+            return true;
+        }
+
+        return false;
     }
 
 

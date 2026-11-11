@@ -20,14 +20,6 @@ public class SevenFourAbility : Ability
         if (!IsServer)
             return;
 
-        NetworkPlayerCharacter target = other.GetComponent<NetworkPlayerCharacter>();
-
-        if (target != null)
-        {
-            if (target.OwnerClientId != shooterClientId.Value)
-            {
-                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
-            }
-        }
+        ApplyDamageToColliderOverTime(other);
     }
 }

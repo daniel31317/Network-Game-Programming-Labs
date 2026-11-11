@@ -9,6 +9,8 @@ public class MinaOneAbility : Ability
     {
         if (!IsServer)
             return;
+
+
         NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
 
         if (target != null)
@@ -20,6 +22,18 @@ public class MinaOneAbility : Ability
 
                 target.TakeDamage(abilityDamage + missingHealthDamage, shooter);
             }
+        }
+
+
+
+        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+
+        if (tower != null)
+        {
+            //always round up
+            int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * tower.GetMissinghealth());
+
+            tower.TakeDamage(abilityDamage + missingHealthDamage, shooter);
         }
     }
 

@@ -19,13 +19,7 @@ public class AbrahamsFourAbility : Ability
 
         foreach (Collider2D coll in foundColliders)
         {
-            if(coll.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
-            {
-                if (npc.OwnerClientId != shooterClientId.Value)
-                {
-                    npc.TakeDamage(abilityDamage, shooter);
-                }
-            }
+            ApplyDamageToCollider(coll);
         }
     }
 

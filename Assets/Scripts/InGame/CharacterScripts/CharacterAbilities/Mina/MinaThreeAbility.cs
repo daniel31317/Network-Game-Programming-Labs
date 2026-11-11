@@ -25,20 +25,49 @@ public class MinaThreeAbility : Debuff
         NetworkPlayerCharacter shooter = FindShooter();
 
         debuffCompletion += 17;
-        GetComponent<NetworkPlayerCharacter>().TakeDamage(ExtraDamageOnHit, shooter);
 
-        if (debuffCompletion >= 100)    
+        NetworkPlayerCharacter npc = GetComponent<NetworkPlayerCharacter>();
+
+        if(npc != null)
         {
-            GetComponent<NetworkPlayerCharacter>().TakeDamage(DamageOnCompletion, shooter);
-            FinalDebuffApplied = true;
+            npc.TakeDamage(ExtraDamageOnHit, shooter);
 
-            MinaCharacter mina = (MinaCharacter)shooter;
-            if(mina != null)
+            if (debuffCompletion >= 100)
             {
-                mina.AddThreeAbilityStack();
+                npc.TakeDamage(DamageOnCompletion, shooter);
+                FinalDebuffApplied = true;
+
+                MinaCharacter mina = (MinaCharacter)shooter;
+                if (mina != null)
+                {
+                    mina.AddThreeAbilityStack();
+                }
+
             }
 
+            return;
         }
+
+
+
+        //tower
+        TowerGuardian tower = GetComponent<TowerGuardian>();
+
+        if (tower != null)
+        {
+            tower.TakeDamage(ExtraDamageOnHit, shooter);
+
+            //tower dont give stack
+            if (debuffCompletion >= 100)
+            {
+                tower.TakeDamage(DamageOnCompletion, shooter);
+                FinalDebuffApplied = true;
+            }
+
+            return;
+        }
+
+
     }
 
 

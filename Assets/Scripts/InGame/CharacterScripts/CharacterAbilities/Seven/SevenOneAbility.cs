@@ -33,16 +33,9 @@ public class SevenOneAbility : Ability
         if (!IsServer)
             return;
 
-        NetworkPlayerCharacter target = collision.GetComponent<NetworkPlayerCharacter>();
-
-        if (target != null)
+        if(ApplyDamageToColliderOverTime(collision))
         {
-            if (target.OwnerClientId != shooterClientId.Value)
-            {
-                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
-
-                enemiesInAbility.Add(collision);
-            }
+            enemiesInAbility.Add(collision);
         }
     }
 
