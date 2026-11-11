@@ -332,11 +332,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             }
             else
             {
-                Vector3 offPos = new Vector3(0, transform.position.y, transform.position.z + 2);
-                StartCoroutine(StartZiplineLerpPosition(offPos, 0.1f));
-
-                SetZipliningStateServerRpc(false);
-                UpdateRigidbodyAndInterpolateEveryoneRpc(false);
+                GetOffZipline();
             }
             
         }
@@ -344,6 +340,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(IsZiplining.Value)
         {
+            if(PlayerTeam.Value == Team.BLUE)
+            {
+                if(transform.position.y >= ZiplineManager.instance.GetYCutOffValueForBlueZipline())
+                {
+                    GetOffZipline();
+                }
+            }
+            else if(PlayerTeam.Value == Team.RED)
+            {
+                if (transform.position.y <= ZiplineManager.instance.GetYCutOffValueForRedZipline())
+                {
+                    GetOffZipline();
+                }
+            }
+
+
             moveInput = new Vector2(0, ziplineDirection);
 
             rb.linearVelocity = moveInput * ziplineMoveSpeed;
@@ -356,12 +368,38 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private bool CanZipline()
     {
-        if (Mathf.Abs(transform.position.x) <= 3.0f)
+        if (Mathf.Abs(transform.position.x) > 3.0f)
         {
-            return true;
+            return false;
         }
 
-        return false;
+        if (PlayerTeam.Value == Team.BLUE)
+        {
+            if (transform.position.y >= ZiplineManager.instance.GetYCutOffValueForBlueZipline())
+            {
+                return false;
+            }
+        }
+
+        if (PlayerTeam.Value == Team.RED)
+        {
+            if (transform.position.y <= ZiplineManager.instance.GetYCutOffValueForRedZipline())
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    private void GetOffZipline()
+    {
+        Vector3 offPos = new Vector3(0, transform.position.y, transform.position.z + 2);
+        StartCoroutine(StartZiplineLerpPosition(offPos, 0.1f));
+
+        SetZipliningStateServerRpc(false);
+        UpdateRigidbodyAndInterpolateEveryoneRpc(false);
     }
 
 
