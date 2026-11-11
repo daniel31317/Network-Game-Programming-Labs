@@ -30,43 +30,48 @@ public class MinaThreeAbility : Debuff
 
         if(npc != null)
         {
-            npc.TakeDamage(ExtraDamageOnHit, shooter);
-
-            if (debuffCompletion >= 100)
+            if (npc.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
-                npc.TakeDamage(DamageOnCompletion, shooter);
-                FinalDebuffApplied = true;
+                npc.TakeDamage(ExtraDamageOnHit, shooter);
 
-                MinaCharacter mina = (MinaCharacter)shooter;
-                if (mina != null)
+                if (debuffCompletion >= 100)
                 {
-                    mina.AddThreeAbilityStack();
+                    npc.TakeDamage(DamageOnCompletion, shooter);
+                    FinalDebuffApplied = true;
+
+                    MinaCharacter mina = (MinaCharacter)shooter;
+                    if (mina != null)
+                    {
+                        mina.AddThreeAbilityStack();
+                    }
+
                 }
 
+                return;
             }
 
-            return;
+
         }
-
-
 
         //tower
         TowerGuardian tower = GetComponent<TowerGuardian>();
 
         if (tower != null)
         {
-            tower.TakeDamage(ExtraDamageOnHit, shooter);
-
-            //tower dont give stack
-            if (debuffCompletion >= 100)
+            if (tower.GetTeam() != shooter.GetPlayerTeam())
             {
-                tower.TakeDamage(DamageOnCompletion, shooter);
-                FinalDebuffApplied = true;
+                tower.TakeDamage(ExtraDamageOnHit, shooter);
+
+                //tower dont give stack
+                if (debuffCompletion >= 100)
+                {
+                    tower.TakeDamage(DamageOnCompletion, shooter);
+                    FinalDebuffApplied = true;
+                }
+
+                return;
             }
-
-            return;
         }
-
 
     }
 

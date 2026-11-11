@@ -78,7 +78,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value)
+            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 target.TakeDamage(abilityDamage, shooter);
 
@@ -91,7 +91,10 @@ public class Ability : NetworkBehaviour
 
         if (tower != null)
         {
-            tower.TakeDamage(abilityDamage, shooter);
+            if (tower.GetTeam() != shooter.GetPlayerTeam())
+            {
+                tower.TakeDamage(abilityDamage, shooter);
+            }
 
             return true;
         }
@@ -108,7 +111,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value)
+            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
 
@@ -121,7 +124,10 @@ public class Ability : NetworkBehaviour
 
         if (tower != null)
         {
-            tower.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+            if (tower.GetTeam() != shooter.GetPlayerTeam())
+            {
+                tower.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+            }
 
             return true;
         }

@@ -30,7 +30,7 @@ public class TowerGuardian : NetworkBehaviour
 
 
     [Header("Tower Info")]
-    [SerializeField] private NetworkVariable<Team> team = new NetworkVariable<Team>();
+    [SerializeField] private NetworkVariable<Team> TowerTeam = new NetworkVariable<Team>();
     [SerializeField] private NetworkVariable<ulong> currentTargetEnemyId = new NetworkVariable<ulong>();
     [SerializeField] private List<NetworkObject> enemiesInRange = new List<NetworkObject>();
 
@@ -249,12 +249,12 @@ public class TowerGuardian : NetworkBehaviour
         if (!IsServer)
             return;
 
-        team.Value = newTeam;
+        TowerTeam.Value = newTeam;
     }
 
     public Team GetTeam()
     {
-        return team.Value;
+        return TowerTeam.Value;
     }
 
     public void AddEnemyToList(NetworkObject enemy)

@@ -15,7 +15,7 @@ public class MinaOneAbility : Ability
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value)
+            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 //always round up
                 int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * target.GetMissinghealth());
@@ -30,10 +30,13 @@ public class MinaOneAbility : Ability
 
         if (tower != null)
         {
-            //always round up
-            int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * tower.GetMissinghealth());
+            if (tower.GetTeam() != shooter.GetPlayerTeam())
+            {
+                //always round up
+                int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * tower.GetMissinghealth());
 
-            tower.TakeDamage(abilityDamage + missingHealthDamage, shooter);
+                tower.TakeDamage(abilityDamage + missingHealthDamage, shooter);
+            }
         }
     }
 

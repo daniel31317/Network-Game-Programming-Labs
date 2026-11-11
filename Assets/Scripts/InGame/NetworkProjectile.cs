@@ -103,20 +103,23 @@ public class NetworkProjectile : NetworkBehaviour
 
                 NetworkPlayerCharacter shooter = FindShooter();
 
-                //target is killed
-                if (target.TakeDamage(damage, shooter))
+                if(target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {
-                    
-                    if (shooter != null)
+                    //target is killed
+                    if (target.TakeDamage(damage, shooter))
                     {
-                        //shooter.AddScore(1);
+
+                        if (shooter != null)
+                        {
+                            //shooter.AddScore(1);
+                        }
                     }
+
+
+                    ApplyDebuffOnHit(other);
+
+                    NetworkObject.Despawn();
                 }
-
-
-                ApplyDebuffOnHit(other);
-
-                NetworkObject.Despawn();
             }
         }
 
@@ -128,20 +131,24 @@ public class NetworkProjectile : NetworkBehaviour
 
             NetworkPlayerCharacter shooter = FindShooter();
 
-            //tower is killed
-            if (tower.TakeDamage(damage, shooter))
+            if(tower.GetTeam() != shooter.GetPlayerTeam())
             {
-
-                if (shooter != null)
+                //tower is killed
+                if (tower.TakeDamage(damage, shooter))
                 {
-                    //shooter.AddScore(1);
+
+                    if (shooter != null)
+                    {
+                        //shooter.AddScore(1);
+                    }
                 }
+
+
+                ApplyDebuffOnHit(other);
+
+                NetworkObject.Despawn();
             }
 
-
-            ApplyDebuffOnHit(other);
-
-            NetworkObject.Despawn();
         }
 
 
