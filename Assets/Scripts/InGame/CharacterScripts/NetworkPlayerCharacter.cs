@@ -8,6 +8,50 @@ using static Definitions;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {
+
+    //https://giannisakritidis.com/blog/Enum-Flags-In-Unity/
+    [System.Flags]
+    protected enum PlayerStateFlags : byte
+    {
+        IsAlive = 1, //0000 0001
+        CanMove = 1 << 1, //0000 0010
+        IsZiplining = 1 << 2, //0000 0100
+        IsReloading = 1 << 3 //0000 1000
+    }
+
+    protected NetworkVariable<PlayerStateFlags> PlayerStates = new NetworkVariable<PlayerStateFlags>();
+
+
+    //moved these functions up here so they with similar stuff
+    protected bool IsPlayerStateActive(PlayerStateFlags flag)
+    {
+        //check if both the playerstate is 1 and the flag (which is always 1)
+        //if both are 1 the flag that state must be active (true)
+        return (PlayerStates.Value & flag) == flag;
+    }
+
+    protected void SetPlayerState(PlayerStateFlags flag, bool isActive)
+    {
+        if (!IsServer)
+            return;
+
+        if(isActive)
+        {
+            //if the player lets say is not alive (0000 0000) we then use or to make that (0000 0001) since the flag for alive is (0000 0001)
+            //this also means if the player is already alive (0000 0001) that the or operation doesnt change this 
+            PlayerStates.Value |= flag;
+        }
+        else
+        {
+            //player is alive (0000 0001) which has the same flag 
+            //and means that the two must be the same which would be true if we didnt do not
+            //not makes the isAlive flag (1111 1110) and since that means the and will never return one this turns that state off
+            PlayerStates.Value &= ~flag;
+        }
+
+    }
+
+
     [Header("PlayerName")]
     [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
     [SerializeField] protected TMP_Text PlayerNameText;
@@ -38,7 +82,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected int unconfirmedClientShots = 0;
 
     [Header("Reload")]
-    [SerializeField] protected NetworkVariable<bool> IsReloading = new NetworkVariable<bool>(false);
     protected Image reloadCircleImage;
     [SerializeField] protected float reloadDuration = 2.0f;
     protected float reloadEndTimeServer = 0.0f;
@@ -56,8 +99,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected PlayerControls controls;
     protected Camera mainCamera;
     protected float aimAngleOffset = -90f;
-    protected NetworkVariable<bool> CanMove = new NetworkVariable<bool>(true);
-    protected NetworkVariable<bool> IsZiplining = new NetworkVariable<bool>(false);
     [SerializeField] protected const float ziplineMoveSpeed = 7.5f;
     [SerializeField] protected float ziplineDirection = 1.0f;
 
@@ -88,7 +129,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Header("Tracking")]
-    [SerializeField] protected NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
     [SerializeField] bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
 
@@ -98,6 +138,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected float respawnTimeLocal = 0.0f;
     [SerializeField] private const float respawnDelay = 3f;
     public Vector3 RespawnLocation;
+
+
+
 
 
     protected virtual void Awake()
@@ -140,7 +183,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentAmmo.OnValueChanged += OnAmmoValueChanged;
 
-        IsAlive.OnValueChanged += OnIsAliveValueChanged;
+        //IsAlive.OnValueChanged += OnIsAliveValueChanged;
 
         InitialiseCamera();
 
@@ -159,6 +202,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (IsServer)
         {
             CurrentHealth.Value = MaxHealth.Value;
+
+
+            SetPlayerState(PlayerStateFlags.IsAlive, true);
+            SetPlayerState(PlayerStateFlags.CanMove, true);
+            SetPlayerState(PlayerStateFlags.IsZiplining, false);
+            SetPlayerState(PlayerStateFlags.IsReloading , false);
+
         }
 
         currentAmmoLocal = CurrentAmmo.Value;
@@ -178,7 +228,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
 
-        IsAlive.OnValueChanged -= OnIsAliveValueChanged;
+        //IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
 
     private void OnPlayerNameValueChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
@@ -239,14 +289,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
-        if (!IsAlive.Value || IsTyping)
+
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsTyping)
         {
             moveInput = Vector2.zero;
             aimInput = Vector2.zero;
         }
 
 
-        if(!IsAlive.Value && Time.time >= respawnTimeLocal)
+        if(!IsPlayerStateActive(PlayerStateFlags.IsAlive) && Time.time >= respawnTimeLocal)
         {
             RequestRespawnServerRpc();
         }
@@ -270,7 +321,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             ServerFixedUpdate();
         }
 
-        if (!IsOwner || !IsAlive.Value || IsTyping)
+        if (!IsOwner || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsTyping)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -285,10 +336,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if(IsReloading.Value && Time.time >= reloadEndTimeServer)
+
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= reloadEndTimeServer)
         {
             CurrentAmmo.Value = MaxAmmo.Value;
-            IsReloading.Value = false;
+            SetPlayerState(PlayerStateFlags.IsReloading, false);
         }
     }
     protected virtual void ServerFixedUpdate()
@@ -302,7 +354,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void HandlePlayerMovement()
     {
-        if (!CanMove.Value)
+        if (!IsPlayerStateActive(PlayerStateFlags.CanMove))
             return;
 
         float speed = moveSpeed;
@@ -354,9 +406,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+
     protected virtual void HandleShootingInput()
     {
-        if (IsReloading.Value)
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
         {
             UpdateReloadUI();
             return;
@@ -405,7 +458,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if (!CanZipline())
                 return;
 
-            if (!IsZiplining.Value)
+            if (!IsPlayerStateActive(PlayerStateFlags.IsZiplining))
             {
                 SetZipliningStateServerRpc(true);
                 UpdateRigidbodyAndInterpolateEveryoneRpc(true);
@@ -432,7 +485,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if(IsZiplining.Value)
+        if(IsPlayerStateActive(PlayerStateFlags.IsZiplining))
         {
             if(PlayerTeam.Value == Team.BLUE)
             {
@@ -504,7 +557,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RequestRespawnServerRpc()
     {
-        if (!IsAlive.Value && Time.time >= respawnTimeServer)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) && Time.time >= respawnTimeServer)
         {
             RespawnServerRpc();
         }
@@ -579,14 +632,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return false;
 
-        if (!IsAlive.Value)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
             return false;
 
         CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
 
         if (CurrentHealth.Value == 0)
         {
-            IsAlive.Value = false;
+            SetPlayerState(PlayerStateFlags.IsAlive, false);
 
             respawnTimeServer = Time.time + (respawnDelay * 0.95f);
 
@@ -606,14 +659,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return false;
 
-        if (!IsAlive.Value)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
             return false;
 
         CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
 
         if (CurrentHealth.Value == 0)
         {
-            IsAlive.Value = false;
+            SetPlayerState(PlayerStateFlags.IsAlive, false);
 
             respawnTimeServer = Time.time + (respawnDelay * 0.95f);
 
@@ -655,7 +708,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        if (!IsAlive.Value || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
 
         //allow for a little bit of network buffer
@@ -672,7 +725,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual NetworkObject FireWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
     {
-        if (!IsAlive.Value || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
 
         nextFireTimeServer = Time.time + (burstInterval * 0.95f);
@@ -713,7 +766,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void RequestStartReloadServerRpc()
     {
         reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
-        IsReloading.Value = true;
+        SetPlayerState(PlayerStateFlags.IsReloading, true);
     }
 
 
@@ -722,7 +775,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         TeleportPlayerOwnerRpc(RespawnLocation);
         CurrentHealth.Value = MaxHealth.Value;
-        IsAlive.Value = true;
+        SetPlayerState(PlayerStateFlags.IsAlive, true);
         UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
     }
 
@@ -822,7 +875,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RequestUseAbilityOneServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityOneOffCooldownServer)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityOneOffCooldownServer)
             return;
 
         AbilityOneOffCooldownServer = Time.time + (AbilityOneCooldown * 0.95f);
@@ -835,7 +888,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityTwoServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldownServer)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityTwoOffCooldownServer)
             return;
 
         AbilityTwoOffCooldownServer = Time.time + (AbilityTwoCooldown * 0.95f);
@@ -848,7 +901,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityThreeServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldownServer)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityThreeOffCooldownServer)
             return;
 
         AbilityThreeOffCooldownServer = Time.time + (AbilityThreeCooldown * 0.95f);
@@ -862,7 +915,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityFourServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityFourOffCooldownServer)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityFourOffCooldownServer)
             return;
 
         AbilityFourOffCooldownServer = Time.time + (AbilityFourCooldown * 0.95f);
@@ -882,7 +935,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void UpdateIfPlayerCanMoveServerRpc(bool canMove)
     {
-        CanMove.Value = canMove;
+        SetPlayerState(PlayerStateFlags.CanMove, canMove);
     }
 
     public void UpdateIfPlayerCanMove(bool canMove)
@@ -890,7 +943,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        CanMove.Value = canMove;
+        SetPlayerState(PlayerStateFlags.CanMove, canMove);
     }
 
 
@@ -955,8 +1008,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void SetZipliningStateServerRpc(bool onZipline)
     {
-        IsZiplining.Value = onZipline;
-        CanMove.Value = !onZipline;
+        SetPlayerState(PlayerStateFlags.IsZiplining, onZipline);
+        SetPlayerState(PlayerStateFlags.CanMove, !onZipline);
     }
 
 
@@ -1014,7 +1067,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     public bool GetIsAlive()
     {
-        return IsAlive.Value;
+        return IsPlayerStateActive(PlayerStateFlags.IsAlive);
     }
 
     protected virtual void UseAbilityOne()
