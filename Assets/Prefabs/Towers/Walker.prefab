@@ -1307,7 +1307,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 5000
+    m_InternalValue: 10000
   HealthBar: {fileID: 1329737471064001407}
   HealthBarVisual: {fileID: 1493205683044939701}
   HealthText: {fileID: 1267985287143575802}

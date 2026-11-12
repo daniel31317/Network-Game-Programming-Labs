@@ -1454,14 +1454,22 @@ MonoBehaviour:
   HealthBar: {fileID: 2290111778208660354}
   HealthBarVisual: {fileID: 4283464851703460840}
   HealthText: {fileID: 8414387183145459665}
-  CurrentAmmo: 9
-  MaxAmmo: 9
+  CurrentAmmo:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 9
+  MaxAmmo:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 9
   FireInterval: 0.66
   BulletDamage: 40
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
-  moveSpeed: 5
+  ziplineDirection: 1
   AbilityOneCooldown: 1
   AbilityTwoCooldown: 1
   AbilityThreeCooldown: 1

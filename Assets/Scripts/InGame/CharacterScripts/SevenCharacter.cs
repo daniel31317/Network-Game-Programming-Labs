@@ -15,11 +15,14 @@ public class SevenCharacter : NetworkPlayerCharacter
         if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
         {
 
-            if (Time.time < nextFireTime)
+            if (Time.time < nextFireTimeLocal)
                 return;
 
-            if (CurrentAmmo <= 0)
+            if (currentAmmoLocal <= 0)
+            {
+                RequestReloadServerRpc();
                 return;
+            }
 
             StartCoroutine(StartBurstFireCoroutine());
         }
@@ -28,27 +31,45 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     private IEnumerator StartBurstFireCoroutine()
     {
-        int bulletsToFire = Mathf.Min(CurrentAmmo, 3);
+        int bulletsToFire = Mathf.Min(CurrentAmmo.Value, 3);
         isCurrentlyBurstFiring = true;
 
         while(bulletsToFire > 0)
         {
+            if (currentAmmoLocal <= 0)
+            {
+                nextFireTimeLocal = Time.time + FireInterval;
+                break;
+            }
+
+
+            if(Time.time < nextFireTimeLocal)
+            {
+                yield return null;
+                continue;
+            }
+
             if (!IsServer)
             {
+                unconfirmedClientShots++;
+                currentAmmoLocal--;
+                UpdateAmmoUI();
                 Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
             }
 
-            RequestFireServerRpc(firePoint.position, firePoint.rotation);
+            //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
+            float burstInterval = (bulletsToFire > 1 && currentAmmoLocal > 0) ? 0.1f : FireInterval;
+
+
+            RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
 
             bulletsToFire--;
+            nextFireTimeLocal = Time.time + burstInterval;
 
-            nextFireTime = Time.time + 0.1f;
-
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
         }
 
         isCurrentlyBurstFiring = false;
-        nextFireTime = Time.time + FireInterval;
     }
 
 

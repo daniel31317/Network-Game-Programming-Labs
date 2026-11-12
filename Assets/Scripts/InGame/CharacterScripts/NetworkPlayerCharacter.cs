@@ -21,15 +21,21 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected TMP_Text HealthText;
 
     [Header("Gun")]
-    [SerializeField] protected int CurrentAmmo = 30;
-    [SerializeField] protected int MaxAmmo = 30;
+    [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
+    [SerializeField] protected int currentAmmoLocal = 30;
+    [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected float FireInterval = 0.2f;
     [SerializeField] protected int BulletDamage = 10;
     [SerializeField] protected NetworkObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
     protected Transform firePoint;
-    protected float nextFireTime;
+    protected float nextFireTimeLocal;
+    protected float nextFireTimeServer;
+    protected TMP_Text remainingAmmoTxt;
+    protected TMP_Text maxAmmoTxt;
+    protected int unconfirmedClientShots = 0;
+
 
     [Header("Movement")]
     [SerializeField] protected const float moveSpeed = 5f;
@@ -91,6 +97,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         playerVisual = playerProps.playerVisual;
         abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
         controls = new PlayerControls();
+
+
+        AmmoProperties ap = FindFirstObjectByType<AmmoProperties>();
+
+        remainingAmmoTxt = ap.remainingAmmoTxt;
+        maxAmmoTxt = ap.maxAmmoTxt;
+
     }
 
     private void OnEnable()
@@ -112,6 +125,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
 
+        CurrentAmmo.OnValueChanged += OnAmmoValueChanged;
+
         IsAlive.OnValueChanged += OnIsAliveValueChanged;
 
         InitialiseCamera();
@@ -123,6 +138,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
                 SetPlayerTeamServerRpc(SpawnerManager.instance.GetTeam(OwnerClientId));
             }
+
+            maxAmmoTxt.text = MaxAmmo.Value.ToString();
+            remainingAmmoTxt.text = CurrentAmmo.Value.ToString();
         }
 
         if (IsServer)
@@ -130,6 +148,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             CurrentHealth.Value = MaxHealth.Value;
         }
 
+        currentAmmoLocal = CurrentAmmo.Value;
 
         UpdateHealthBarDisplay();
 
@@ -143,6 +162,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
+
+        CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
 
         IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
@@ -164,7 +185,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
     {
-        //UpdateAmmoDisplay();
+
+        //track unconfirmed client shots that have been requested and when they ahve been confirmed by an ammo server change then remove one here
+        //this stops the client ui being jittery due to constant sync issues with the local and server ammos
+        if(newValue < previousValue && unconfirmedClientShots > 0)
+        {
+            unconfirmedClientShots--;
+        }
+        else if(newValue > previousValue)
+        {
+            unconfirmedClientShots = 0;
+        }
+        currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
+        UpdateAmmoUI();
     }
 
     private void OnIsAliveValueChanged(bool previousValue, bool newValue)
@@ -285,16 +318,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (controls.Player.FireWeapon.IsPressed())
         {
+
+            if (Time.time < nextFireTimeLocal)
+                return;
+
+            if (currentAmmoLocal <= 0)
+            {
+                RequestReloadServerRpc();
+                return;
+            }
+
+            nextFireTimeLocal = Time.time + FireInterval;
+
             if (!IsServer)
             {
-                if (Time.time < nextFireTime)
-                    return;
-
-                if (CurrentAmmo <= 0)
-                    return;
-
-                nextFireTime = Time.time + FireInterval;
-
+                unconfirmedClientShots++;
+                currentAmmoLocal--;
+                UpdateAmmoUI();
                 Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
             }
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
@@ -550,13 +590,36 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         FireWeapon(spawnPosition, spawnRotation);
     }
 
+    [Rpc(SendTo.Server)]
+    protected void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    {
+        FireWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+    }
+
 
     protected virtual NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        if (!IsAlive.Value || Time.time < nextFireTime || CurrentAmmo <= 0)
+        if (!IsAlive.Value || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
 
-        nextFireTime = Time.time + FireInterval;
+        //allow for a little bit of network buffer
+        nextFireTimeServer = Time.time + (FireInterval * 0.95f);
+        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
+        projectile.Spawn();
+        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
+        projectileData.Initialise(OwnerClientId, BulletDamage);
+        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
+        ShootBullet();
+
+        return projectile;
+    }
+
+    protected virtual NetworkObject FireWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    {
+        if (!IsAlive.Value || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return null;
+
+        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
@@ -580,19 +643,20 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if (!IsServer)
             return;
-        if (CurrentAmmo == 0)
+
+        if (CurrentAmmo.Value == 0)
         {
             RequestReloadServerRpc();
             return;
         }
 
-        CurrentAmmo--;
+        CurrentAmmo.Value--;
     }
 
     [Rpc(SendTo.Server)]
     public void RequestReloadServerRpc()
     {
-        CurrentAmmo = MaxAmmo;
+        CurrentAmmo.Value = MaxAmmo.Value;
     }
 
 
@@ -633,6 +697,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void RequestTeleportPlayerServerRpc(Vector3 position)
     {
         TeleportPlayerOwnerRpc(position);
+    }
+
+
+
+    protected void UpdateAmmoUI()
+    {
+        remainingAmmoTxt.text = currentAmmoLocal.ToString();
     }
 
 
