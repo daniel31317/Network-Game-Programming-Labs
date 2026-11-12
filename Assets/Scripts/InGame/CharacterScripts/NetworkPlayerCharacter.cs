@@ -2,11 +2,9 @@ using System.Collections;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.UI;
 using static Definitions;
-using static UnityEngine.GraphicsBuffer;
 
 public class NetworkPlayerCharacter : NetworkBehaviour
 {

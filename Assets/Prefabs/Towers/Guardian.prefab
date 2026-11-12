@@ -1309,8 +1309,10 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 5000
   HealthBar: {fileID: 1329737471064001407}
+  HealthBarVisual: {fileID: 1493205683044939701}
   HealthText: {fileID: 1267985287143575802}
-  team:
+  TowerNameText: {fileID: 36139304211296354}
+  TowerTeam:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

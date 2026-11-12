@@ -26,7 +26,9 @@ public class TowerGuardian : NetworkBehaviour
     [SerializeField] protected NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(5000.0f);
     [SerializeField] protected NetworkVariable<float> MaxHealth = new NetworkVariable<float>(5000.0f);
     [SerializeField] protected GameObject HealthBar;
+    [SerializeField] protected Image HealthBarVisual;
     [SerializeField] protected TMP_Text HealthText;
+    [SerializeField] protected TMP_Text TowerNameText;
 
 
     [Header("Tower Info")]
@@ -47,6 +49,8 @@ public class TowerGuardian : NetworkBehaviour
 
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
+
+        TowerTeam.OnValueChanged += OnTeamValueChanged;
 
         if (IsServer)
         {
@@ -88,6 +92,17 @@ public class TowerGuardian : NetworkBehaviour
 
         UpdateHealthBarDisplay();
 
+        SetHealthBarAndPlayerNameColour();
+
+    }
+
+
+    public override void OnNetworkDespawn()
+    {
+        CurrentHealth.OnValueChanged -= OnHealthValueChanged;
+        MaxHealth.OnValueChanged -= OnHealthValueChanged;
+
+        TowerTeam.OnValueChanged -= OnTeamValueChanged;
     }
 
 
@@ -230,10 +245,44 @@ public class TowerGuardian : NetworkBehaviour
     }
 
 
+    private void SetHealthBarAndPlayerNameColour()
+    {
+        Color red = new Color32(255, 30, 30, 255);
+
+        Team team = Team.SPECTATOR;
+
+        //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
+        //i still kicking about but check just in case
+        if (PlayerSpawnerManager.instance != null)
+        {
+            team = PlayerSpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
+
+
+        if (team == TowerTeam.Value)
+        {
+            TowerNameText.color = Color.white;
+            HealthBarVisual.color = Color.white;
+            HealthText.color = red;
+        }
+        else
+        {
+            TowerNameText.color = red;
+            HealthBarVisual.color = red;
+            HealthText.color = Color.white;
+        }
+    }
+
+
 
     private void OnHealthValueChanged(float previousValue, float newValue)
     {
         UpdateHealthBarDisplay();
+    }
+
+    private void OnTeamValueChanged(Team previousValue, Team newValue)
+    {
+        SetHealthBarAndPlayerNameColour();
     }
 
 
