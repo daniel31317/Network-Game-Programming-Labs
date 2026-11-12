@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
@@ -6,9 +7,9 @@ using UnityEngine;
 using static Definitions;
 
 
-public class PlayerSpawnerManager : NetworkBehaviour
+public class SpawnerManager : NetworkBehaviour
 {
-    public static PlayerSpawnerManager instance;
+    public static SpawnerManager instance;
 
     private void Awake()
     {
@@ -27,9 +28,15 @@ public class PlayerSpawnerManager : NetworkBehaviour
     [Header("Character Select")]
     [SerializeField] private GameObject characterSelectObj;
 
+    [Header("Tower")]
     [SerializeField] private GameObject towerPrefab;
     [SerializeField] private Transform blueTowerSpawn;
     [SerializeField] private Transform redTowerSpawn;
+
+    [Header("Walker")]
+    [SerializeField] private GameObject walkerPrefab;
+    [SerializeField] private Transform blueWalkerSpawn;
+    [SerializeField] private Transform redWalkerSpawn;
 
 
     public override void OnNetworkSpawn()
@@ -51,7 +58,8 @@ public class PlayerSpawnerManager : NetworkBehaviour
             return;
 
         SpawnPlayers();
-        SpawnTowers();
+        SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
+        SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
     }
 
     private void SpawnPlayers()
@@ -90,37 +98,40 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
 
 
-    private void SpawnTowers()
+    private void SpawnTowers(GameObject towerPrefab, float blueTowerSpawnY, float redTowerSpawnY)
     {
         if (!IsServer)
             return;
 
         //blue tower
-        GameObject blueTower = Instantiate(towerPrefab, new Vector3(blueTowerSpawn.position.x, blueTowerSpawn.position.y, 0), Quaternion.identity);
+        GameObject blueTower = Instantiate(towerPrefab, new Vector3(0, blueTowerSpawnY, 0), Quaternion.identity);
 
         NetworkObject netObj = blueTower.GetComponent<NetworkObject>();
 
         netObj.Spawn(destroyWithScene: true);
 
         //red tower
-        GameObject redTower = Instantiate(towerPrefab, new Vector3(redTowerSpawn.position.x, redTowerSpawn.position.y, 0), Quaternion.identity);
+        GameObject redTower = Instantiate(towerPrefab, new Vector3(0, redTowerSpawnY, 0), Quaternion.identity);
 
         netObj = redTower.GetComponent<NetworkObject>();
 
         netObj.Spawn(destroyWithScene: true);
 
 
+
         //set teams
-        if (blueTower.TryGetComponent<TowerGuardian>(out TowerGuardian btg))
+        if (blueTower.TryGetComponent<NetworkTower>(out NetworkTower btg))
         {
             btg.SetTeam(Team.BLUE);
         }
-        if (redTower.TryGetComponent<TowerGuardian>(out TowerGuardian rtg))
+        if (redTower.TryGetComponent<NetworkTower>(out NetworkTower rtg))
         {
             rtg.SetTeam(Team.RED);
         }
     }
 
+
+    
 
     [Rpc(SendTo.Server)]
     public void CheckAllReadyServerRpc()
@@ -251,7 +262,7 @@ public class PlayerSpawnerManager : NetworkBehaviour
 
         if(c == Character.RANDOM)
         {
-            int randCharacter = (int)Random.Range(0, 3);
+            int randCharacter = (int)UnityEngine.Random.Range(0, 3);
 
             c = (Character)randCharacter;
         }

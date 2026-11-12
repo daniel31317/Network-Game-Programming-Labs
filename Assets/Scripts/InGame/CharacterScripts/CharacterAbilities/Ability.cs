@@ -87,7 +87,7 @@ public class Ability : NetworkBehaviour
         }
 
 
-        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+        NetworkTower tower = collision.GetComponent<NetworkTower>();
 
         if (tower != null)
         {
@@ -120,7 +120,7 @@ public class Ability : NetworkBehaviour
         }
 
 
-        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+        NetworkTower tower = collision.GetComponent<NetworkTower>();
 
         if (tower != null)
         {

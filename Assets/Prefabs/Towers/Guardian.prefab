@@ -1228,7 +1228,6 @@ GameObject:
   - component: {fileID: -7838509308788108509}
   - component: {fileID: 5829305818801496809}
   - component: {fileID: 5649974057883950915}
-  - component: {fileID: 1217108285541975759}
   m_Layer: 0
   m_Name: Guardian
   m_TagString: Player
@@ -1246,7 +1245,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_LocalScale: {x: 1.75, y: 1.75, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 629229870984668483}
@@ -1298,6 +1297,7 @@ MonoBehaviour:
   leftEye: {fileID: 3535279015928029410}
   rightEye: {fileID: 2265992555395632010}
   towerProjectilePrefab: {fileID: 7415140962582963632, guid: ac20f12c46852354c88572d5f7401150, type: 3}
+  damagePerLaser: 25
   CurrentHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1396,20 +1396,6 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.5
---- !u!114 &1217108285541975759
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9019977954723710385}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c910b683fe8c05749ba8ad46df10e7d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerProperties
-  firePoint: {fileID: 0}
-  playerVisual: {fileID: 9138743987520299267}
 --- !u!1 &9138743987520299267
 GameObject:
   m_ObjectHideFlags: 0

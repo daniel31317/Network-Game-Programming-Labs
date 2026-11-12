@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class TowerEnemyDetection : NetworkBehaviour
 {
-    [SerializeField] private TowerGuardian towerGuardianRef;
+    [SerializeField] private NetworkTower towerGuardianRef;
 
     private void OnTriggerEnter2D(Collider2D other)
     {

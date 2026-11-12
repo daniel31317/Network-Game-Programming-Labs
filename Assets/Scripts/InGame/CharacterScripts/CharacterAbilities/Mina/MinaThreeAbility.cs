@@ -54,7 +54,7 @@ public class MinaThreeAbility : Debuff
         }
 
         //tower
-        TowerGuardian tower = GetComponent<TowerGuardian>();
+        NetworkTower tower = GetComponent<NetworkTower>();
 
         if (tower != null)
         {

@@ -26,7 +26,7 @@ public class MinaOneAbility : Ability
 
 
 
-        TowerGuardian tower = collision.GetComponent<TowerGuardian>();
+        NetworkTower tower = collision.GetComponent<NetworkTower>();
 
         if (tower != null)
         {

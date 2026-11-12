@@ -124,7 +124,7 @@ public class NetworkProjectile : NetworkBehaviour
         }
 
 
-        TowerGuardian tower = other.GetComponent<TowerGuardian>();
+        NetworkTower tower = other.GetComponent<NetworkTower>();
 
         if (tower != null)
         {

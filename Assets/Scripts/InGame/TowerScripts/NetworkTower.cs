@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using static Definitions;
 
-public class TowerGuardian : NetworkBehaviour
+public class NetworkTower : NetworkBehaviour
 {
 
     [Header("Visual Transforms")]
@@ -17,6 +17,9 @@ public class TowerGuardian : NetworkBehaviour
 
     [Header("Prefabs")]
     [SerializeField] private GameObject towerProjectilePrefab;
+
+    [Header("Damage")]
+    [SerializeField] private float damagePerLaser;
 
 
     private TowerProjectile leftEyeTowerProjectile;
@@ -67,6 +70,7 @@ public class TowerGuardian : NetworkBehaviour
             {
                 leftEyeTowerProjectile = ltp;
                 leftEyeTowerProjectile.SetPointA(leftEye);
+                leftEyeTowerProjectile.SetDamage(damagePerLaser);
             }
 
 
@@ -85,6 +89,7 @@ public class TowerGuardian : NetworkBehaviour
             {
                 rightEyeTowerProjectile = rtp;
                 rightEyeTowerProjectile.SetPointA(rightEye);
+                rightEyeTowerProjectile.SetDamage(damagePerLaser);
             }
 
             CurrentHealth.Value = MaxHealth.Value;
@@ -253,9 +258,9 @@ public class TowerGuardian : NetworkBehaviour
 
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
-        if (PlayerSpawnerManager.instance != null)
+        if (SpawnerManager.instance != null)
         {
-            team = PlayerSpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
         }
 
 

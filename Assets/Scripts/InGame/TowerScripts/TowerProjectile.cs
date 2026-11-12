@@ -87,6 +87,13 @@ public class TowerProjectile : NetworkBehaviour
         pointB = t;
     }
 
+
+    public void SetDamage(float d)
+    {
+        towerDamage = d;
+    }
+
+
     public void ShouldFire(bool should)
     {
         if (!IsServer)

@@ -2069,6 +2069,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &495839098
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 495839099}
+  m_Layer: 0
+  m_Name: BlueWalkerSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &495839099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 495839098}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -100, z: 0}
+  m_LocalScale: {x: 30, y: 30, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1698040976}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &532494456
 GameObject:
   m_ObjectHideFlags: 0
@@ -4788,7 +4819,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1191357847}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa75f668365c5a14db09fc57c8970013, type: 3}
+  m_Script: {fileID: 11500000, guid: f9a308e9739beb640a6b3e133a1f1a6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
@@ -4803,6 +4834,9 @@ MonoBehaviour:
   towerPrefab: {fileID: 9019977954723710385, guid: 8d287bd4eb08ffb4088faa48e3aed902, type: 3}
   blueTowerSpawn: {fileID: 1388189442}
   redTowerSpawn: {fileID: 1086552066}
+  walkerPrefab: {fileID: 9019977954723710385, guid: 0149c7e48409e1245b0fa4b8f30488b4, type: 3}
+  blueWalkerSpawn: {fileID: 495839099}
+  redWalkerSpawn: {fileID: 1647153593}
 --- !u!114 &1191357850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7425,6 +7459,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1643388195}
   m_CullTransparentMesh: 1
+--- !u!1 &1647153592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1647153593}
+  m_Layer: 0
+  m_Name: RedWalkerSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1647153593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1647153592}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 100, z: 0}
+  m_LocalScale: {x: 30, y: 30, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1698040976}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1698040975
 GameObject:
   m_ObjectHideFlags: 0
@@ -7456,8 +7521,10 @@ Transform:
   m_Children:
   - {fileID: 1985640515}
   - {fileID: 1086552066}
+  - {fileID: 1647153593}
   - {fileID: 914217817}
   - {fileID: 1388189442}
+  - {fileID: 495839099}
   - {fileID: 918194091}
   - {fileID: 1127179561}
   - {fileID: 1349020466}

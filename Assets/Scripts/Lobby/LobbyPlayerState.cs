@@ -59,7 +59,7 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         IsReady.Value = !IsReady.Value;
 
-        PlayerSpawnerManager.instance.CheckAllReadyServerRpc();
+        SpawnerManager.instance.CheckAllReadyServerRpc();
     }
 
 

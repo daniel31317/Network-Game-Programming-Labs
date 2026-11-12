@@ -118,10 +118,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(IsOwner)
         {
-            if (PlayerSpawnerManager.instance != null)
+            if (SpawnerManager.instance != null)
             {
-                SetPlayerNameServerRpc(PlayerSpawnerManager.instance.GetPlayerName(OwnerClientId));
-                SetPlayerTeamServerRpc(PlayerSpawnerManager.instance.GetTeam(OwnerClientId));
+                SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
+                SetPlayerTeamServerRpc(SpawnerManager.instance.GetTeam(OwnerClientId));
             }
         }
 
@@ -443,9 +443,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
-        if (PlayerSpawnerManager.instance != null)
+        if (SpawnerManager.instance != null)
         {
-            team = PlayerSpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
         }
 
 
