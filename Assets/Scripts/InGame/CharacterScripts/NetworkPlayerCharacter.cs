@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using Unity.Collections;
+using Unity.IO.LowLevel.Unsafe;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -66,7 +67,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected GameObject HealthBar;
     [SerializeField] protected Image HealthBarVisual;
     [SerializeField] protected TMP_Text HealthText;
-    protected GameObject healtUICanvas;
+    protected GameObject healthUICanvas;
 
     [Header("Gun")]
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
@@ -155,7 +156,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerProperties playerProps = GetComponent<PlayerProperties>();
         firePoint = playerProps.firePoint;
         playerVisual = playerProps.playerVisual;
-        healtUICanvas = playerProps.uiCanvas;
+        healthUICanvas = playerProps.uiCanvas;
 
 
         abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
@@ -169,6 +170,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ammoUIObject = ap.gameObject;
         reloadCircleImage = ap.reloadImage;
 
+    }
+
+
+    protected virtual void Start()
+    {
+        UpdateTowerUI();
     }
 
     private void OnEnable()
@@ -212,7 +219,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if(t == Team.RED)
             {
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
-                healtUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+                healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 movementInverted = true;
             }
         }
@@ -623,7 +630,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(team == Team.RED)
         {
-            healtUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+            healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
         }
 
 
@@ -648,6 +655,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         for (int i = 0; i < towers.Length; i++)
         {
             towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
+
+            if(PlayerTeam.Value == Team.RED)
+            {
+                towers[i].RotateUIForRedTeam();
+            }
         }
     }
 

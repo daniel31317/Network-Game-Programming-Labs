@@ -32,6 +32,7 @@ public class NetworkTower : NetworkBehaviour
     [SerializeField] protected Image HealthBarVisual;
     [SerializeField] protected TMP_Text HealthText;
     [SerializeField] protected TMP_Text TowerNameText;
+    [SerializeField] protected GameObject healthCanvas;
 
 
     [Header("Tower Info")]
@@ -98,8 +99,6 @@ public class NetworkTower : NetworkBehaviour
         }
 
         UpdateHealthBarDisplay();
-
-        SetHealthBarAndPlayerNameColour(Team.SPECTATOR);
     }
 
 
@@ -255,15 +254,6 @@ public class NetworkTower : NetworkBehaviour
     {
         Color red = new Color32(255, 30, 30, 255);
 
-        //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
-        //i still kicking about but check just in case
-
-        //do check for server since the change team in network player character is called before towers are spawned
-        if(IsServer)
-        {
-            playerTeam = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
-        }
-
         if (playerTeam == TowerTeam.Value)
         {
             TowerNameText.color = Color.white;
@@ -303,6 +293,11 @@ public class NetworkTower : NetworkBehaviour
     public float GetMissinghealth()
     {
         return MaxHealth.Value - CurrentHealth.Value;
+    }
+
+    public void RotateUIForRedTeam()
+    {
+        healthCanvas.transform.Rotate(new Vector3(0, 0, 180));
     }
 
 

@@ -1312,6 +1312,7 @@ MonoBehaviour:
   HealthBarVisual: {fileID: 1493205683044939701}
   HealthText: {fileID: 1267985287143575802}
   TowerNameText: {fileID: 36139304211296354}
+  healthCanvas: {fileID: 3720782885559121786}
   TowerTeam:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
