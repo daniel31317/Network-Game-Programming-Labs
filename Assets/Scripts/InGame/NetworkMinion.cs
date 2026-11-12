@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class NetworkEnemy : NetworkBehaviour
+public class NetworkMinion : NetworkBehaviour
 {
 
     private NavMeshAgent navMeshAgent;

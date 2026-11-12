@@ -10069,6 +10069,7 @@ GameObject:
   - component: {fileID: 1191357850}
   - component: {fileID: 1191357849}
   - component: {fileID: 1191357851}
+  - component: {fileID: 1191357852}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -10118,17 +10119,6 @@ MonoBehaviour:
   walkerPrefab: {fileID: 9019977954723710385, guid: 0149c7e48409e1245b0fa4b8f30488b4, type: 3}
   blueWalkerSpawn: {fileID: 495839099}
   redWalkerSpawn: {fileID: 1647153593}
-  minionPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
-  blueMinionSpawns:
-  - {fileID: 2036280028}
-  - {fileID: 565798072}
-  - {fileID: 1681080171}
-  - {fileID: 177227187}
-  redMinionSpawns:
-  - {fileID: 1408849996}
-  - {fileID: 539629840}
-  - {fileID: 1915524219}
-  - {fileID: 1659048861}
 --- !u!114 &1191357850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10184,6 +10174,31 @@ MonoBehaviour:
   - {fileID: 805276788}
   - {fileID: 783401353}
   - {fileID: 1841933828}
+--- !u!114 &1191357852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191357847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f0a83240b813d345bf6f2049c861389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinionWaveManager
+  ShowTopMostFoldoutHeaderGroup: 1
+  minionPrefab: {fileID: 7754930486682931354, guid: 6a4fdb1ce84fc2b4fb702de382f3d6e0, type: 3}
+  blueMinionSpawns:
+  - {fileID: 2036280028}
+  - {fileID: 565798072}
+  - {fileID: 1681080171}
+  - {fileID: 177227187}
+  redMinionSpawns:
+  - {fileID: 1408849996}
+  - {fileID: 539629840}
+  - {fileID: 1915524219}
+  - {fileID: 1659048861}
+  timeBetweenWaves: 30
 --- !u!1 &1201273204
 GameObject:
   m_ObjectHideFlags: 0

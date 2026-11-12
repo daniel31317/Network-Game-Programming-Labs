@@ -163,7 +163,7 @@ public class NetworkProjectile : NetworkBehaviour
 
 
 
-        NetworkEnemy enemy = other.GetComponent<NetworkEnemy>();
+        NetworkMinion enemy = other.GetComponent<NetworkMinion>();
         if (enemy != null)
         {
             bool killedEnemy = true;// enemy.TakeDamage(10);

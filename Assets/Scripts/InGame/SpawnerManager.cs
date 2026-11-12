@@ -38,11 +38,6 @@ public class SpawnerManager : NetworkBehaviour
     [SerializeField] private Transform blueWalkerSpawn;
     [SerializeField] private Transform redWalkerSpawn;
 
-    [Header("Minion")]
-    [SerializeField] private GameObject minionPrefab;
-    [SerializeField] private List<Transform> blueMinionSpawns;
-    [SerializeField] private List<Transform> redMinionSpawns;
-
 
     public override void OnNetworkSpawn()
     {
@@ -65,7 +60,7 @@ public class SpawnerManager : NetworkBehaviour
         SpawnPlayers();
         SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
-        SpawnMinions();
+        MinionWaveManager.instance.StartSpawningWaves();
     }
 
     private void SpawnPlayers()
@@ -132,35 +127,6 @@ public class SpawnerManager : NetworkBehaviour
         {
             rtg.SetTeam(Team.RED);
         }
-    }
-
-
-    private void SpawnMinions()
-    {
-        if (!IsServer)
-            return;
-
-        for(int i = 0; i < blueMinionSpawns.Count; i++)
-        {
-            GameObject minion = Instantiate(minionPrefab, blueMinionSpawns[i].position, Quaternion.identity);
-
-            NetworkObject netObj = minion.GetComponent<NetworkObject>();
-
-            netObj.Spawn(destroyWithScene: true);
-        }
-
-
-
-        for(int i = 0; i < redMinionSpawns.Count; i++)
-        {
-            GameObject minion = Instantiate(minionPrefab, redMinionSpawns[i].position, Quaternion.identity);
-
-            NetworkObject netObj = minion.GetComponent<NetworkObject>();
-
-            netObj.Spawn(destroyWithScene: true);
-        }
-
-
     }
 
     
