@@ -34,7 +34,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected float nextFireTimeServer;
     protected TMP_Text remainingAmmoTxt;
     protected TMP_Text maxAmmoTxt;
+    protected GameObject ammoUIObject;
     protected int unconfirmedClientShots = 0;
+
+    [Header("Reload")]
+    [SerializeField] protected NetworkVariable<bool> IsReloading = new NetworkVariable<bool>(false);
+    protected Image reloadCircleImage;
+    [SerializeField] protected float reloadDuration = 2.0f;
+    protected float reloadEndTimeServer = 0.0f;
+    protected float reloadEndTimeLocal = 0.0f;
+
+
 
 
     [Header("Movement")]
@@ -54,13 +64,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Ability Cooldowns")]
     [SerializeField] protected float AbilityOneCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityOneOffCooldown = new NetworkVariable<float>(0.0f);
+    protected float AbilityOneOffCooldownServer = 0.0f;
     [SerializeField] protected float AbilityTwoCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityTwoOffCooldown = new NetworkVariable<float>(0.0f);
+    protected float AbilityTwoOffCooldownServer = 0.0f;
     [SerializeField] protected float AbilityThreeCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityThreeOffCooldown = new NetworkVariable<float>(0.0f);
+    protected float AbilityThreeOffCooldownServer = 0.0f;
     [SerializeField] protected float AbilityFourCooldown = 10.0f;
-    protected NetworkVariable<float> AbilityFourOffCooldown = new NetworkVariable<float>(0.0f);
+    protected float AbilityFourOffCooldownServer = 0.0f;
+
     protected float abilityOneOffCooldownLocal = 0.0f;
     protected float abilityTwoOffCooldownLocal = 0.0f;
     protected float abilityThreeOffCooldownLocal = 0.0f;
@@ -83,7 +94,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Header("Respawn")]
-    protected NetworkVariable<float> RespawnTime = new NetworkVariable<float>(0.0f);
+    protected float respawnTimeServer = 0.0f;
     protected float respawnTimeLocal = 0.0f;
     [SerializeField] private const float respawnDelay = 3f;
     public Vector3 RespawnLocation;
@@ -103,6 +114,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         remainingAmmoTxt = ap.remainingAmmoTxt;
         maxAmmoTxt = ap.maxAmmoTxt;
+        ammoUIObject = ap.gameObject;
+        reloadCircleImage = ap.reloadImage;
 
     }
 
@@ -208,6 +221,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void Update()
     {
+        //reload server only saves checking rpc
+        if (IsServer )
+        {
+            ServerUpdate();
+        }
+
+
+
         if (!IsOwner)
         {
             return;
@@ -244,6 +265,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void FixedUpdate()
     {
+        if(IsServer)
+        {
+            ServerFixedUpdate();
+        }
 
         if (!IsOwner || !IsAlive.Value || IsTyping)
         {
@@ -253,6 +278,26 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         HandlePlayerMovement();
     }
+
+
+    protected virtual void ServerUpdate()
+    {
+        if (!IsServer)
+            return;
+
+        if(IsReloading.Value && Time.time >= reloadEndTimeServer)
+        {
+            CurrentAmmo.Value = MaxAmmo.Value;
+            IsReloading.Value = false;
+        }
+    }
+    protected virtual void ServerFixedUpdate()
+    {
+        if (!IsServer)
+            return;
+    }
+
+
 
 
     protected virtual void HandlePlayerMovement()
@@ -286,22 +331,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAbilityInputs()
     {
-        if(controls.Player.Ability1.WasPressedThisFrame())
+        if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
         {
             RequestUseAbilityOneServerRpc();
         }
     
-        if(controls.Player.Ability2.WasPressedThisFrame())
+        if(controls.Player.Ability2.WasPressedThisFrame() && Time.time >= abilityTwoOffCooldownLocal)
         {
             RequestUseAbilityTwoServerRpc();
         }
     
-        if(controls.Player.Ability3.WasPressedThisFrame())
+        if(controls.Player.Ability3.WasPressedThisFrame() && Time.time >= abilityThreeOffCooldownLocal)
         {
             RequestUseAbilityThreeServerRpc();
         }
     
-        if(controls.Player.Ability4.WasPressedThisFrame())
+        if(controls.Player.Ability4.WasPressedThisFrame() && Time.time >= abilityFourOffCooldownLocal)
         {
             RequestUseAbilityFourServerRpc();
         }
@@ -311,9 +356,20 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void HandleShootingInput()
     {
-        if (controls.Player.Reload.WasPressedThisFrame())
+        if (IsReloading.Value)
         {
-            RequestReloadServerRpc();
+            UpdateReloadUI();
+            return;
+        }
+
+
+        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
+            RequestStartReloadServerRpc();
+
+            return;
         }
 
         if (controls.Player.FireWeapon.IsPressed())
@@ -324,7 +380,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             if (currentAmmoLocal <= 0)
             {
-                RequestReloadServerRpc();
+                RequestStartReloadServerRpc();
                 return;
             }
 
@@ -448,7 +504,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RequestRespawnServerRpc()
     {
-        if (!IsAlive.Value && Time.time >= RespawnTime.Value)
+        if (!IsAlive.Value && Time.time >= respawnTimeServer)
         {
             RespawnServerRpc();
         }
@@ -532,7 +588,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             IsAlive.Value = false;
 
-            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
 
             UpdateLocalRespawnTimeOwnerRpc();
 
@@ -559,7 +615,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             IsAlive.Value = false;
 
-            RespawnTime.Value = (float)NetworkManager.ServerTime.Time + respawnDelay;
+            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
 
             UpdateLocalRespawnTimeOwnerRpc();
 
@@ -646,7 +702,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (CurrentAmmo.Value == 0)
         {
-            RequestReloadServerRpc();
+            RequestStartReloadServerRpc();
             return;
         }
 
@@ -654,9 +710,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void RequestReloadServerRpc()
+    public void RequestStartReloadServerRpc()
     {
-        CurrentAmmo.Value = MaxAmmo.Value;
+        reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+        IsReloading.Value = true;
     }
 
 
@@ -754,16 +811,21 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((abilityFourOffCooldownLocal - Time.time) / AbilityFourCooldown);
     }
 
+    private void UpdateReloadUI()
+    {
+        reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeLocal - Time.time) / reloadDuration);
+    }
+
 
 
 
     [Rpc(SendTo.Server)]
     private void RequestUseAbilityOneServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityOneOffCooldown.Value)
+        if (!IsAlive.Value || Time.time < AbilityOneOffCooldownServer)
             return;
 
-        AbilityOneOffCooldown.Value = Time.time + AbilityOneCooldown ;
+        AbilityOneOffCooldownServer = Time.time + (AbilityOneCooldown * 0.95f);
 
         UseAbilityOne();
 
@@ -773,10 +835,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityTwoServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldown.Value)
+        if (!IsAlive.Value || Time.time < AbilityTwoOffCooldownServer)
             return;
 
-        AbilityTwoOffCooldown.Value = Time.time + AbilityTwoCooldown;
+        AbilityTwoOffCooldownServer = Time.time + (AbilityTwoCooldown * 0.95f);
 
         UseAbilityTwo();
 
@@ -786,10 +848,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityThreeServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldown.Value)
+        if (!IsAlive.Value || Time.time < AbilityThreeOffCooldownServer)
             return;
 
-        AbilityThreeOffCooldown.Value = Time.time + AbilityThreeCooldown;
+        AbilityThreeOffCooldownServer = Time.time + (AbilityThreeCooldown * 0.95f);
 
         UseAbilityThree();
 
@@ -800,10 +862,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestUseAbilityFourServerRpc()
     {
-        if (!IsAlive.Value || Time.time < AbilityFourOffCooldown.Value)
+        if (!IsAlive.Value || Time.time < AbilityFourOffCooldownServer)
             return;
 
-        AbilityFourOffCooldown.Value = Time.time + AbilityFourCooldown;
+        AbilityFourOffCooldownServer = Time.time + (AbilityFourCooldown * 0.95f);
 
         UseAbilityFour();
 
@@ -974,25 +1036,25 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Owner)]
-    protected void UpdateLocalAbilityOneTimeOwnerRpc()
+    protected virtual void UpdateLocalAbilityOneTimeOwnerRpc()
     {
         abilityOneOffCooldownLocal = Time.time + AbilityOneCooldown;
     }
 
     [Rpc(SendTo.Owner)]
-    protected void UpdateLocalAbilityTwoTimeOwnerRpc()
+    protected virtual void UpdateLocalAbilityTwoTimeOwnerRpc()
     {
         abilityTwoOffCooldownLocal = Time.time + AbilityTwoCooldown;
     }
 
     [Rpc(SendTo.Owner)]
-    protected void UpdateLocalAbilityThreeTimeOwnerRpc()
+    protected virtual void UpdateLocalAbilityThreeTimeOwnerRpc()
     {
         abilityThreeOffCooldownLocal = Time.time + AbilityThreeCooldown;
     }
 
     [Rpc(SendTo.Owner)]
-    protected void UpdateLocalAbilityFourTimeOwnerRpc()
+    protected virtual void UpdateLocalAbilityFourTimeOwnerRpc()
     {
         abilityFourOffCooldownLocal = Time.time + AbilityFourCooldown;
     }

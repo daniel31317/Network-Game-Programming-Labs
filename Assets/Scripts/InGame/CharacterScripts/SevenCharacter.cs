@@ -9,7 +9,7 @@ public class SevenCharacter : NetworkPlayerCharacter
     {
         if (controls.Player.Reload.WasPressedThisFrame())
         {
-            RequestReloadServerRpc();
+            RequestStartReloadServerRpc();
         }
 
         if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
@@ -20,7 +20,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             if (currentAmmoLocal <= 0)
             {
-                RequestReloadServerRpc();
+                RequestStartReloadServerRpc();
                 return;
             }
 

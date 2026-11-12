@@ -8,7 +8,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [Header("Extra Required Information")]
     private NetworkVariable<bool> usingTwoAbility = new NetworkVariable<bool>(false);
     private NetworkVariable<bool> usingFourAbility = new NetworkVariable<bool>(false);
-    private NetworkVariable<double> chargeEndTime = new NetworkVariable<double>(0);
+    private float chargeEndTimeServer = 0.0f;
+    private float chargeDuration = 0.0f;
 
     [SerializeField] private GameObject TransformFollowMouseWorldPosPrefab;
 
@@ -68,8 +69,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             netObj.Spawn(destroyWithScene: true);
         }
 
-        //get charge duration so we can charge on the character for the same amount of time
-        float chargeDuration = 0;
 
         if (abilityone.TryGetComponent<AbrahamsTwoAbility>(out AbrahamsTwoAbility abilityScript))
         {
@@ -79,11 +78,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             chargeDuration = abilityScript.GetAbilityLifetime();
         }
 
-        RequestChangeInUsingTwoAbilityServerRpc(true, NetworkManager.Singleton.ServerTime.Time + chargeDuration);
+
+        usingTwoAbility.Value = true;
+        chargeEndTimeServer = Time.time + (chargeDuration * 0.95f);
     }
-
-
-
 
 
     //override some things if using ability 2 to charge
@@ -100,19 +98,23 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             rb.linearVelocity = playerVisual.transform.up * speed;
         }
 
-        if (NetworkManager.Singleton.ServerTime.Time >= chargeEndTime.Value && usingTwoAbility.Value)
+
+    }
+
+
+
+    protected override void ServerUpdate()
+    {
+        base.ServerUpdate();
+
+        if (!IsServer)
+            return;
+
+        if (Time.time >= chargeEndTimeServer && usingTwoAbility.Value)
         {
-            RequestChangeInUsingTwoAbilityServerRpc(false, NetworkManager.Singleton.ServerTime.Time);
+            usingTwoAbility.Value = false;
         }
     }
-
-    [Rpc(SendTo.Server)]
-    private void RequestChangeInUsingTwoAbilityServerRpc(bool newValue, double newChargeEndTime)
-    {
-        usingTwoAbility.Value = newValue;
-        chargeEndTime.Value = newChargeEndTime;
-    }
-
 
 
     protected override void UseAbilityFour()
@@ -158,7 +160,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
 
-        RequestChangeInUsingFourAbilityServerRpc(true);
+        usingFourAbility.Value = true;
     }
 
 
@@ -233,8 +235,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
             StartLerpPositionCoroutineOwnerRpc(followTransformObject.transform.position, 0.3f);
             UpdateIfPlayerCanMoveServerRpc(false);
-
-            RequestChangeInUsingFourAbilityServerRpc(false);
 
             followTransformObject.gameObject.GetComponent<TransformFollowMouseWorldPos>().RequestDespawnServerRpc();
             followObjectDespawned = true;

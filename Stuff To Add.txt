@@ -3,10 +3,8 @@ Melee/Parry System
 Items/Shop
 Waves
 Minion AI
-Tower
 Teams 1v1/2v2
 Keybind Settings
-Spawn location
 Good networking practice
 Make it playable online so main menu with join and stuff
 backdoor protection
@@ -17,6 +15,7 @@ Bullet Damage Drop Off
 Velocity of bullets maybe hitscan
 lab 9 for bullet id for client projectiles
 Objects not within distance not spawned (Interest Management)
+Change as many variables not to be server
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 

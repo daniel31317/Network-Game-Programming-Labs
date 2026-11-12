@@ -23,7 +23,7 @@ public class MinaFourAbility : Ability
     protected override void UseAbility()
     {
         projectileDelay = abilityLifetime / numberOfProjectiles;
-        nextProjectileTime = (float)NetworkManager.Singleton.ServerTime.Time + projectileDelay;
+        nextProjectileTime = Time.time + projectileDelay;
     }
 
 
@@ -37,7 +37,7 @@ public class MinaFourAbility : Ability
         if (!IsSpawned) 
             return;
 
-        float serverTime = (float)NetworkManager.Singleton.ServerTime.Time;
+        float serverTime = Time.time;
 
         if (serverTime > nextProjectileTime)
         {

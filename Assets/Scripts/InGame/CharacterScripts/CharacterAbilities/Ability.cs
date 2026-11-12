@@ -30,7 +30,7 @@ public class Ability : NetworkBehaviour
     {
         if (IsServer)
         {
-            abilityDespawnTime = (float)NetworkManager.Singleton.ServerTime.Time + abilityLifetime;
+            abilityDespawnTime = Time.time + abilityLifetime;
         }
 
         serverCollider = GetComponent<Collider2D>();
@@ -186,7 +186,7 @@ public class Ability : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if (NetworkManager.Singleton.ServerTime.Time >= abilityDespawnTime)
+        if (Time.time >= abilityDespawnTime)
         {
             if(DespawnAbility())
             {
@@ -242,7 +242,7 @@ public class Ability : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void UpdateAbilityLifetimeServerRpc(float newLifetime)
     {
-        abilityDespawnTime = NetworkManager.Singleton.ServerTime.Time + newLifetime;
+        abilityDespawnTime = Time.time + newLifetime;
     }
 
     public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId)
