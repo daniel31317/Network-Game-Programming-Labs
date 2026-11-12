@@ -1,9 +1,30 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class NetworkEnemy : NetworkBehaviour
 {
+
+    private NavMeshAgent navMeshAgent;
+
+
+    private void Awake()
+    {
+        navMeshAgent = GetComponent<NavMeshAgent>();
+    }
+
+    private void Update()
+    {
+        if (!IsServer)
+            return;
+
+        navMeshAgent.destination = Vector3.zero;
+        transform.rotation = Quaternion.Euler(Vector3.zero);
+
+    }
+
+
     /*
     public NetworkVariable<int> Health =
 new NetworkVariable<int>(30);

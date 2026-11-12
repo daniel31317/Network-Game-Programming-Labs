@@ -1228,6 +1228,7 @@ GameObject:
   - component: {fileID: -7838509308788108509}
   - component: {fileID: 5829305818801496809}
   - component: {fileID: 5649974057883950915}
+  - component: {fileID: 2148933473369425116}
   m_Layer: 0
   m_Name: Guardian
   m_TagString: Player
@@ -1397,6 +1398,22 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.5
+--- !u!208 &2148933473369425116
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9019977954723710385}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0
 --- !u!1 &9138743987520299267
 GameObject:
   m_ObjectHideFlags: 0
