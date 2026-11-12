@@ -98,6 +98,8 @@ public class NetworkTower : NetworkBehaviour
         }
 
         UpdateHealthBarDisplay();
+
+        SetHealthBarAndPlayerNameColour(Team.SPECTATOR);
     }
 
 
@@ -255,6 +257,12 @@ public class NetworkTower : NetworkBehaviour
 
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
+
+        //do check for server since the change team in network player character is called before towers are spawned
+        if(IsServer)
+        {
+            playerTeam = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
 
         if (playerTeam == TowerTeam.Value)
         {
