@@ -10,6 +10,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 {
 
     //https://giannisakritidis.com/blog/Enum-Flags-In-Unity/
+    //using bitmasking to store multiple booleans within one byte
     [System.Flags]
     protected enum PlayerStateFlags : byte
     {
@@ -27,6 +28,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         //check if both the playerstate is 1 and the flag (which is always 1)
         //if both are 1 the flag that state must be active (true)
+        //example player is alive (0000 0001) and the flag is the same
+        //when and i used on both it reutns 0000 0001 and we compare to the flag to see if is active
         return (PlayerStates.Value & flag) == flag;
     }
 
@@ -244,6 +247,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void OnPlayerTeamChanged(Team previousTeam, Team newTeam)
     {
         SetHealthBarAndPlayerNameColour();
+        UpdateTowerUI();
     }
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
@@ -612,6 +616,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
+    private void UpdateTowerUI()
+    {
+        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < towers.Length; i++)
+        {
+            towers[i].SetHealthBarAndPlayerNameColour();
+        }
+    }
 
 
     private void UpdateHealthBarDisplay()

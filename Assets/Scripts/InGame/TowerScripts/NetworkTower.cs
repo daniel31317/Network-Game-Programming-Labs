@@ -71,6 +71,7 @@ public class NetworkTower : NetworkBehaviour
                 leftEyeTowerProjectile = ltp;
                 leftEyeTowerProjectile.SetPointA(leftEye);
                 leftEyeTowerProjectile.SetDamage(damagePerLaser);
+                leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
             }
 
 
@@ -90,6 +91,7 @@ public class NetworkTower : NetworkBehaviour
                 rightEyeTowerProjectile = rtp;
                 rightEyeTowerProjectile.SetPointA(rightEye);
                 rightEyeTowerProjectile.SetDamage(damagePerLaser);
+                rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
             }
 
             CurrentHealth.Value = MaxHealth.Value;
@@ -250,7 +252,7 @@ public class NetworkTower : NetworkBehaviour
     }
 
 
-    private void SetHealthBarAndPlayerNameColour()
+    public void SetHealthBarAndPlayerNameColour()
     {
         Color red = new Color32(255, 30, 30, 255);
 
@@ -288,6 +290,17 @@ public class NetworkTower : NetworkBehaviour
     private void OnTeamValueChanged(Team previousValue, Team newValue)
     {
         SetHealthBarAndPlayerNameColour();
+
+        if(leftEyeTowerProjectile != null)
+        {
+            leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
+        }
+
+        if(rightEyeTowerProjectile != null)
+        {
+            rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
+        }
+
     }
 
 

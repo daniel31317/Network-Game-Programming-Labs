@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using static Definitions;
 
 public class TowerProjectile : NetworkBehaviour
 {
@@ -7,6 +8,7 @@ public class TowerProjectile : NetworkBehaviour
     private Transform pointB;
 
     [SerializeField] private float towerDamage = 2f;
+    [SerializeField] private Team team;
 
 
     private NetworkVariable<bool> shouldFire = new NetworkVariable<bool>(false);
@@ -68,6 +70,10 @@ public class TowerProjectile : NetworkBehaviour
 
         if (target != null)
         {
+
+            if(target.GetPlayerTeam() == team)
+                return;
+            
             if(target.TakeDamage(towerDamage * Time.deltaTime, GetComponent<NetworkObject>()))
             {
                 Debug.Log("Firing My Laser");
@@ -91,6 +97,12 @@ public class TowerProjectile : NetworkBehaviour
     public void SetDamage(float d)
     {
         towerDamage = d;
+    }
+
+
+    public void SetTeam(Team t)
+    {
+        team = t;
     }
 
 

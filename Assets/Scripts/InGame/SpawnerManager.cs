@@ -194,15 +194,6 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
-    public override void OnNetworkDespawn()
-    {
-        if (IsServer && NetworkManager.Singleton && NetworkManager.Singleton.SceneManager != null)
-        {
-            //NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= SpawnPlayers;
-        }
-    }
-
-
     public Transform GetTeamSpawnPoint(ulong clientId)
     {
         Team team = Team.BLUE;
@@ -237,7 +228,26 @@ public class SpawnerManager : NetworkBehaviour
             LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
             if (lp)
             {
+
+                Debug.Log($"lp {lp}, team {team}");
+
                 team = lp.CurrentTeam.Value;
+
+                return team;
+            }
+
+
+
+            NetworkPlayerCharacter npc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
+
+            if (npc)
+            {
+
+                Debug.Log($"npc {npc}, team {team}");
+
+                team = npc.GetPlayerTeam();
+
+                return team;
             }
         }
 
