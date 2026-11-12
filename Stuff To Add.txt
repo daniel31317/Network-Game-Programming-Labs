@@ -14,6 +14,7 @@ Velocity of bullets maybe hitscan
 lab 9 for bullet id for client projectiles
 Objects not within distance not spawned (Interest Management)
 Change as many variables not to be server
+hitscan bullets
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
