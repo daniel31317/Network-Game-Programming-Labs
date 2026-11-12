@@ -7,7 +7,6 @@ Keybind Settings
 Good networking practice
 Make it playable online so main menu with join and stuff
 backdoor protection
-Rotated map for each side
 handle late joining
 Bullets hitting spectators potential issue
 Bullet Damage Drop Off
@@ -30,4 +29,3 @@ buffs
 camps
 doorman - would be really cool if I have the time
 stat page
-ziplines
