@@ -98,9 +98,6 @@ public class NetworkTower : NetworkBehaviour
         }
 
         UpdateHealthBarDisplay();
-
-        SetHealthBarAndPlayerNameColour();
-
     }
 
 
@@ -252,21 +249,14 @@ public class NetworkTower : NetworkBehaviour
     }
 
 
-    public void SetHealthBarAndPlayerNameColour()
+    public void SetHealthBarAndPlayerNameColour(Team playerTeam)
     {
         Color red = new Color32(255, 30, 30, 255);
 
-        Team team = Team.SPECTATOR;
-
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
-        if (SpawnerManager.instance != null)
-        {
-            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
-        }
 
-
-        if (team == TowerTeam.Value)
+        if (playerTeam == TowerTeam.Value)
         {
             TowerNameText.color = Color.white;
             HealthBarVisual.color = Color.white;
@@ -289,8 +279,6 @@ public class NetworkTower : NetworkBehaviour
 
     private void OnTeamValueChanged(Team previousValue, Team newValue)
     {
-        SetHealthBarAndPlayerNameColour();
-
         if(leftEyeTowerProjectile != null)
         {
             leftEyeTowerProjectile.SetTeam(TowerTeam.Value);

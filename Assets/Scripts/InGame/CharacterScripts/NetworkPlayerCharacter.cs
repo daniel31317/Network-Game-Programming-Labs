@@ -196,6 +196,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
                 SetPlayerTeamServerRpc(SpawnerManager.instance.GetTeam(OwnerClientId));
+
+                Debug.Log($"Team {SpawnerManager.instance.GetTeam(OwnerClientId)}");
             }
 
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
@@ -622,7 +624,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         for (int i = 0; i < towers.Length; i++)
         {
-            towers[i].SetHealthBarAndPlayerNameColour();
+            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
         }
     }
 

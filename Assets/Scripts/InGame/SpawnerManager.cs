@@ -228,10 +228,9 @@ public class SpawnerManager : NetworkBehaviour
             LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
             if (lp)
             {
+                team = lp.CurrentTeam.Value;
 
                 Debug.Log($"lp {lp}, team {team}");
-
-                team = lp.CurrentTeam.Value;
 
                 return team;
             }
@@ -242,10 +241,9 @@ public class SpawnerManager : NetworkBehaviour
 
             if (npc)
             {
+                team = npc.GetPlayerTeam();
 
                 Debug.Log($"npc {npc}, team {team}");
-
-                team = npc.GetPlayerTeam();
 
                 return team;
             }
