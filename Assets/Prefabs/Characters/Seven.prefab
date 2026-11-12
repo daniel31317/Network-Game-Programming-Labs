@@ -1459,6 +1459,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 32
+  currentAmmoLocal: 30
   MaxAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1469,6 +1470,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 2566813907243209647, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
+  reloadDuration: 2
   ziplineDirection: 1
   AbilityOneCooldown: 1
   AbilityTwoCooldown: 1
@@ -1478,11 +1480,6 @@ MonoBehaviour:
   AbilityTwoPrefab: {fileID: 0}
   AbilityThreePrefab: {fileID: 0}
   AbilityFourPrefab: {fileID: 2750194535114696487, guid: 3679b36b63c9d6e42b7624a37de0a919, type: 3}
-  IsAlive:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 1
   IsTyping: 0
   PlayerTeam:
     UpdateTraits:
@@ -1630,6 +1627,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerProperties
   firePoint: {fileID: 4106266376379019306}
   playerVisual: {fileID: 9138743987520299267}
+  uiCanvas: {fileID: 3720782885559121786}
 --- !u!1 &9138743987520299267
 GameObject:
   m_ObjectHideFlags: 0

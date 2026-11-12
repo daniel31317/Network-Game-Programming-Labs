@@ -1,4 +1,3 @@
-Deadlock
 Melee/Parry System
 Items/Shop
 Waves

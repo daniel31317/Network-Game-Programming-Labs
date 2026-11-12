@@ -66,6 +66,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected GameObject HealthBar;
     [SerializeField] protected Image HealthBarVisual;
     [SerializeField] protected TMP_Text HealthText;
+    protected GameObject healtUICanvas;
 
     [Header("Gun")]
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
@@ -104,6 +105,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected float aimAngleOffset = -90f;
     [SerializeField] protected const float ziplineMoveSpeed = 7.5f;
     [SerializeField] protected float ziplineDirection = 1.0f;
+    protected bool movementInverted = false;
 
 
     [Header("Ability Cooldowns")]
@@ -149,9 +151,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+
         PlayerProperties playerProps = GetComponent<PlayerProperties>();
         firePoint = playerProps.firePoint;
         playerVisual = playerProps.playerVisual;
+        healtUICanvas = playerProps.uiCanvas;
+
+
         abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
         controls = new PlayerControls();
 
@@ -192,16 +198,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(IsOwner)
         {
-            if (SpawnerManager.instance != null)
-            {
-                SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
-                SetPlayerTeamServerRpc(SpawnerManager.instance.GetTeam(OwnerClientId));
 
-                Debug.Log($"Team {SpawnerManager.instance.GetTeam(OwnerClientId)}");
-            }
+            SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
+
+            Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
+
+            SetPlayerTeamServerRpc(t);
 
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
             remainingAmmoTxt.text = CurrentAmmo.Value.ToString();
+
+            //rotate camera for 
+            if(t == Team.RED)
+            {
+                Camera.main.transform.Rotate(new Vector3(0, 0, 180));
+                healtUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+                movementInverted = true;
+            }
         }
 
         if (IsServer)
@@ -294,6 +307,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
+
+        if(movementInverted)
+        {
+            moveInput = -moveInput;
+        }
 
 
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsTyping)
@@ -601,6 +619,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (SpawnerManager.instance != null)
         {
             team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
+
+        if(team == Team.RED)
+        {
+            healtUICanvas.transform.Rotate(new Vector3(0, 0, 180));
         }
 
 
