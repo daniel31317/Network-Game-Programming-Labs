@@ -80,8 +80,6 @@ public class SpawnerManager : NetworkBehaviour
 
             Character characterSelected = GetSelectedCharacter(clientId);
 
-            Debug.Log($"Character Selected: {characterSelected}");
-
             //skip if spectator
             if (spawnPoint == null)
                 continue;
@@ -150,6 +148,7 @@ public class SpawnerManager : NetworkBehaviour
 
             netObj.Spawn(destroyWithScene: true);
         }
+
 
 
         for(int i = 0; i < redMinionSpawns.Count; i++)
@@ -263,8 +262,6 @@ public class SpawnerManager : NetworkBehaviour
             {
                 team = lp.CurrentTeam.Value;
 
-                Debug.Log($"lp {lp}, team {team}");
-
                 return team;
             }
 
@@ -275,8 +272,6 @@ public class SpawnerManager : NetworkBehaviour
             if (npc)
             {
                 team = npc.GetPlayerTeam();
-
-                Debug.Log($"npc {npc}, team {team}");
 
                 return team;
             }
