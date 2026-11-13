@@ -54,47 +54,8 @@ public class NetworkTower : NetworkBehaviour
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
 
-        TowerTeam.OnValueChanged += OnTeamValueChanged;
-
         if (IsServer)
         {
-            //left eye
-            GameObject temp = Instantiate(towerProjectilePrefab, transform.position, transform.rotation);
-
-            if (temp.TryGetComponent<NetworkObject>(out NetworkObject leftNetObj))
-            {
-                leftNetObj.Spawn(destroyWithScene: true);
-                leftProjectileNetworkObjectId.Value = leftNetObj.NetworkObjectId;
-            }
-
-            if (temp.TryGetComponent<TowerProjectile>(out TowerProjectile ltp))
-            {
-                leftEyeTowerProjectile = ltp;
-                leftEyeTowerProjectile.SetPointA(leftEye);
-                leftEyeTowerProjectile.SetDamage(damagePerLaser);
-                leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
-            }
-
-
-
-            //right eye
-
-            temp = Instantiate(towerProjectilePrefab, transform.position, transform.rotation);
-
-            if (temp.TryGetComponent<NetworkObject>(out NetworkObject rightNetObj))
-            {
-                rightNetObj.Spawn(destroyWithScene: true);
-                rightProjectileNetworkObjectId.Value = rightNetObj.NetworkObjectId;
-            }
-
-            if (temp.TryGetComponent<TowerProjectile>(out TowerProjectile rtp))
-            {
-                rightEyeTowerProjectile = rtp;
-                rightEyeTowerProjectile.SetPointA(rightEye);
-                rightEyeTowerProjectile.SetDamage(damagePerLaser);
-                rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
-            }
-
             CurrentHealth.Value = MaxHealth.Value;
         }
 
@@ -106,11 +67,51 @@ public class NetworkTower : NetworkBehaviour
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
-
-        TowerTeam.OnValueChanged -= OnTeamValueChanged;
     }
 
+    private void Start()
+    {
+        if (!IsServer)
+            return;
 
+
+        //left eye
+        GameObject temp = Instantiate(towerProjectilePrefab, transform.position, transform.rotation);
+
+        if (temp.TryGetComponent<NetworkObject>(out NetworkObject leftNetObj))
+        {
+            leftNetObj.Spawn(destroyWithScene: true);
+            leftProjectileNetworkObjectId.Value = leftNetObj.NetworkObjectId;
+        }
+
+        if (temp.TryGetComponent<TowerProjectile>(out TowerProjectile ltp))
+        {
+            leftEyeTowerProjectile = ltp;
+            leftEyeTowerProjectile.SetPointA(leftEye);
+            leftEyeTowerProjectile.SetDamage(damagePerLaser);
+            leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
+        }
+
+
+
+        //right eye
+
+        temp = Instantiate(towerProjectilePrefab, transform.position, transform.rotation);
+
+        if (temp.TryGetComponent<NetworkObject>(out NetworkObject rightNetObj))
+        {
+            rightNetObj.Spawn(destroyWithScene: true);
+            rightProjectileNetworkObjectId.Value = rightNetObj.NetworkObjectId;
+        }
+
+        if (temp.TryGetComponent<TowerProjectile>(out TowerProjectile rtp))
+        {
+            rightEyeTowerProjectile = rtp;
+            rightEyeTowerProjectile.SetPointA(rightEye);
+            rightEyeTowerProjectile.SetDamage(damagePerLaser);
+            rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
+        }
+    }
 
 
     private void Update()
@@ -273,20 +274,6 @@ public class NetworkTower : NetworkBehaviour
     private void OnHealthValueChanged(float previousValue, float newValue)
     {
         UpdateHealthBarDisplay();
-    }
-
-    private void OnTeamValueChanged(Team previousValue, Team newValue)
-    {
-        if(leftEyeTowerProjectile != null)
-        {
-            leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
-        }
-
-        if(rightEyeTowerProjectile != null)
-        {
-            rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
-        }
-
     }
 
 

@@ -79,6 +79,22 @@ public class TowerProjectile : NetworkBehaviour
                 shouldFire.Value = false;
             }
         }
+
+
+        NetworkMinion minion = collision.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+
+            if (minion.GetTeam() == team)
+                return;
+
+            if (minion.TakeDamage(towerDamage * Time.deltaTime, null))
+            {
+                shouldFire.Value = false;
+            }
+        }
+
     }
 
 

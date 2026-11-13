@@ -124,6 +124,35 @@ public class NetworkProjectile : NetworkBehaviour
         }
 
 
+        NetworkMinion minion = other.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+
+            NetworkPlayerCharacter shooter = FindShooter();
+
+            if (minion.GetTeam() != shooter.GetPlayerTeam())
+            {
+                //tower is killed
+                if (minion.TakeDamage(damage, shooter))
+                {
+
+                    if (shooter != null)
+                    {
+                        //shooter.AddScore(1);
+                    }
+                }
+
+
+                ApplyDebuffOnHit(other);
+
+                NetworkObject.Despawn();
+            }
+
+        }
+
+
+
         NetworkTower tower = other.GetComponent<NetworkTower>();
 
         if (tower != null)
@@ -150,34 +179,6 @@ public class NetworkProjectile : NetworkBehaviour
             }
 
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-        NetworkMinion enemy = other.GetComponent<NetworkMinion>();
-        if (enemy != null)
-        {
-            bool killedEnemy = true;// enemy.TakeDamage(10);
-            if (killedEnemy)
-            {
-                NetworkPlayerCharacter shooter = FindShooter();
-                if (shooter != null)
-                {
-                    //shooter.AddScore(1);
-                }
-            }
-        }
-
-
     }
 
 

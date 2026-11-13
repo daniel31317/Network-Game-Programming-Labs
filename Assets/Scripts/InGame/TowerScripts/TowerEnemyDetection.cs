@@ -19,6 +19,16 @@ public class TowerEnemyDetection : NetworkBehaviour
                 towerGuardianRef.AddEnemyToList(other.GetComponent<NetworkObject>());
             }
         }
+
+        NetworkMinion minion = other.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != towerGuardianRef.GetTeam())
+            {
+                towerGuardianRef.AddEnemyToList(other.GetComponent<NetworkObject>());
+            }
+        }
     }
 
 
@@ -50,6 +60,18 @@ public class TowerEnemyDetection : NetworkBehaviour
         if (target != null)
         {
             if (target.GetPlayerTeam() != towerGuardianRef.GetTeam())
+            {
+                towerGuardianRef.RemoveEnemyFromList(other.GetComponent<NetworkObject>());
+            }
+        }
+
+
+
+        NetworkMinion minion = other.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != towerGuardianRef.GetTeam())
             {
                 towerGuardianRef.RemoveEnemyFromList(other.GetComponent<NetworkObject>());
             }

@@ -70,6 +70,8 @@ public class MinionWaveManager : NetworkBehaviour
             NetworkObject netObj = minion.GetComponent<NetworkObject>();
 
             netObj.Spawn(destroyWithScene: true);
+
+            minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.BLUE);
         }
 
 
@@ -81,6 +83,8 @@ public class MinionWaveManager : NetworkBehaviour
             NetworkObject netObj = minion.GetComponent<NetworkObject>();
 
             netObj.Spawn(destroyWithScene: true);
+
+            minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.RED);
         }
 
 

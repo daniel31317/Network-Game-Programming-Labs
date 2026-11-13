@@ -26,6 +26,21 @@ public class MinaOneAbility : Ability
 
 
 
+        NetworkMinion minion = collision.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != shooter.GetPlayerTeam())
+            {
+                //always round up
+                int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * minion.GetMissinghealth());
+
+                minion.TakeDamage(abilityDamage + missingHealthDamage, shooter);
+            }
+        }
+
+
+
         NetworkTower tower = collision.GetComponent<NetworkTower>();
 
         if (tower != null)

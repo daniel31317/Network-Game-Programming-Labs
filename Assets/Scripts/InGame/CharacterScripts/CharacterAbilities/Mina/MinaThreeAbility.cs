@@ -54,6 +54,27 @@ public class MinaThreeAbility : Debuff
         }
 
         //tower
+        NetworkMinion minion = GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != shooter.GetPlayerTeam())
+            {
+                minion.TakeDamage(ExtraDamageOnHit, shooter);
+
+                //tower dont give stack
+                if (debuffCompletion >= 100)
+                {
+                    minion.TakeDamage(DamageOnCompletion, shooter);
+                    FinalDebuffApplied = true;
+                }
+
+                return;
+            }
+        }
+
+
+        //tower
         NetworkTower tower = GetComponent<NetworkTower>();
 
         if (tower != null)

@@ -87,6 +87,19 @@ public class Ability : NetworkBehaviour
         }
 
 
+        NetworkMinion minion = collision.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != shooter.GetPlayerTeam())
+            {
+                minion.TakeDamage(abilityDamage, shooter);
+            }
+
+            return true;
+        }
+
+
         NetworkTower tower = collision.GetComponent<NetworkTower>();
 
         if (tower != null)
@@ -117,6 +130,19 @@ public class Ability : NetworkBehaviour
 
                 return true;
             }
+        }
+
+
+        NetworkMinion minion = collision.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != shooter.GetPlayerTeam())
+            {
+                minion.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+            }
+
+            return true;
         }
 
 

@@ -1,6 +1,5 @@
 Melee/Parry System
 Items/Shop
-Waves
 Minion AI
 Teams 1v1/2v2
 Keybind Settings
@@ -15,6 +14,7 @@ lab 9 for bullet id for client projectiles
 Objects not within distance not spawned (Interest Management)
 Change as many variables not to be server
 hitscan bullets
+find shooter object of projectile before hit
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 

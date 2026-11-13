@@ -1,10 +1,26 @@
 using System;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UI;
+using static Definitions;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class NetworkMinion : NetworkBehaviour
 {
+    [Header("Health")]
+    [SerializeField] private NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100.0f);
+    [SerializeField] private NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100.0f);
+    [SerializeField] protected GameObject HealthBar;
+    [SerializeField] protected Image HealthBarVisual;
+    [SerializeField] protected TMP_Text HealthText;
+    protected GameObject healthUICanvas;
+
+    [SerializeField] private float damage;
+    [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
+
+
 
     private NavMeshAgent navMeshAgent;
 
@@ -14,6 +30,25 @@ public class NetworkMinion : NetworkBehaviour
         navMeshAgent = GetComponent<NavMeshAgent>();
     }
 
+
+    public override void OnNetworkSpawn()
+    {
+        CurrentHealth.OnValueChanged += OnHealthValueChanged;
+
+        if (!IsServer)
+            return;
+
+        CurrentHealth.Value = MaxHealth.Value;
+    }
+
+
+    public override void OnNetworkDespawn()
+    {
+        CurrentHealth.OnValueChanged -= OnHealthValueChanged;
+    }
+
+
+
     private void Update()
     {
         if (!IsServer)
@@ -22,6 +57,60 @@ public class NetworkMinion : NetworkBehaviour
         navMeshAgent.destination = Vector3.zero;
         transform.rotation = Quaternion.Euler(Vector3.zero);
 
+    }
+
+    private void OnHealthValueChanged(float previousValue, float newValue)
+    {
+        UpdateHealthBarDisplay();
+    }
+
+    private void UpdateHealthBarDisplay()
+    {
+        int health = Mathf.CeilToInt(CurrentHealth.Value);
+
+        HealthText.text = health.ToString();
+
+        Vector3 newHealthBarScale = new Vector3(CurrentHealth.Value / MaxHealth.Value, 1f, 1f);
+
+        HealthBar.transform.localScale = newHealthBarScale;
+    }
+
+
+    public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
+    {
+        if (!IsServer)
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            NetworkObject.Despawn();
+            return true;
+        }
+        return false;
+    }
+
+
+    public void SetMinionTeam(Team t)
+    {
+        if (!IsServer)
+            return;
+
+        MinionTeam.Value = t;
+    }
+
+
+
+    public Team GetTeam()
+    {
+        return MinionTeam.Value;
+    }
+
+
+    public float GetMissinghealth()
+    {
+        return MaxHealth.Value - CurrentHealth.Value;
     }
 
 
