@@ -31,3 +31,5 @@ buffs
 camps
 doorman - would be really cool if I have the time
 stat page
+
+nav2d mesh https://github.com/h8man/NavMeshPlus
