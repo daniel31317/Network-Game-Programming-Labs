@@ -15,6 +15,7 @@ Objects not within distance not spawned (Interest Management)
 Change as many variables not to be server
 hitscan bullets
 find shooter object of projectile before hit
+look for repetition of code like damaging different things and reduce it
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
