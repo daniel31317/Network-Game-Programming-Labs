@@ -227,15 +227,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
                 healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 movementInverted = true;
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam"); ;
-            }
-            else if (t == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam"); ;
             }
 
 
@@ -251,13 +242,30 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading , false);
 
+
+            if (PlayerTeam.Value == Team.RED)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            }
+            else if (PlayerTeam.Value == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            }
+
+
         }
 
         currentAmmoLocal = CurrentAmmo.Value;
 
         UpdateHealthBarDisplay();
 
-        SetHealthBarAndPlayerNameColour();
+        SetTeamUiColoursAndLayers();
+
+
     }
 
     public override void OnNetworkDespawn()
@@ -285,7 +293,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void OnPlayerTeamChanged(Team previousTeam, Team newTeam)
     {
-        SetHealthBarAndPlayerNameColour();
+        SetTeamUiColoursAndLayers();
         UpdateTowerUI();
     }
 
@@ -303,6 +311,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             unconfirmedClientShots = 0;
         }
         currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
+
+        Debug.Log($"CurrentAmmoLocal {currentAmmoLocal}");
+
         UpdateAmmoUI();
     }
 
@@ -494,9 +505,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 unconfirmedClientShots++;
                 currentAmmoLocal--;
-                UpdateAmmoUI();
-                
+                UpdateAmmoUI();               
             }
+
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
     }
@@ -627,7 +638,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerTeam.Value = newTeam;
     }
 
-    private void SetHealthBarAndPlayerNameColour()
+    private void SetTeamUiColoursAndLayers()
     {
         Color red = new Color32(255, 30, 30, 255);
 
@@ -645,12 +656,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //i still kicking about but check just in case
         if (SpawnerManager.instance != null)
         {
+            //get the team of the current player not the owner
             team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
         }
 
         if(team == Team.RED)
         {
+            //rotate camera if on red team
             healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+            friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+            enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+        }
+        else if(team == Team.BLUE)
+        {
+            friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+            enemyTeamLayer = LayerMask.GetMask("RedTeam");
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
         }
 
 
@@ -795,6 +817,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
 
+        ShootBullet();
     }
 
     protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
@@ -807,6 +830,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         Vector2 direction = spawnRotation * Vector2.up;
 
         playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
+
+        ShootBullet();
     }
 
 
