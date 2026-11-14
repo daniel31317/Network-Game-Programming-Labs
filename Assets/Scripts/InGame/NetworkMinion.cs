@@ -21,13 +21,14 @@ public class NetworkMinion : NetworkBehaviour
     [Header("Gun")]
     [SerializeField] private float damage;
     [SerializeField] private float attackRange = 3.0f;
-    [SerializeField] private float timeBetweenAttacks = 1.5f;
+    [SerializeField] private float minTimeBetweenAttacks = 1.5f;
+    [SerializeField] private float maxTimeBetweenAttacks = 3f;
     [SerializeField] private Transform firePoint;
     private float nextAttackTime;
 
     [Header("Tracking")]
     [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
-    [SerializeField] private float timeBetweenClosestEnemyChecks = 0.1f;
+    [SerializeField] private float timeBetweenClosestEnemyChecks = 0.2f;
     [SerializeField] private Transform minionVisual;
     private Vector2 currentTargetPos;
     private NetworkObject netObj;
@@ -35,6 +36,12 @@ public class NetworkMinion : NetworkBehaviour
     private NavMeshAgent navMeshAgent;
     private HitscanGun gun;
     private LayerMask enemyTeamLayer;
+
+    private bool CanShoot = false;
+
+    [Header("Bullet Trail")]
+    [SerializeField] protected TrailRenderer BulletTrailRenderer;
+    [SerializeField] protected LayerMask BulletTrailLayerMask;
 
 
     private void Awake()
@@ -89,21 +96,64 @@ public class NetworkMinion : NetworkBehaviour
         minionVisual.rotation = Quaternion.Euler(0, 0, angle);
 
 
-        if ((Vector2)transform.position != (Vector2)navMeshAgent.destination)
+        if ((Vector2)transform.position != (Vector2)navMeshAgent.destination || !CanShoot)
             return;
 
         if(Time.time >= nextAttackTime)
         {
             gun.NPCShoot(firePoint.position, firePoint.rotation * Vector2.up, damage, netObj, enemyTeamLayer);
-            nextAttackTime = Time.time + timeBetweenAttacks;
+            nextAttackTime = Time.time + UnityEngine.Random.Range(minTimeBetweenAttacks, maxTimeBetweenAttacks);
+
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+            //everyone
+            SpawnBulletTrailNotEveryoneRpc(hit.point);
         }
     }
 
+
+    [Rpc(SendTo.Everyone)]
+    private void SpawnBulletTrailNotEveryoneRpc(Vector2 hitPoint)
+    {
+        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+        StartCoroutine(SpawnTrail(trail, hitPoint));
+    }
+
+
+
+    //https://www.youtube.com/watch?v=cI3E7_f74MA
+    private IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
+    {
+        float time = 0;
+        Vector3 startPos = trail.transform.position;
+
+        float maxTrailLerpTime = 1.0f;
+
+        while (time < maxTrailLerpTime)
+        {
+            trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
+            time += Time.deltaTime / trail.time;
+
+            yield return null;
+        }
+
+        trail.transform.position = hitPoint;
+    }
+
+
+
     private IEnumerator CheckClosestTarget()
-    {  
+    {
+        //delay so the minion checks are not all at the same time
+        float waitDelay = MinionWaveManager.instance.GetCheckClosestTimeOffset(timeBetweenClosestEnemyChecks);
+
+        yield return new WaitForSeconds(waitDelay);
+
+
         while (IsSpawned && IsServer)
         {
             navMeshAgent.destination = UpdateCurrentTargetPos();
+
+            CanShoot = true;
 
             yield return new WaitForSeconds(timeBetweenClosestEnemyChecks);
         }
@@ -203,11 +253,13 @@ public class NetworkMinion : NetworkBehaviour
         {
             gameObject.layer = LayerMask.NameToLayer("RedTeam");
             enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+            BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
         }
         else if (t == Team.BLUE)
         {
             gameObject.layer = LayerMask.NameToLayer("BlueTeam");
             enemyTeamLayer = LayerMask.GetMask("RedTeam");
+            BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
         }
     }
 

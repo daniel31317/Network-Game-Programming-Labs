@@ -32,6 +32,10 @@ public class MinionWaveManager : NetworkBehaviour
     private List<GameObject> minionTargetsForBlueTeam = new List<GameObject>();
     private List<GameObject> minionTargetsForRedTeam = new List<GameObject>();
 
+    //minions only update the closest target every certain amount fo time we sue this variable to add a little delay between the minion checks
+    //thsi will mean not very minion ends up checking the closest target at the same time every time check is done
+    private float currentInitialDelayBetweenClosestCheck = 0.0f;
+
 
 
     public override void OnNetworkSpawn()
@@ -69,7 +73,10 @@ public class MinionWaveManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        for(int i = 0; i < blueMinionSpawns.Count; i++)
+        //reset to 0 so the delay doesnt keep incrementing
+        currentInitialDelayBetweenClosestCheck = 0.0f;
+
+        for (int i = 0; i < blueMinionSpawns.Count; i++)
         {
             GameObject minion = Instantiate(minionPrefab, blueMinionSpawns[i].position, Quaternion.identity);
 
@@ -197,6 +204,19 @@ public class MinionWaveManager : NetworkBehaviour
         }
     }
 
+
+
+    public float GetCheckClosestTimeOffset(float timeBetweenChecks)
+    {
+        if (!IsServer)
+            return 0.0f;
+
+        //divide the time between checks by 8 which is the number of minions spawned in total on each team
+        currentInitialDelayBetweenClosestCheck += (timeBetweenChecks / 8);
+
+        //return the original value but saves having a different function to incremnet
+        return currentInitialDelayBetweenClosestCheck - (timeBetweenChecks / 8);
+    }
 
 
 
