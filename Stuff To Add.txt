@@ -1,5 +1,4 @@
 Main Priorities:
-Hitscan bullets //https://www.youtube.com/watch?v=cI3E7_f74MA
 Change All Needed Projectiles to Hitscan
 Minion AI
 Spectating
