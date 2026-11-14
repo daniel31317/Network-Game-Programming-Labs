@@ -1,6 +1,4 @@
 Main Priorities:
-Change All Needed Projectiles to Hitscan
-Minion AI
 Spectating
 Handle late joining
 Disconnecting and rejoining
