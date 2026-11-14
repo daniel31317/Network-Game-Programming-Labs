@@ -13,9 +13,10 @@ Velocity of bullets maybe hitscan
 lab 9 for bullet id for client projectiles
 Objects not within distance not spawned (Interest Management)
 Change as many variables not to be server
-hitscan bullets
+hitscan bullets //https://www.youtube.com/watch?v=cI3E7_f74MA
 find shooter object of projectile before hit
 look for repetition of code like damaging different things and reduce it
+object pooling
 
 4 Heroes w 3 abilities and an ult
 Pistol- mina 
