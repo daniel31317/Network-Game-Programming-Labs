@@ -749,6 +749,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void UpdateTowerUI()
     {
+        if (!IsOwner)
+            return;
+
+
         NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
 
         for (int i = 0; i < towers.Length; i++)
