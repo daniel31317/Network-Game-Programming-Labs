@@ -1,11 +1,13 @@
 using UnityEngine;
 using Unity.Netcode;
 using System;
+using static Definitions;
 
-public class PlayerHitscanGun : NetworkBehaviour
+public class HitscanGun : NetworkBehaviour
 {
     private ulong shooterClientId;
     private NetworkPlayerCharacter shooter;
+    private NetworkObject shooterObj;
     private float damage;
     private Type debuffType = null;
 
@@ -23,12 +25,28 @@ public class PlayerHitscanGun : NetworkBehaviour
         RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, layersToHit);
         if (hit.collider != null)
         {
-            ApplyDamageToGameObject(hit.transform.gameObject);
+            ApplyDamageFromPlayerToGameObject(hit.transform.gameObject);
         }
     }
 
 
-    private void ApplyDamageToGameObject(GameObject hitObject)
+    public void NPCShoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkObject shooter, LayerMask layersToHit)
+    {
+        if (!IsServer)
+            return;
+
+        this.shooterObj = shooter;
+        damage = bulletDamage;
+
+        RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, layersToHit);
+        if (hit.collider != null)
+        {
+            ApplyDamageFromMinionToGameObject(hit.transform.gameObject);
+        }
+    }
+
+
+    private void ApplyDamageFromPlayerToGameObject(GameObject hitObject)
     {
         if (!IsServer)
             return;
@@ -111,6 +129,90 @@ public class PlayerHitscanGun : NetworkBehaviour
                 return;
             }
 
+        }
+    }
+
+
+    private void ApplyDamageFromMinionToGameObject(GameObject hitObject)
+    {
+        if (!IsServer)
+            return;
+
+
+
+
+        Team npcTeam = Team.SPECTATOR; 
+        
+        if(shooterObj.TryGetComponent<NetworkMinion>(out NetworkMinion nm))
+        {
+            npcTeam = nm.GetTeam();
+        }
+        
+
+
+        //players
+        NetworkPlayerCharacter target = hitObject.GetComponent<NetworkPlayerCharacter>();
+
+        if (target != null)
+        {
+            if (target.GetPlayerTeam() != npcTeam)
+            {
+                //target is killed
+                if (target.TakeDamage(damage, shooterObj))
+                {
+
+                    if (shooterObj != null)
+                    {
+                        //shooter.AddScore(1);
+                    }
+                }
+
+                return;
+            }
+            
+        }
+
+
+        NetworkMinion minion = hitObject.GetComponent<NetworkMinion>();
+
+        if (minion != null)
+        {
+            if (minion.GetTeam() != npcTeam)
+            {
+                //tower is killed
+                if (minion.TakeDamage(damage, shooterObj))
+                {
+
+                    if (shooterObj != null)
+                    {
+                        //shooter.AddScore(1);
+                    }
+                }
+
+                return;
+            }
+
+        }
+
+
+
+        NetworkTower tower = hitObject.GetComponent<NetworkTower>();
+
+        if (tower != null)
+        {
+            if (tower.GetTeam() != npcTeam)
+            {
+                //tower is killed
+                if (tower.TakeDamage(damage, shooterObj))
+                {
+                    if (shooterObj != null)
+                    {
+                        //shooter.AddScore(1);
+                    }
+                }
+
+                return;
+            }
         }
     }
 

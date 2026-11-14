@@ -14,11 +14,17 @@ public class TowerProjectile : NetworkBehaviour
     private NetworkVariable<bool> shouldFire = new NetworkVariable<bool>(false);
     private SpriteRenderer sr;
     private Collider2D col2d;
+    private NetworkObject netObj;
 
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         col2d = GetComponent<Collider2D>();
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        netObj = GetComponent<NetworkObject>();
     }
 
 
@@ -74,7 +80,7 @@ public class TowerProjectile : NetworkBehaviour
             if(target.GetPlayerTeam() == team)
                 return;
             
-            if(target.TakeDamage(towerDamage * Time.deltaTime, GetComponent<NetworkObject>()))
+            if(target.TakeDamage(towerDamage * Time.deltaTime, netObj))
             {
                 shouldFire.Value = false;
             }
@@ -89,7 +95,7 @@ public class TowerProjectile : NetworkBehaviour
             if (minion.GetTeam() == team)
                 return;
 
-            if (minion.TakeDamage(towerDamage * Time.deltaTime, null))
+            if (minion.TakeDamage(towerDamage * Time.deltaTime, netObj))
             {
                 shouldFire.Value = false;
             }

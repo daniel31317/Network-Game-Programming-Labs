@@ -86,7 +86,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected TMP_Text remainingAmmoTxt;
     protected TMP_Text maxAmmoTxt;
     protected GameObject ammoUIObject;
-    protected PlayerHitscanGun playerHitscanGun;
+    protected HitscanGun playerHitscanGun;
     [SerializeField] protected TrailRenderer BulletTrailRenderer;
     [SerializeField] protected LayerMask BulletTrailLayerMask;
 
@@ -179,7 +179,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ammoUIObject = ap.gameObject;
         reloadCircleImage = ap.reloadImage;
 
-        playerHitscanGun = GetComponent<PlayerHitscanGun>();
+        playerHitscanGun = GetComponent<HitscanGun>();
     }
 
 

@@ -72,6 +72,7 @@ Transform:
   - {fileID: 1354031436184530667}
   - {fileID: 8870037961883403645}
   - {fileID: 4422448027943332931}
+  - {fileID: 8942338983524186845}
   m_Father: {fileID: 6761369487923086252}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7542021700928943452
@@ -157,7 +158,7 @@ MonoBehaviour:
   RotationMaxInterpolationTime: 0.1
   ScaleLerpSmoothing: 1
   ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 1
+  AuthorityMode: 0
   TickSyncChildren: 0
   UseUnreliableDeltas: 0
   SyncPositionX: 0
@@ -384,6 +385,37 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &3576576802165651337
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8942338983524186845}
+  m_Layer: 0
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8942338983524186845
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3576576802165651337}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.75, z: -0.01}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5553823181890170055}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4238029503722265699
 GameObject:
   m_ObjectHideFlags: 0
@@ -896,6 +928,7 @@ GameObject:
   - component: {fileID: 5995174721301702527}
   - component: {fileID: 2225190290038663496}
   - component: {fileID: 4969152632251121726}
+  - component: {fileID: -8388477601571119326}
   m_Layer: 0
   m_Name: Minion
   m_TagString: Untagged
@@ -1099,14 +1132,17 @@ MonoBehaviour:
   HealthBar: {fileID: 959779710170552570}
   HealthBarVisual: {fileID: 4033935833086137889}
   HealthText: {fileID: 6009202857643525124}
-  damage: 0
+  damage: 10
+  attackRange: 3
+  timeBetweenAttacks: 1.5
+  firePoint: {fileID: 8942338983524186845}
   MinionTeam:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
-  attackRange: 3
   timeBetweenClosestEnemyChecks: 0.1
+  minionVisual: {fileID: 5553823181890170055}
 --- !u!195 &4969152632251121726
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -1129,6 +1165,19 @@ NavMeshAgent:
   m_BaseOffset: 0.5
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &-8388477601571119326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7754930486682931354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb23004e1da6a3f419b8408812e1f01b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitscanGun
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &7792777002303552315
 GameObject:
   m_ObjectHideFlags: 0

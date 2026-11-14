@@ -18,22 +18,31 @@ public class NetworkMinion : NetworkBehaviour
     [SerializeField] protected TMP_Text HealthText;
     protected GameObject healthUICanvas;
 
-    [Header("Stats")]
+    [Header("Gun")]
     [SerializeField] private float damage;
-    [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
     [SerializeField] private float attackRange = 3.0f;
+    [SerializeField] private float timeBetweenAttacks = 1.5f;
+    [SerializeField] private Transform firePoint;
+    private float nextAttackTime;
+
+    [Header("Tracking")]
+    [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
     [SerializeField] private float timeBetweenClosestEnemyChecks = 0.1f;
-
+    [SerializeField] private Transform minionVisual;
+    private Vector2 currentTargetPos;
+    private NetworkObject netObj;
     private bool isAlive = true;
-
-
     private NavMeshAgent navMeshAgent;
+    private HitscanGun gun;
+    private LayerMask enemyTeamLayer;
 
 
     private void Awake()
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
         navMeshAgent.updateRotation = false;
+
+        gun = GetComponent<HitscanGun>();
     }
 
 
@@ -44,6 +53,8 @@ public class NetworkMinion : NetworkBehaviour
 
         if (!IsServer)
             return;
+
+        netObj = GetComponent<NetworkObject>();
 
         //set them to spectator by default so that the team OnValueChanged is hit and actually updates ui
         SetMinionTeam(Team.SPECTATOR);
@@ -63,7 +74,29 @@ public class NetworkMinion : NetworkBehaviour
 
     private void Update()
     {
+        //nav mesh makes it rotate -90 on the x axis so dont do that
         transform.rotation = Quaternion.Euler(Vector3.zero);
+
+        if (!IsServer)
+        {
+            return;
+        }
+
+        Vector2 direction = currentTargetPos - (Vector2)transform.position;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+
+        minionVisual.rotation = Quaternion.Euler(0, 0, angle);
+
+
+        if ((Vector2)transform.position != (Vector2)navMeshAgent.destination)
+            return;
+
+        if(Time.time >= nextAttackTime)
+        {
+            gun.NPCShoot(firePoint.position, firePoint.rotation * Vector2.up, damage, netObj, enemyTeamLayer);
+            nextAttackTime = Time.time + timeBetweenAttacks;
+        }
     }
 
     private IEnumerator CheckClosestTarget()
@@ -78,7 +111,7 @@ public class NetworkMinion : NetworkBehaviour
 
     private Vector3 UpdateCurrentTargetPos()
     {
-        Vector2 currentTargetPos = MinionWaveManager.instance.GetClosestObjectToMinion(MinionTeam.Value, transform);
+        currentTargetPos = MinionWaveManager.instance.GetClosestObjectToMinion(MinionTeam.Value, transform);
 
         return GetClosestPointOnCircleAroundPosition(currentTargetPos);
     }
@@ -128,10 +161,30 @@ public class NetworkMinion : NetworkBehaviour
 
         if (CurrentHealth.Value == 0)
         {
-            isAlive = true;
+            isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
             NetworkObject.Despawn();
+            return true;
+        }
+        return false;
+    }
+
+
+    public bool TakeDamage(float damage, NetworkObject shooter)
+    {
+        if (!IsServer || !isAlive || !IsSpawned)
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            isAlive = false;
+            MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
+            StopAllCoroutines();
+            NetworkObject.Despawn();
+
             return true;
         }
         return false;
@@ -149,10 +202,12 @@ public class NetworkMinion : NetworkBehaviour
         if (t == Team.RED)
         {
             gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            enemyTeamLayer = LayerMask.GetMask("BlueTeam");
         }
         else if (t == Team.BLUE)
         {
             gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            enemyTeamLayer = LayerMask.GetMask("RedTeam");
         }
     }
 

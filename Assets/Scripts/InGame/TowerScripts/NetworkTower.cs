@@ -139,13 +139,8 @@ public class NetworkTower : NetworkBehaviour
                 return;
             }
         }
-        
-        //only rotate viusal on client
-        if(!IsServer && !IsClient)
-        {
-            return;
-        }
 
+        
 
         if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(currentTargetEnemyId.Value, out NetworkObject targetObject))
         {
@@ -241,6 +236,26 @@ public class NetworkTower : NetworkBehaviour
     }
 
 
+    public bool TakeDamage(float damage, NetworkObject shooter)
+    {
+        if (!IsServer || !isAlive || !IsSpawned)
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            isAlive = false;
+            MinionWaveManager.instance.RemoveObjectFromTargetList(TowerTeam.Value, gameObject);
+            StopAllCoroutines();
+            NetworkObject.Despawn();
+
+            return true;
+        }
+        return false;
+    }
+
+
 
     private void UpdateHealthBarDisplay()
     {
@@ -303,6 +318,7 @@ public class NetworkTower : NetworkBehaviour
         if (newTeam == Team.RED)
         {
             gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            towerVisual.Rotate(new Vector3(0, 0, 180));
         }
         else if (newTeam == Team.BLUE)
         {
