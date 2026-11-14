@@ -59,10 +59,6 @@ public class NetworkMinion : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsServer)
-            return;
-
-
         transform.rotation = Quaternion.Euler(Vector3.zero);
     }
 
@@ -97,8 +93,6 @@ public class NetworkMinion : NetworkBehaviour
 
 
         Vector3 result = currentTargetPos + direction / direction.magnitude * attackRange;
-
-        result.z = 1;
 
         return result;
     }
