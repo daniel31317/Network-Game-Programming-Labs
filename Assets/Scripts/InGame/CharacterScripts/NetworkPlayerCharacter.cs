@@ -86,6 +86,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected TMP_Text maxAmmoTxt;
     protected GameObject ammoUIObject;
     protected PlayerHitscanGun playerHitscanGun;
+    [SerializeField] protected TrailRenderer BulletTrailRenderer;
+    [SerializeField] protected LayerMask BulletTrailLayerMask;
+
     protected int unconfirmedClientShots = 0;
 
 
@@ -507,9 +510,47 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 UpdateAmmoUI();               
             }
 
+            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+            //local (no delay)
+            StartCoroutine(SpawnTrail(trail, hit.point));
+            //everyone else
+            SpawnBulletTrailNotOwnerRpc(hit.point);
+
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
     }
+
+
+    [Rpc(SendTo.NotOwner)]
+    private void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
+    {
+        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+        StartCoroutine(SpawnTrail(trail, hitPoint));
+    }
+
+
+
+    //https://www.youtube.com/watch?v=cI3E7_f74MA
+    private IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
+    {
+        float time = 0;
+        Vector3 startPos = trail.transform.position;
+
+        float maxTrailLerpTime = 1.0f;
+
+        while(time < maxTrailLerpTime)
+        {
+            trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
+            time += Time.deltaTime / trail.time;
+
+            yield return null;
+        }
+
+        trail.transform.position = hitPoint;
+    }
+
 
 
     private void HandleZiplineInput()
