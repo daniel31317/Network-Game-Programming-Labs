@@ -692,7 +692,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         Team team = Team.SPECTATOR;
-        
+
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
         if (SpawnerManager.instance != null)
@@ -701,13 +701,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
         }
 
+        if (team == Team.RED)
+        {
+            Debug.Log("Ran");
+            healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+        }
 
-        if(IsServer)
+
+        if (IsServer)
         {
             if (PlayerTeam.Value == Team.RED)
             {
                 //rotate camera if on red team
-                healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 friendlyTeamLayer = LayerMask.GetMask("RedTeam");
                 enemyTeamLayer = LayerMask.GetMask("BlueTeam");
                 gameObject.layer = LayerMask.NameToLayer("RedTeam");
