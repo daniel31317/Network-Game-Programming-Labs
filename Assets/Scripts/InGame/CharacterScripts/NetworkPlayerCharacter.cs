@@ -310,9 +310,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             unconfirmedClientShots = 0;
         }
-        currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
 
-        Debug.Log($"CurrentAmmoLocal {currentAmmoLocal}");
+        currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
 
         UpdateAmmoUI();
     }
@@ -660,20 +659,25 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
         }
 
-        if(team == Team.RED)
+
+        if(IsServer)
         {
-            //rotate camera if on red team
-            healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
-            friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-            enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            if (PlayerTeam.Value == Team.RED)
+            {
+                //rotate camera if on red team
+                healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            }
+            else if (PlayerTeam.Value == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            }
         }
-        else if(team == Team.BLUE)
-        {
-            friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-            enemyTeamLayer = LayerMask.GetMask("RedTeam");
-            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
-        }
+
 
 
         if (team == PlayerTeam.Value)

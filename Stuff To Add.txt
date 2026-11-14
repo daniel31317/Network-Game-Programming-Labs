@@ -4,6 +4,7 @@ Change All Needed Projectiles to Hitscan
 Minion AI
 Spectating
 Handle late joining
+Disconnecting and rejoining
 Objects not within distance not spawned (Interest Management)
 Object pooling
 Online Multiplayer
