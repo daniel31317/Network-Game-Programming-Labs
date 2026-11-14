@@ -1,23 +1,24 @@
 Main Priorities:
 Hitscan bullets //https://www.youtube.com/watch?v=cI3E7_f74MA
 Minion AI
-Online Multiplayer
-Handle late joining
 Spectating
+Handle late joining
 Objects not within distance not spawned (Interest Management)
 Object pooling
+Online Multiplayer
 Voice chat
 
 
+
 Nice Extra Additions:
-Melee/Parry System
-Items/Shop
 Teams 1v1/2v2
-Keybind Settings
-Tower Backdoor protection
-Bullet Damage Drop Off
+Items/Shop
+Melee/Parry System
 Line of sight black overlay 
+Bullet Damage Drop Off
 Camps
+Tower Backdoor protection
+Keybind Settings
 Stat page
 
 
