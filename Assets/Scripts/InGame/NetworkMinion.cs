@@ -146,6 +146,16 @@ public class NetworkMinion : NetworkBehaviour
             return;
 
         MinionTeam.Value = t;
+
+        //only layers matter on server
+        if (t == Team.RED)
+        {
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+        }
+        else if (t == Team.BLUE)
+        {
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+        }
     }
 
 

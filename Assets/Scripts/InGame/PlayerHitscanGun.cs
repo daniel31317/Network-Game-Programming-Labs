@@ -4,14 +4,12 @@ using System;
 
 public class PlayerHitscanGun : NetworkBehaviour
 {
-    [SerializeField] protected LayerMask bulletHitLayers;
-
     private ulong shooterClientId;
     private NetworkPlayerCharacter shooter;
     private float damage;
     private Type debuffType = null;
 
-    public void Shoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkPlayerCharacter shooter, ulong shooterClientId, Type debuff = null)
+    public void Shoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkPlayerCharacter shooter, ulong shooterClientId, LayerMask layersToHit, Type debuff = null)
     {
         if (!IsServer)
             return;
@@ -21,7 +19,8 @@ public class PlayerHitscanGun : NetworkBehaviour
         damage = bulletDamage;
         debuffType = debuff;
 
-        RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, bulletHitLayers);
+        //https://www.youtube.com/watch?v=cI3E7_f74MA based on this but for 2d
+        RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, layersToHit);
         if (hit.collider != null)
         {
             ApplyDamageToGameObject(hit.transform.gameObject);

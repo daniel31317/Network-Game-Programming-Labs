@@ -298,6 +298,16 @@ public class NetworkTower : NetworkBehaviour
             return;
 
         TowerTeam.Value = newTeam;
+
+        //only layers matter on server
+        if (newTeam == Team.RED)
+        {
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+        }
+        else if (newTeam == Team.BLUE)
+        {
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+        }
     }
 
     public Team GetTeam()

@@ -140,6 +140,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Tracking")]
     [SerializeField] bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
+    private LayerMask friendlyTeamLayer;
+    private LayerMask enemyTeamLayer;
 
 
     [Header("Respawn")]
@@ -225,7 +227,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
                 healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 movementInverted = true;
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam"); ;
             }
+            else if (t == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam"); ;
+            }
+
+
         }
 
         if (IsServer)
@@ -780,7 +793,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId);
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
 
     }
 
@@ -793,7 +806,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId);
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
     }
 
 

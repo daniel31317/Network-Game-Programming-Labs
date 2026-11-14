@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3106359885361551734}
   - component: {fileID: 6035496839988984223}
   - component: {fileID: 5571219150352643769}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: HealthBorderBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 4411651860927465507}
   - component: {fileID: 6254383946698672422}
   - component: {fileID: 36139304211296354}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: TowerNameText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -222,7 +222,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2265992555395632010}
   - component: {fileID: 6514204279947753302}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Eye 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -314,7 +314,7 @@ GameObject:
   - component: {fileID: 4318383301309063980}
   - component: {fileID: 3555195893818121153}
   - component: {fileID: 1267985287143575802}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: HealthText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -449,7 +449,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8120687405309112608}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: HealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -486,7 +486,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6090743451661217740}
   - component: {fileID: 2977401539304654368}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -577,7 +577,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3535279015928029410}
   - component: {fileID: 4637468954981946533}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Eye
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -670,7 +670,7 @@ GameObject:
   - component: {fileID: 6072352264106117283}
   - component: {fileID: 3046979011023762811}
   - component: {fileID: 2899895316770171481}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -771,7 +771,7 @@ GameObject:
   m_Component:
   - component: {fileID: 66575324772694170}
   - component: {fileID: 4194622716700743483}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Beak
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -863,7 +863,7 @@ GameObject:
   - component: {fileID: 629229870984668483}
   - component: {fileID: 5006756635832746593}
   - component: {fileID: 7999593887839952954}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: EnemyDetectionZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -945,7 +945,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5614328437205366551}
   - component: {fileID: 1776438018194141047}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Beak Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1035,7 +1035,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7922509152983429788}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: HealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1076,7 +1076,7 @@ GameObject:
   - component: {fileID: 3771509123549681931}
   - component: {fileID: 8432567143163199924}
   - component: {fileID: 1493205683044939701}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: VisualHealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1151,7 +1151,7 @@ GameObject:
   - component: {fileID: 8339549654091530825}
   - component: {fileID: 4489830304292146832}
   - component: {fileID: 3958707824558289559}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: HealthBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1229,7 +1229,7 @@ GameObject:
   - component: {fileID: 5829305818801496809}
   - component: {fileID: 5649974057883950915}
   - component: {fileID: 6222193066461176783}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Walker
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -1424,7 +1424,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5500464862879228667}
   - component: {fileID: 1108433193198280843}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
