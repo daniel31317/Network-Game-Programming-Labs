@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using Unity.Collections;
@@ -831,7 +832,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    protected void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         if(IsGunHitscan)
         {
@@ -842,7 +843,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    protected void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
     {
         if (IsGunHitscan)
         {
@@ -853,19 +854,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return;
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
 
         ShootBullet();
     }
 
-    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return;
@@ -874,13 +875,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer);
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
 
         ShootBullet();
     }
 
 
-    protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
@@ -889,13 +890,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
 
         return projectile;
     }
 
-    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
@@ -905,6 +907,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
 

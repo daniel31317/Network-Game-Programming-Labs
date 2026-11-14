@@ -54,7 +54,6 @@ public class SevenCharacter : NetworkPlayerCharacter
                 unconfirmedClientShots++;
                 currentAmmoLocal--;
                 UpdateAmmoUI();
-                Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
             }
 
             //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval

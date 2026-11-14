@@ -49,19 +49,15 @@ public class MinaCharacter : NetworkPlayerCharacter
 
 
     //ability 3 is a passive for gun
-    protected override NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    [Rpc(SendTo.Server)]
+    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        NetworkObject projectile = base.FireProjectileWeapon(spawnPosition, spawnRotation);
-
-        if (projectile != null)
+        if (IsGunHitscan)
         {
-            if(projectile.TryGetComponent<NetworkProjectile>(out NetworkProjectile np))
-            {
-                np.ApplyDebuff(typeof(MinaThreeAbility));
-            }
+            FireHitscanWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));
+            return;
         }
-            
-        return projectile;
+        FireProjectileWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));
     }
 
 
