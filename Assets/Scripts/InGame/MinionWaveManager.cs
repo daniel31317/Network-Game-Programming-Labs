@@ -25,8 +25,10 @@ public class MinionWaveManager : NetworkBehaviour
     [SerializeField] private GameObject minionPrefab;
     [SerializeField] private List<Transform> blueMinionSpawns;
     [SerializeField] private List<Transform> redMinionSpawns;
+
     [Header("Wave Settings")]
     [SerializeField] private float timeBetweenWaves = 30.0f;
+    [SerializeField] private List<float> minionAttackRanges = new List<float>();
     private bool shouldSpawnWaves = false;
 
     private List<GameObject> minionTargetsForBlueTeam = new List<GameObject>();
@@ -84,7 +86,10 @@ public class MinionWaveManager : NetworkBehaviour
 
             netObj.Spawn(destroyWithScene: true);
 
-            minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.BLUE);
+            NetworkMinion nm = minion.GetComponent<NetworkMinion>();
+
+            nm.SetMinionTeam(Team.BLUE);
+            nm.SetAttackRange(minionAttackRanges[i]);
 
             minionTargetsForRedTeam.Add(minion);
         }
@@ -99,7 +104,11 @@ public class MinionWaveManager : NetworkBehaviour
 
             netObj.Spawn(destroyWithScene: true);
 
-            minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.RED);
+            NetworkMinion nm = minion.GetComponent<NetworkMinion>();
+
+            nm.SetMinionTeam(Team.RED);
+            //reverse for red so its interesting
+            nm.SetAttackRange(minionAttackRanges[3 - i]);
 
             minionTargetsForBlueTeam.Add(minion);
         }

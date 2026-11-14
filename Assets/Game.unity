@@ -10199,6 +10199,11 @@ MonoBehaviour:
   - {fileID: 1915524219}
   - {fileID: 1659048861}
   timeBetweenWaves: 30
+  minionAttackRanges:
+  - 3
+  - 1
+  - 4
+  - 2
 --- !u!1 &1201273204
 GameObject:
   m_ObjectHideFlags: 0

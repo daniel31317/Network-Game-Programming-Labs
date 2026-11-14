@@ -21,8 +21,7 @@ public class NetworkMinion : NetworkBehaviour
     [Header("Gun")]
     [SerializeField] private float damage;
     [SerializeField] private float attackRange = 3.0f;
-    [SerializeField] private float minTimeBetweenAttacks = 1.5f;
-    [SerializeField] private float maxTimeBetweenAttacks = 3f;
+    [SerializeField] private float timeBetweenAttacks = 1.5f;
     [SerializeField] private Transform firePoint;
     private float nextAttackTime;
 
@@ -68,6 +67,8 @@ public class NetworkMinion : NetworkBehaviour
 
         StartCoroutine(CheckClosestTarget());
 
+        nextAttackTime = Time.time + timeBetweenAttacks;
+
         CurrentHealth.Value = MaxHealth.Value;
     }
 
@@ -102,7 +103,7 @@ public class NetworkMinion : NetworkBehaviour
         if(Time.time >= nextAttackTime)
         {
             gun.NPCShoot(firePoint.position, firePoint.rotation * Vector2.up, damage, netObj, enemyTeamLayer);
-            nextAttackTime = Time.time + UnityEngine.Random.Range(minTimeBetweenAttacks, maxTimeBetweenAttacks);
+            nextAttackTime = Time.time + timeBetweenAttacks;
 
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
             //everyone
@@ -178,8 +179,16 @@ public class NetworkMinion : NetworkBehaviour
             return new Vector3(currentTargetPos.x, currentTargetPos.y, 1);
         }
 
+        float distanceToTarget = Vector2.Distance((Vector2)transform.position, currentTargetPos);
 
-        Vector3 result = currentTargetPos + direction / direction.magnitude * attackRange;
+        //if we are further away then the distance should be the attack range
+        //this also means if a minion gets closer in our attackr ange that minion doesnt infinitely back up
+        if(distanceToTarget >= attackRange)
+        {
+            distanceToTarget = attackRange;
+        }
+
+        Vector3 result = currentTargetPos + direction / direction.magnitude * distanceToTarget;
 
         return result;
     }
@@ -287,6 +296,13 @@ public class NetworkMinion : NetworkBehaviour
         }
     }
 
+    public void SetAttackRange(float attackR)
+    {
+        if (!IsServer)
+            return;
+
+        attackRange = attackR;
+    }
 
 
     public Team GetTeam()
