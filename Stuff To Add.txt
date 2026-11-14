@@ -1,37 +1,30 @@
+Main Priorities:
+Hitscan bullets //https://www.youtube.com/watch?v=cI3E7_f74MA
+Minion AI
+Online Multiplayer
+Handle late joining
+Spectating
+Objects not within distance not spawned (Interest Management)
+Object pooling
+Voice chat
+
+
+Nice Extra Additions:
 Melee/Parry System
 Items/Shop
-Minion AI
 Teams 1v1/2v2
 Keybind Settings
-Good networking practice
-Make it playable online so main menu with join and stuff
-backdoor protection
-handle late joining
-Bullets hitting spectators potential issue
+Tower Backdoor protection
 Bullet Damage Drop Off
-Velocity of bullets maybe hitscan
-lab 9 for bullet id for client projectiles
-Objects not within distance not spawned (Interest Management)
+Line of sight black overlay 
+Camps
+Stat page
+
+
+Notes:
+Good networking practice
+Bullets hitting spectators potential issue
 Change as many variables not to be server
-hitscan bullets //https://www.youtube.com/watch?v=cI3E7_f74MA
-find shooter object of projectile before hit
-look for repetition of code like damaging different things and reduce it
-object pooling
-
-4 Heroes w 3 abilities and an ult
-Pistol- mina 
-Shotgun - Abrahams
-Smg - Haze
-Burst Rifle - Seven
-
-
-
-Maybe if I have time
-Line of sight thing where you can only see what you can see
-buffs 
-camps
-doorman - would be really cool if I have the time
-stat page
-voice chat
-
+Find shooter object of projectile before hit
+Look for repetition of code like damaging different things and reduce it
 nav2d mesh https://github.com/h8man/NavMeshPlus
