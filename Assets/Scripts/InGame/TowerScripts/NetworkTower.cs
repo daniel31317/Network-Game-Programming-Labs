@@ -39,6 +39,7 @@ public class NetworkTower : NetworkBehaviour
     [SerializeField] private NetworkVariable<Team> TowerTeam = new NetworkVariable<Team>();
     [SerializeField] private NetworkVariable<ulong> currentTargetEnemyId = new NetworkVariable<ulong>();
     [SerializeField] private List<NetworkObject> enemiesInRange = new List<NetworkObject>();
+    private bool isAlive = true;
 
     [Header("Projectile Network Id's")]
     [SerializeField] private NetworkVariable<ulong> leftProjectileNetworkObjectId = new NetworkVariable<ulong>();
@@ -223,7 +224,7 @@ public class NetworkTower : NetworkBehaviour
 
     public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
     {
-        if (!IsServer)
+        if (!IsServer || !isAlive || !IsSpawned)
             return false;
 
         //damage scaling over time in here
@@ -231,6 +232,8 @@ public class NetworkTower : NetworkBehaviour
 
         if (CurrentHealth.Value == 0)
         {
+            isAlive = false;
+            MinionWaveManager.instance.RemoveObjectFromTargetList(TowerTeam.Value, gameObject);
             //give money and rewards update
             return true;
         }

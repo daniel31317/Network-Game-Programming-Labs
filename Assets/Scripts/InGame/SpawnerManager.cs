@@ -127,6 +127,10 @@ public class SpawnerManager : NetworkBehaviour
         {
             rtg.SetTeam(Team.RED);
         }
+
+
+        MinionWaveManager.instance.AddGameObjectToTargetList(Team.BLUE, blueTower);
+        MinionWaveManager.instance.AddGameObjectToTargetList(Team.RED, redTower);
     }
 
     

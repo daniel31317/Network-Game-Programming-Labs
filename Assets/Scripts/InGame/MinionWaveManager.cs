@@ -29,6 +29,9 @@ public class MinionWaveManager : NetworkBehaviour
     [SerializeField] private float timeBetweenWaves = 30.0f;
     private bool shouldSpawnWaves = false;
 
+    private List<GameObject> minionTargetsForBlueTeam = new List<GameObject>();
+    private List<GameObject> minionTargetsForRedTeam = new List<GameObject>();
+
 
 
     public override void OnNetworkSpawn()
@@ -72,6 +75,8 @@ public class MinionWaveManager : NetworkBehaviour
             netObj.Spawn(destroyWithScene: true);
 
             minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.BLUE);
+
+            minionTargetsForRedTeam.Add(minion);
         }
 
 
@@ -85,10 +90,112 @@ public class MinionWaveManager : NetworkBehaviour
             netObj.Spawn(destroyWithScene: true);
 
             minion.GetComponent<NetworkMinion>().SetMinionTeam(Team.RED);
+
+            minionTargetsForBlueTeam.Add(minion);
         }
 
 
     }
+
+
+
+
+    public void AddGameObjectToTargetList(Team team, GameObject obj)
+    {
+        if (!IsServer)
+            return;
+
+        if (team == Team.BLUE)
+        {
+            minionTargetsForRedTeam.Add(obj);
+        }
+        else if (team == Team.RED)
+        {
+            minionTargetsForBlueTeam.Add(obj);
+        }
+    }
+
+
+
+    public Vector2 GetClosestObjectToMinion(Team minionTeam, Transform minion)
+    {
+        if (!IsServer)
+            return Vector2.zero;
+
+
+        if(minionTeam == Team.BLUE)
+        {
+            float closestDistance = float.MaxValue;
+            Vector2 closestTarget = Vector2.zero;
+
+            Vector2 minPos = (Vector2)minion.transform.position;
+
+            for (int i = 0; i < minionTargetsForBlueTeam.Count; i++)
+            {
+                Vector2 objPos = (Vector2)minionTargetsForBlueTeam[i].transform.position;
+
+                float distanceSqr = Vector2.SqrMagnitude(objPos - minPos);
+
+                if (distanceSqr < closestDistance)
+                {
+                    closestTarget = objPos;
+                    closestDistance = distanceSqr;
+                }
+            }
+
+
+            return closestTarget;
+        }
+        else if(minionTeam == Team.RED)
+        {
+            float closestDistance = float.MaxValue;
+            Vector2 closestTarget = Vector2.zero;
+
+            Vector2 minPos = (Vector2)minion.transform.position;
+
+            for (int i = 0; i < minionTargetsForRedTeam.Count; i++)
+            {
+                Vector2 objPos = (Vector2)minionTargetsForRedTeam[i].transform.position;
+
+                float distanceSqr = Vector2.SqrMagnitude(objPos - minPos);
+
+                if (distanceSqr < closestDistance)
+                {
+                    closestTarget = objPos;
+                    closestDistance = distanceSqr;
+                }
+            }
+
+
+            return closestTarget; 
+        }
+
+
+        return Vector2.zero;
+    }
+
+
+
+
+
+    public void RemoveObjectFromTargetList(Team objTeam, GameObject obj)
+    {
+        if (!IsServer)
+            return;
+
+
+        if(objTeam == Team.BLUE)
+        {
+            minionTargetsForRedTeam.Remove(obj);
+        }
+        else if(objTeam == Team.RED)
+        {
+            minionTargetsForBlueTeam.Remove(obj);
+        }
+    }
+
+
+
 
 
 }

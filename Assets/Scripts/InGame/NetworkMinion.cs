@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -17,9 +18,13 @@ public class NetworkMinion : NetworkBehaviour
     [SerializeField] protected TMP_Text HealthText;
     protected GameObject healthUICanvas;
 
+    [Header("Stats")]
     [SerializeField] private float damage;
     [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
+    [SerializeField] private float attackRange = 3.0f;
+    [SerializeField] private float timeBetweenClosestEnemyChecks = 0.1f;
 
+    private bool isAlive = true;
 
 
     private NavMeshAgent navMeshAgent;
@@ -28,6 +33,7 @@ public class NetworkMinion : NetworkBehaviour
     private void Awake()
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
+        navMeshAgent.updateRotation = false;
     }
 
 
@@ -38,8 +44,12 @@ public class NetworkMinion : NetworkBehaviour
         if (!IsServer)
             return;
 
+
+        StartCoroutine(CheckClosestTarget());
+
         CurrentHealth.Value = MaxHealth.Value;
     }
+
 
 
     public override void OnNetworkDespawn()
@@ -47,17 +57,52 @@ public class NetworkMinion : NetworkBehaviour
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
     }
 
-
-
     private void Update()
     {
         if (!IsServer)
             return;
 
-        navMeshAgent.destination = Vector3.zero;
-        transform.rotation = Quaternion.Euler(Vector3.zero);
 
+        transform.rotation = Quaternion.Euler(Vector3.zero);
     }
+
+    private IEnumerator CheckClosestTarget()
+    {  
+        while (IsSpawned && IsServer)
+        {
+            navMeshAgent.destination = UpdateCurrentTargetPos();
+
+            yield return new WaitForSeconds(timeBetweenClosestEnemyChecks);
+        }
+    }
+
+    private Vector3 UpdateCurrentTargetPos()
+    {
+        Vector2 currentTargetPos = MinionWaveManager.instance.GetClosestObjectToMinion(MinionTeam.Value, transform);
+
+        return GetClosestPointOnCircleAroundPosition(currentTargetPos);
+    }
+
+
+    //https://stackoverflow.com/questions/300871/best-way-to-find-a-point-on-a-circle-closest-to-a-given-point
+    //intersection of line with circle equation
+    private Vector3 GetClosestPointOnCircleAroundPosition(Vector2 currentTargetPos)
+    {
+        Vector2 direction = (Vector2)transform.position - currentTargetPos;
+
+        if(direction.magnitude == 0)
+        {
+            return new Vector3(currentTargetPos.x, currentTargetPos.y, 1);
+        }
+
+
+        Vector3 result = currentTargetPos + direction / direction.magnitude * attackRange;
+
+        result.z = 1;
+
+        return result;
+    }
+
 
     private void OnHealthValueChanged(float previousValue, float newValue)
     {
@@ -78,13 +123,16 @@ public class NetworkMinion : NetworkBehaviour
 
     public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
     {
-        if (!IsServer)
+        if (!IsServer || !isAlive || !IsSpawned)
             return false;
 
         CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
 
         if (CurrentHealth.Value == 0)
         {
+            isAlive = true;
+            MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
+            StopAllCoroutines();
             NetworkObject.Despawn();
             return true;
         }
@@ -112,68 +160,4 @@ public class NetworkMinion : NetworkBehaviour
     {
         return MaxHealth.Value - CurrentHealth.Value;
     }
-
-
-    /*
-    public NetworkVariable<int> Health =
-new NetworkVariable<int>(30);
-
-    [SerializeField] private float moveSpeed = 2f;
-    private Rigidbody2D rb;
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody2D>();
-    }
-    private void FixedUpdate()
-    {
-        if (!IsServer) return;
-        //PlayerNetworkData target = FindNearestPlayer();
-        if (target == null) return;
-        Vector2 direction =
-        ((Vector2)target.transform.position - rb.position).normalized;
-        rb.MovePosition(rb.position +
-        direction * moveSpeed * Time.fixedDeltaTime);
-    }
-
-
-    private PlayerNetworkData FindNearestPlayer()
-    {
-        PlayerNetworkData nearest = null;
-        float nearestDistance = float.MaxValue;
-        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
-        {
-            if (client.PlayerObject == null) continue;
-            PlayerNetworkData player =
-            client.PlayerObject.GetComponent<PlayerNetworkData>();
-            if (player == null || !player.IsAlive.Value) continue;
-        float distance = Vector2.Distance(
-        transform.position, player.transform.position);
-            if (distance < nearestDistance)
-            {
-                nearestDistance = distance;
-                nearest = player;
-            }
-        }
-        return nearest;
-    }
-
-
-    public bool TakeDamage(int damage)
-    {
-        if (!IsServer || Health.Value <= 0)
-            return false;
-        Health.Value = Mathf.Max(0, Health.Value - damage);
-        if (Health.Value == 0)
-        {
-            NetworkGameManager gameManager =
-            FindFirstObjectByType<NetworkGameManager>();
-            if (gameManager != null)
-                //gameManager.ScheduleEnemyRespawn();
-            NetworkObject.Despawn(true);
-            return true;
-        }
-        return false;
-    }
-    */
-
 }
