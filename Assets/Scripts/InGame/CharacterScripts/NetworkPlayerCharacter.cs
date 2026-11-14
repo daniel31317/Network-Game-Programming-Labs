@@ -231,6 +231,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
                 healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 movementInverted = true;
+                //https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/and-layermasks/layermask-remove
+                BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
+            }
+            else if (t == Team.BLUE)
+            {
+                BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
             }
 
 
