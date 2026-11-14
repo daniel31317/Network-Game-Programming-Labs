@@ -52,7 +52,10 @@ public class MinionWaveManager : NetworkBehaviour
 
     private IEnumerator SpawnWaves()
     {
-        while(shouldSpawnWaves)
+        //wait 1 second before spawning waves
+        yield return new WaitForSeconds(1.0f);
+
+        while (shouldSpawnWaves)
         {
             SpawnMinionWave();
             yield return new WaitForSeconds(timeBetweenWaves);

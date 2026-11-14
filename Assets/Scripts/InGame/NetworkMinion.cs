@@ -40,10 +40,13 @@ public class NetworkMinion : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
+        MinionTeam.OnValueChanged += SetHealthBarAndPlayerNameColour;
 
         if (!IsServer)
             return;
 
+        //set them to spectator by default so that the team OnValueChanged is hit and actually updates ui
+        SetMinionTeam(Team.SPECTATOR);
 
         StartCoroutine(CheckClosestTarget());
 
@@ -55,6 +58,7 @@ public class NetworkMinion : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
+        MinionTeam.OnValueChanged -= SetHealthBarAndPlayerNameColour;
     }
 
     private void Update()
@@ -153,6 +157,30 @@ public class NetworkMinion : NetworkBehaviour
     }
 
 
+    public void SetHealthBarAndPlayerNameColour(Team prevTeam, Team newTeam)
+    {
+        Team team = Team.SPECTATOR;
+        if (SpawnerManager.instance != null)
+        {
+            //get the team of the current player not the owner
+            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
+
+        Color red = new Color32(255, 30, 30, 255);
+
+        if (team == MinionTeam.Value)
+        {
+            HealthBarVisual.color = Color.white;
+            HealthText.color = red;
+        }
+        else
+        {
+            HealthBarVisual.color = red;
+            HealthText.color = Color.white;
+        }
+    }
+
+
 
     public Team GetTeam()
     {
@@ -163,5 +191,10 @@ public class NetworkMinion : NetworkBehaviour
     public float GetMissinghealth()
     {
         return MaxHealth.Value - CurrentHealth.Value;
+    }
+
+    public void RotateUIForRedTeam()
+    {
+        healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
     }
 }

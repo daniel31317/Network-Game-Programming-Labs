@@ -273,9 +273,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         UpdateHealthBarDisplay();
 
-        SetTeamUiColoursAndLayers();
-
-
     }
 
     public override void OnNetworkDespawn()
