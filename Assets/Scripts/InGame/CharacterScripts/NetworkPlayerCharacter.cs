@@ -70,6 +70,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected GameObject healthUICanvas;
 
     [Header("Gun")]
+    [SerializeField] protected bool IsGunHitscan = true;
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected int currentAmmoLocal = 30;
     [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
@@ -84,7 +85,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected TMP_Text remainingAmmoTxt;
     protected TMP_Text maxAmmoTxt;
     protected GameObject ammoUIObject;
+    protected PlayerHitscanGun playerHitscanGun;
     protected int unconfirmedClientShots = 0;
+
 
     [Header("Reload")]
     protected Image reloadCircleImage;
@@ -170,6 +173,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ammoUIObject = ap.gameObject;
         reloadCircleImage = ap.reloadImage;
 
+        playerHitscanGun = GetComponent<PlayerHitscanGun>();
     }
 
 
@@ -464,7 +468,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             if (currentAmmoLocal <= 0)
             {
+                reloadEndTimeLocal = Time.time + reloadDuration;
+
                 RequestStartReloadServerRpc();
+
                 return;
             }
 
@@ -475,7 +482,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 unconfirmedClientShots++;
                 currentAmmoLocal--;
                 UpdateAmmoUI();
-                Instantiate(predictedProjectilePrefab, firePoint.position, firePoint.rotation);
+                
             }
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
@@ -746,23 +753,55 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        FireWeapon(spawnPosition, spawnRotation);
+        if(IsGunHitscan)
+        {
+            FireHitscanWeapon(spawnPosition, spawnRotation);
+            return;
+        }
+        FireProjectileWeapon(spawnPosition, spawnRotation);
     }
 
     [Rpc(SendTo.Server)]
     protected void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
     {
-        FireWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+        if (IsGunHitscan)
+        {
+            FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            return;
+        }
+        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
     }
 
 
-    protected virtual NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId);
+
+    }
+
+    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
+        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId);
+    }
+
+
+    protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
 
-        //allow for a little bit of network buffer
-        nextFireTimeServer = Time.time + (FireInterval * 0.95f);
         NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
         projectile.Spawn();
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
@@ -773,7 +812,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return projectile;
     }
 
-    protected virtual NetworkObject FireWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
@@ -788,6 +827,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         return projectile;
     }
+
+
+
 
 
     [Rpc(SendTo.Everyone)]

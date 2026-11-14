@@ -49,9 +49,9 @@ public class MinaCharacter : NetworkPlayerCharacter
 
 
     //ability 3 is a passive for gun
-    protected override NetworkObject FireWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected override NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        NetworkObject projectile = base.FireWeapon(spawnPosition, spawnRotation);
+        NetworkObject projectile = base.FireProjectileWeapon(spawnPosition, spawnRotation);
 
         if (projectile != null)
         {

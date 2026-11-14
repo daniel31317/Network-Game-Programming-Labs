@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 947168524084527429}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Gun
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2265992555395632010}
   - component: {fileID: 6514204279947753302}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Eye 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -135,7 +135,7 @@ GameObject:
   - component: {fileID: 306465890841689902}
   - component: {fileID: 8725711904701018279}
   - component: {fileID: 2167324505548157892}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: HealthText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -270,7 +270,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4106266376379019306}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -302,7 +302,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6090743451661217740}
   - component: {fileID: 2977401539304654368}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -392,7 +392,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3288246440808833299}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: HealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -429,7 +429,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4397239254548013665}
   - component: {fileID: 5173605455047964383}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -520,7 +520,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3535279015928029410}
   - component: {fileID: 4637468954981946533}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Eye
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -612,7 +612,7 @@ GameObject:
   - component: {fileID: 3475972399721191869}
   - component: {fileID: 7310663892715684616}
   - component: {fileID: 8385704962322514299}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: PlayerNameText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -748,7 +748,7 @@ GameObject:
   m_Component:
   - component: {fileID: 66575324772694170}
   - component: {fileID: 4194622716700743483}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Beak
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -840,7 +840,7 @@ GameObject:
   - component: {fileID: 255356675714057464}
   - component: {fileID: 5828014753546650969}
   - component: {fileID: 1161654801085497820}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: VisualHealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -914,7 +914,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5614328437205366551}
   - component: {fileID: 1776438018194141047}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Beak Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1006,7 +1006,7 @@ GameObject:
   - component: {fileID: 4636941842484433790}
   - component: {fileID: 6828966488797406966}
   - component: {fileID: 2221575850381580848}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: HealthBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1079,7 +1079,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1951021932877719215}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: HealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1120,7 +1120,7 @@ GameObject:
   - component: {fileID: 4574413869276602898}
   - component: {fileID: 4092190938753216953}
   - component: {fileID: 6504351556959894191}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: HealthBorderBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1196,7 +1196,7 @@ GameObject:
   - component: {fileID: 8376522911874217815}
   - component: {fileID: 107427303377526700}
   - component: {fileID: 4600203051562952879}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1303,7 +1303,8 @@ GameObject:
   - component: {fileID: 425471463454434456}
   - component: {fileID: 5562716583191425048}
   - component: {fileID: 1217108285541975759}
-  m_Layer: 0
+  - component: {fileID: 3562882538820809941}
+  m_Layer: 7
   m_Name: Mina
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -1454,6 +1455,7 @@ MonoBehaviour:
   HealthBar: {fileID: 2301849859051921031}
   HealthBarVisual: {fileID: 1161654801085497820}
   HealthText: {fileID: 2167324505548157892}
+  IsGunHitscan: 1
   CurrentAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1629,6 +1631,22 @@ MonoBehaviour:
   firePoint: {fileID: 4106266376379019306}
   playerVisual: {fileID: 9138743987520299267}
   uiCanvas: {fileID: 7208083401650675885}
+--- !u!114 &3562882538820809941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9019977954723710385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb23004e1da6a3f419b8408812e1f01b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitscanGun
+  ShowTopMostFoldoutHeaderGroup: 1
+  bulletHitLayers:
+    serializedVersion: 2
+    m_Bits: 896
 --- !u!1 &9138743987520299267
 GameObject:
   m_ObjectHideFlags: 0
@@ -1640,7 +1658,7 @@ GameObject:
   - component: {fileID: 5500464862879228667}
   - component: {fileID: 1108433193198280843}
   - component: {fileID: 5928545991640747575}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
