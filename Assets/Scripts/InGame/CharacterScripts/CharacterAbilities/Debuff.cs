@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Debuff : MonoBehaviour
 {
+    //Note: Debuffs are only applied on server hence no server checks for now
+
     protected int debuffCompletion = 0;
     protected ulong shooterClientId;
 
