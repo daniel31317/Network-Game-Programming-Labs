@@ -56,11 +56,13 @@ public class Spectator : MonoBehaviour
         }
         else
         {
-            if(playerObjects[targetIndex] != null)
-            {
-                Vector3 pos = playerObjects[targetIndex].transform.position;
-                cam.transform.position = new Vector3(pos.x, pos.y, -10);
-            }
+            if (targetIndex >= playerObjects.Count)
+                return;
+            if (playerObjects[targetIndex] == null)
+                return;
+
+            Vector3 pos = playerObjects[targetIndex].transform.position;
+            cam.transform.position = new Vector3(pos.x, pos.y, -10);
         }
 
         if (controls.Spectator.PreviousPlayer.WasPressedThisFrame())
