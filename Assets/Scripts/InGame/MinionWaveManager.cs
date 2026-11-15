@@ -29,6 +29,7 @@ public class MinionWaveManager : NetworkBehaviour
     [Header("Wave Settings")]
     [SerializeField] private float timeBetweenWaves = 30.0f;
     [SerializeField] private List<float> minionAttackRanges = new List<float>();
+    [SerializeField] private float timeBetweenClosestEnemyChecks = 0.2f;
     private bool shouldSpawnWaves = false;
 
     private List<GameObject> minionTargetsForBlueTeam = new List<GameObject>();
@@ -37,6 +38,8 @@ public class MinionWaveManager : NetworkBehaviour
     //minions only update the closest target every certain amount fo time we sue this variable to add a little delay between the minion checks
     //thsi will mean not very minion ends up checking the closest target at the same time every time check is done
     private float currentInitialDelayBetweenClosestCheck = 0.0f;
+
+    private bool reverseInitialDelay = false;
 
 
 
@@ -91,6 +94,12 @@ public class MinionWaveManager : NetworkBehaviour
             nm.SetMinionTeam(Team.BLUE);
             nm.SetAttackRange(minionAttackRanges[i]);
 
+
+            nm.StartDistanceCheckingForTarget(currentInitialDelayBetweenClosestCheck, timeBetweenClosestEnemyChecks);
+            currentInitialDelayBetweenClosestCheck += timeBetweenClosestEnemyChecks / 4f;
+
+
+
             minionTargetsForRedTeam.Add(minion);
         }
 
@@ -109,6 +118,10 @@ public class MinionWaveManager : NetworkBehaviour
             nm.SetMinionTeam(Team.RED);
             //reverse for red so its interesting
             nm.SetAttackRange(minionAttackRanges[3 - i]);
+
+            currentInitialDelayBetweenClosestCheck -= timeBetweenClosestEnemyChecks / 4f;
+            nm.StartDistanceCheckingForTarget(currentInitialDelayBetweenClosestCheck, timeBetweenClosestEnemyChecks);
+
 
             minionTargetsForBlueTeam.Add(minion);
         }
@@ -212,22 +225,4 @@ public class MinionWaveManager : NetworkBehaviour
             minionTargetsForBlueTeam.Remove(obj);
         }
     }
-
-
-
-    public float GetCheckClosestTimeOffset(float timeBetweenChecks)
-    {
-        if (!IsServer)
-            return 0.0f;
-
-        //divide the time between checks by 8 which is the number of minions spawned in total on each team
-        currentInitialDelayBetweenClosestCheck += (timeBetweenChecks / 8);
-
-        //return the original value but saves having a different function to incremnet
-        return currentInitialDelayBetweenClosestCheck - (timeBetweenChecks / 8);
-    }
-
-
-
-
 }

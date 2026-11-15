@@ -27,7 +27,6 @@ public class NetworkMinion : NetworkBehaviour
 
     [Header("Tracking")]
     [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
-    [SerializeField] private float timeBetweenClosestEnemyChecks = 0.2f;
     [SerializeField] private Transform minionVisual;
     private Vector2 currentTargetPos;
     private NetworkObject netObj;
@@ -35,6 +34,7 @@ public class NetworkMinion : NetworkBehaviour
     private NavMeshAgent navMeshAgent;
     private HitscanGun gun;
     private LayerMask enemyTeamLayer;
+    private float initialDelayBetweenDistanceChecks = 0.0f;
 
     private bool CanShoot = false;
 
@@ -65,8 +65,6 @@ public class NetworkMinion : NetworkBehaviour
         //set them to spectator by default so that the team OnValueChanged is hit and actually updates ui
         SetMinionTeam(Team.SPECTATOR);
 
-        StartCoroutine(CheckClosestTarget());
-
         nextAttackTime = Time.time + timeBetweenAttacks;
 
         CurrentHealth.Value = MaxHealth.Value;
@@ -96,8 +94,10 @@ public class NetworkMinion : NetworkBehaviour
 
         minionVisual.rotation = Quaternion.Euler(0, 0, angle);
 
+        float sqrMag = Vector2.SqrMagnitude((Vector2)transform.position - (Vector2)navMeshAgent.destination);
 
-        if ((Vector2)transform.position != (Vector2)navMeshAgent.destination || !CanShoot)
+        //if within 0.1f of the right place
+        if (sqrMag > 0.01f || !CanShoot)
             return;
 
         if(Time.time >= nextAttackTime)
@@ -142,11 +142,9 @@ public class NetworkMinion : NetworkBehaviour
 
 
 
-    private IEnumerator CheckClosestTarget()
+    private IEnumerator CheckClosestTarget(float waitDelay, float delayBetweenChecks)
     {
         //delay so the minion checks are not all at the same time
-        float waitDelay = MinionWaveManager.instance.GetCheckClosestTimeOffset(timeBetweenClosestEnemyChecks);
-
         yield return new WaitForSeconds(waitDelay);
 
 
@@ -156,7 +154,7 @@ public class NetworkMinion : NetworkBehaviour
 
             CanShoot = true;
 
-            yield return new WaitForSeconds(timeBetweenClosestEnemyChecks);
+            yield return new WaitForSeconds(delayBetweenChecks);
         }
     }
 
@@ -174,23 +172,20 @@ public class NetworkMinion : NetworkBehaviour
     {
         Vector2 direction = (Vector2)transform.position - currentTargetPos;
 
-        if(direction.magnitude == 0)
-        {
-            return new Vector3(currentTargetPos.x, currentTargetPos.y, 1);
-        }
+        float dist = direction.magnitude;
 
-        float distanceToTarget = Vector2.Distance((Vector2)transform.position, currentTargetPos);
+        if (dist == 0)
+        {
+            return new Vector3(currentTargetPos.x, currentTargetPos.y, 0);
+        }
 
         //if we are further away then the distance should be the attack range
         //this also means if a minion gets closer in our attackr ange that minion doesnt infinitely back up
-        if(distanceToTarget >= attackRange)
-        {
-            distanceToTarget = attackRange;
-        }
+        float stopDist = Mathf.Min(dist, attackRange);
 
-        Vector3 result = currentTargetPos + direction / direction.magnitude * distanceToTarget;
+        Vector2 result = currentTargetPos + direction / dist * stopDist;
 
-        return result;
+        return new Vector3(result.x, result.y, 0);
     }
 
 
@@ -302,6 +297,15 @@ public class NetworkMinion : NetworkBehaviour
             return;
 
         attackRange = attackR;
+    }
+
+    public void StartDistanceCheckingForTarget(float initialDelay, float delayBetweenChecks)
+    {
+        if (!IsServer)
+            return;
+
+
+        StartCoroutine(CheckClosestTarget(initialDelay, delayBetweenChecks));
     }
 
 
