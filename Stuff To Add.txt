@@ -4,7 +4,7 @@ Disconnecting and rejoining
 Actually winning the game
 Objects not within distance not spawned (Interest Management)
 Object pooling
-Online Multiplayer
+Online Multiplayer (unity relay)
 Voice chat
 Commands in chat
 Audio
