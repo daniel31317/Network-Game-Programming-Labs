@@ -315,7 +315,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(previousValue < newValue)
         {
-            reloadCircleImage.fillAmount = 0;
+            if(reloadCircleImage != null)
+            {
+                reloadCircleImage.fillAmount = 0;
+            }
         }
 
         currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
@@ -525,7 +528,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.NotOwner)]
-    private void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
+    protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
     {
         TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
         StartCoroutine(SpawnTrail(trail, hitPoint));
@@ -534,7 +537,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     //https://www.youtube.com/watch?v=cI3E7_f74MA
-    private IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
+    protected IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
     {
         float time = 0;
         Vector3 startPos = trail.transform.position;
@@ -955,8 +958,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (CurrentAmmo.Value == 0)
         {
-            RequestStartReloadServerRpc();
-            return;
+            reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+            SetPlayerState(PlayerStateFlags.IsReloading, true);
         }
     }
 
@@ -1069,9 +1072,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((abilityFourOffCooldownLocal - Time.time) / AbilityFourCooldown);
     }
 
-    private void UpdateReloadUI()
+    protected void UpdateReloadUI()
     {
-        if(IsServer)
+        if (reloadCircleImage == null)
+            return;
+
+        if (IsServer)
         {
             reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
             return;

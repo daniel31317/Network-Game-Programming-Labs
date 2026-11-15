@@ -7,9 +7,19 @@ public class SevenCharacter : NetworkPlayerCharacter
     private bool isCurrentlyBurstFiring = false;
     protected override void HandleShootingInput()
     {
-        if (controls.Player.Reload.WasPressedThisFrame())
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
         {
+            UpdateReloadUI();
+            return;
+        }
+
+        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
             RequestStartReloadServerRpc();
+
+            return;
         }
 
         if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
@@ -18,15 +28,63 @@ public class SevenCharacter : NetworkPlayerCharacter
             if (Time.time < nextFireTimeLocal)
                 return;
 
-            if (currentAmmoLocal <= 0)
-            {
-                RequestStartReloadServerRpc();
-                return;
-            }
-
             StartCoroutine(StartBurstFireCoroutine());
         }
     }
+    /*
+     *  protected virtual void HandleShootingInput()
+    {
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
+        {
+            UpdateReloadUI();
+            return;
+        }
+
+
+        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
+            RequestStartReloadServerRpc();
+
+            return;
+        }
+
+        if (controls.Player.FireWeapon.IsPressed())
+        {
+
+            if (Time.time < nextFireTimeLocal)
+                return;
+
+
+            nextFireTimeLocal = Time.time + FireInterval;
+
+            if (!IsServer)
+            {
+                unconfirmedClientShots++;
+                currentAmmoLocal--;
+                UpdateAmmoUI();
+
+                if (currentAmmoLocal <= 0)
+                {
+                    reloadEndTimeLocal = Time.time + reloadDuration;
+
+                    RequestStartReloadServerRpc();
+                }
+            }
+
+            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+            //local (no delay)
+            StartCoroutine(SpawnTrail(trail, hit.point));
+            //everyone else
+            SpawnBulletTrailNotOwnerRpc(hit.point);
+
+            RequestFireServerRpc(firePoint.position, firePoint.rotation);
+        }
+    }
+     * */
 
 
     private IEnumerator StartBurstFireCoroutine()
@@ -54,11 +112,25 @@ public class SevenCharacter : NetworkPlayerCharacter
                 unconfirmedClientShots++;
                 currentAmmoLocal--;
                 UpdateAmmoUI();
+
+                if (currentAmmoLocal <= 0)
+                {
+                    reloadEndTimeLocal = Time.time + reloadDuration;
+
+                    RequestStartReloadServerRpc();
+                }
             }
 
             //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
             float burstInterval = (bulletsToFire > 1 && currentAmmoLocal > 0) ? 0.1f : FireInterval;
 
+            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+            //local (no delay)
+            StartCoroutine(SpawnTrail(trail, hit.point));
+            //everyone else
+            SpawnBulletTrailNotOwnerRpc(hit.point);
 
             RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
 
