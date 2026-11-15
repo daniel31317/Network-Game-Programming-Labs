@@ -13,10 +13,10 @@ public class NetworkMinion : NetworkBehaviour
     [Header("Health")]
     [SerializeField] private NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100.0f);
     [SerializeField] private NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100.0f);
-    [SerializeField] protected GameObject HealthBar;
-    [SerializeField] protected Image HealthBarVisual;
-    [SerializeField] protected TMP_Text HealthText;
-    protected GameObject healthUICanvas;
+    [SerializeField] private GameObject HealthBar;
+    [SerializeField] private Image HealthBarVisual;
+    [SerializeField] private TMP_Text HealthText;
+    [SerializeField] private GameObject healthUICanvas;
 
     [Header("Gun")]
     [SerializeField] private float damage;
@@ -37,8 +37,8 @@ public class NetworkMinion : NetworkBehaviour
     private bool CanShoot = false;
 
     [Header("Bullet Trail")]
-    [SerializeField] protected TrailRenderer BulletTrailRenderer;
-    [SerializeField] protected LayerMask BulletTrailLayerMask;
+    [SerializeField] private TrailRenderer BulletTrailRenderer;
+    [SerializeField] private LayerMask BulletTrailLayerMask;
 
 
     private void Awake()
@@ -286,6 +286,11 @@ public class NetworkMinion : NetworkBehaviour
         {
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
+        }
+
+        if(team == Team.RED)
+        {
+            RotateUIForRedTeam();
         }
     }
 

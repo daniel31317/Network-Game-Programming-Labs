@@ -1,5 +1,4 @@
 Main Priorities:
-Spectating
 Handle late joining
 Disconnecting and rejoining
 Actually winning the game
