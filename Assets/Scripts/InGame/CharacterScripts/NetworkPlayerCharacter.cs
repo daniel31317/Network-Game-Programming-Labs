@@ -725,16 +725,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
 
+        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+
 
         if (IsServer)
         {
-            if (PlayerTeam.Value == Team.RED)
+            if (playerTeam == Team.RED)
             {
                 friendlyTeamLayer = LayerMask.GetMask("RedTeam");
                 enemyTeamLayer = LayerMask.GetMask("BlueTeam");
                 gameObject.layer = LayerMask.NameToLayer("RedTeam");
             }
-            else if (PlayerTeam.Value == Team.BLUE)
+            else if (playerTeam == Team.BLUE)
             {
                 friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
                 enemyTeamLayer = LayerMask.GetMask("RedTeam");
@@ -744,7 +746,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
 
-        if (team == PlayerTeam.Value)
+        if (team == playerTeam)
         {
             PlayerNameText.color = Color.white;
             HealthBarVisual.color = Color.white;

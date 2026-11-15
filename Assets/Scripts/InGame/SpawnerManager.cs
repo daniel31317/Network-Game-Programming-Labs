@@ -5,6 +5,7 @@ using Unity.Netcode;
 using UnityEditor.PackageManager;
 using UnityEngine;
 using static Definitions;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
 public class SpawnerManager : NetworkBehaviour
@@ -46,6 +47,34 @@ public class SpawnerManager : NetworkBehaviour
     [SerializeField] private GameObject spectatorPrefab;
 
 
+    private NetworkList<PlayerTeamInfo> playerTeamInfos = new NetworkList<PlayerTeamInfo>();
+
+    //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.5/manual/advanced-topics/serialization/inetworkserializable.html
+    //https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1066
+    private struct PlayerTeamInfo : INetworkSerializable, IEquatable<PlayerTeamInfo>
+    {
+        public ulong ClientId;
+        public Team Team;
+
+        public PlayerTeamInfo(ulong clientId, Team t)
+        {
+            ClientId = clientId;
+            Team = t;
+        }
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref ClientId);
+            serializer.SerializeValue(ref Team);
+        }
+
+        public bool Equals(PlayerTeamInfo other)
+        {
+            return ClientId == other.ClientId && Team == other.Team;
+        }
+    }
+
+
     public override void OnNetworkSpawn()
     {
         if (!IsServer)
@@ -64,6 +93,7 @@ public class SpawnerManager : NetworkBehaviour
         if (!IsServer)
             return;
 
+        BuildPlayerTeamInfo();
         SpawnPlayers();
         SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
@@ -93,14 +123,15 @@ public class SpawnerManager : NetworkBehaviour
 
             GameObject temp = Instantiate(characterPrefabs[(int)characterSelected], spawnPoint, Quaternion.identity);
 
-            NetworkObject netObj = temp.GetComponent<NetworkObject>();
-
-            netObj.SpawnAsPlayerObject(clientId, destroyWithScene: true);
-
             if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
             {
                 npc.RespawnLocation = spawnPoint;
+                npc.SetPlayerTeam(GetTeam(clientId));
             }
+
+            NetworkObject netObj = temp.GetComponent<NetworkObject>();
+
+            netObj.SpawnAsPlayerObject(clientId, destroyWithScene: true);
         }
 
         IsCharacterSelectVisibleEveryoneRpc(false);
@@ -247,33 +278,37 @@ public class SpawnerManager : NetworkBehaviour
         }
     }
 
+
+
+    private void BuildPlayerTeamInfo()
+    {
+        if (!IsServer)
+            return;
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+            {
+                LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
+                if (!lp)
+                    continue;
+                
+                playerTeamInfos.Add(new PlayerTeamInfo(clientId, lp.CurrentTeam.Value));
+            }
+        }
+    }
+
     public Team GetTeam(ulong clientId)
     {
-        Team team = Team.BLUE;
-
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+        for(int i = 0; i < playerTeamInfos.Count; i++)
         {
-            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
-            if (lp)
+            if (playerTeamInfos[i].ClientId == clientId)
             {
-                team = lp.CurrentTeam.Value;
-
-                return team;
-            }
-
-
-
-            NetworkPlayerCharacter npc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-
-            if (npc)
-            {
-                team = npc.GetPlayerTeam();
-
-                return team;
+                return playerTeamInfos[i].Team;
             }
         }
 
-        return team;
+        return Team.SPECTATOR;
     }
 
 
