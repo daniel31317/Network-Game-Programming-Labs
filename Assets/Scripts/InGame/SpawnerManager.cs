@@ -84,7 +84,7 @@ public class SpawnerManager : NetworkBehaviour
 
         IsCharacterSelectVisibleEveryoneRpc(true);
 
-
+        BuildPlayerTeamInfo();
     }
 
 
@@ -93,7 +93,6 @@ public class SpawnerManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        BuildPlayerTeamInfo();
         SpawnPlayers();
         SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
@@ -123,15 +122,14 @@ public class SpawnerManager : NetworkBehaviour
 
             GameObject temp = Instantiate(characterPrefabs[(int)characterSelected], spawnPoint, Quaternion.identity);
 
-            if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
-            {
-                npc.RespawnLocation = spawnPoint;
-                npc.SetPlayerTeam(GetTeam(clientId));
-            }
-
             NetworkObject netObj = temp.GetComponent<NetworkObject>();
 
             netObj.SpawnAsPlayerObject(clientId, destroyWithScene: true);
+
+            if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
+            {
+                npc.RespawnLocation = spawnPoint;
+            }
         }
 
         IsCharacterSelectVisibleEveryoneRpc(false);

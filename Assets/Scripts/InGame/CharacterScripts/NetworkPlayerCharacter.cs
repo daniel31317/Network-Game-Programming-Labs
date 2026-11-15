@@ -252,6 +252,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
 
+            Debug.Log($"OnNetowrkSpawn, Owner ID {OwnerClientId}, Team {t}");
+
             SetPlayerTeamServerRpc(t);
 
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
@@ -758,6 +760,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
         }
+
+        Debug.Log($"Change thing, Owner ID {OwnerClientId}, Current Player Team {team}, Local Id {NetworkManager.Singleton.LocalClientId}, Player Team {playerTeam}");
     }
 
     private void UpdateTowerUI()
