@@ -510,14 +510,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if (Time.time < nextFireTimeLocal)
                 return;
 
-            if (currentAmmoLocal <= 0)
-            {
-                reloadEndTimeLocal = Time.time + reloadDuration;
-
-                RequestStartReloadServerRpc();
-
-                return;
-            }
 
             nextFireTimeLocal = Time.time + FireInterval;
 
@@ -525,7 +517,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 unconfirmedClientShots++;
                 currentAmmoLocal--;
-                UpdateAmmoUI();               
+                UpdateAmmoUI();
+
+                if (currentAmmoLocal <= 0)
+                {
+                    reloadEndTimeLocal = Time.time + reloadDuration;
+
+                    RequestStartReloadServerRpc();
+                }
             }
 
             TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
@@ -968,13 +967,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
+        CurrentAmmo.Value--;
+
         if (CurrentAmmo.Value == 0)
         {
             RequestStartReloadServerRpc();
             return;
         }
-
-        CurrentAmmo.Value--;
     }
 
     [Rpc(SendTo.Server)]
@@ -1028,6 +1027,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected void UpdateAmmoUI()
     {
+        if (!IsOwner)
+            return;
+
+
         if(remainingAmmoTxt != null)
         {
             remainingAmmoTxt.text = currentAmmoLocal.ToString();
@@ -1084,6 +1087,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void UpdateReloadUI()
     {
+        if(IsServer)
+        {
+            reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
+            return;
+        }
         reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeLocal - Time.time) / reloadDuration);
     }
 
