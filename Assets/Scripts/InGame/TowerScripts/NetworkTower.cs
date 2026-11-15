@@ -302,7 +302,7 @@ public class NetworkTower : NetworkBehaviour
 
     public void RotateUIForRedTeam()
     {
-        healthCanvas.transform.Rotate(new Vector3(0, 0, 180));
+        healthCanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
     }
 
 

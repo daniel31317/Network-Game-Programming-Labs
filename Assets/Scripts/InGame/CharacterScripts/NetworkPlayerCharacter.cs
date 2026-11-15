@@ -280,6 +280,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         UpdateHealthBarDisplay();
 
+        SetTeamUiColoursAndLayers();
+
     }
 
     public override void OnNetworkDespawn()
@@ -350,8 +352,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             return;
         }
-
-
 
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
@@ -722,7 +722,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (team == Team.RED)
         {
-            healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+            healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
 
 
@@ -756,9 +756,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
         }
-
-
-        Debug.Log($"Current Player Team {team}, Player Team {PlayerTeam.Value}");
     }
 
     private void UpdateTowerUI()

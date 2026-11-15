@@ -320,6 +320,6 @@ public class NetworkMinion : NetworkBehaviour
 
     public void RotateUIForRedTeam()
     {
-        healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+        healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
     }
 }
