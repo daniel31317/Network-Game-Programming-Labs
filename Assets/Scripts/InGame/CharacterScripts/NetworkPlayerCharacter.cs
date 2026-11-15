@@ -216,7 +216,36 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         InitialiseCamera();
 
-        if(IsOwner)
+        if (IsServer)
+        {
+            CurrentHealth.Value = MaxHealth.Value;
+
+
+            SetPlayerState(PlayerStateFlags.IsAlive, true);
+            SetPlayerState(PlayerStateFlags.CanMove, true);
+            SetPlayerState(PlayerStateFlags.IsZiplining, false);
+            SetPlayerState(PlayerStateFlags.IsReloading, false);
+
+
+            if (PlayerTeam.Value == Team.RED)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            }
+            else if (PlayerTeam.Value == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            }
+
+
+        }
+
+
+
+        if (IsOwner)
         {
 
             SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
@@ -245,32 +274,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         }
 
-        if (IsServer)
-        {
-            CurrentHealth.Value = MaxHealth.Value;
-
-
-            SetPlayerState(PlayerStateFlags.IsAlive, true);
-            SetPlayerState(PlayerStateFlags.CanMove, true);
-            SetPlayerState(PlayerStateFlags.IsZiplining, false);
-            SetPlayerState(PlayerStateFlags.IsReloading , false);
-
-
-            if (PlayerTeam.Value == Team.RED)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam");
-            }
-            else if (PlayerTeam.Value == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
-            }
-
-
-        }
+        
 
         currentAmmoLocal = CurrentAmmo.Value;
 
@@ -682,6 +686,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void SetPlayerTeamServerRpc(Team newTeam)
     {
+        PlayerTeam.Value = newTeam;
+    }
+
+
+    public void SetPlayerTeam(Team newTeam)
+    {
+        if (!IsServer)
+            return;
+
         PlayerTeam.Value = newTeam;
     }
 
