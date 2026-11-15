@@ -1,6 +1,8 @@
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using static Definitions;
 
 public class LobbyPlayerState : NetworkBehaviour
@@ -9,13 +11,23 @@ public class LobbyPlayerState : NetworkBehaviour
     public NetworkVariable<Team> CurrentTeam = new NetworkVariable<Team>();
     public NetworkVariable<Character> CharacterSelected = new NetworkVariable<Character>(Character.RANDOM);
     public NetworkVariable<bool> IsReady = new NetworkVariable<bool>(false);
+    public NetworkVariable<bool> IsLateJoiner = new NetworkVariable<bool>(false);
   
 
     public override void OnNetworkSpawn()
     {
         if(IsServer)
         {
+            if (SceneManager.GetActiveScene().name == "Game")
+            {
+                Debug.Log("Ran");
+                CurrentTeam.Value = Team.SPECTATOR;
+                SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+            }
+            else
+            {
                 CurrentTeam.Value = Team.BLUE;
+            }
         }
 
 

@@ -137,7 +137,7 @@ public class SpawnerManager : NetworkBehaviour
 
 
     [Rpc(SendTo.SpecifiedInParams)]
-    private void CreateSpectatorOwnerRpc(RpcParams rpcParams)
+    public void CreateSpectatorOwnerRpc(RpcParams rpcParams)
     {
         GameObject spectator = Instantiate(spectatorPrefab, Vector3.zero, Quaternion.identity);
         characterSelectObj.SetActive(false);
@@ -221,7 +221,7 @@ public class SpawnerManager : NetworkBehaviour
         }
 
 
-        if(amountNeededToBeReady == count)
+        if(amountNeededToBeReady > 0 && amountNeededToBeReady == count)
         {
             SpawnNetworkObjects();
         }

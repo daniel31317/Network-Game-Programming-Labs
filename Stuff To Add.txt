@@ -1,5 +1,4 @@
 Main Priorities:
-Handle late joining
 Disconnecting and rejoining
 Actually winning the game
 Objects not within distance not spawned (Interest Management)

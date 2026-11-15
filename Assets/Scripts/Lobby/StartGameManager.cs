@@ -28,8 +28,6 @@ public class StartGameManager : NetworkBehaviour
                 "Game",
                 UnityEngine.SceneManagement.LoadSceneMode.Single
             );
-
-            NetworkGameState.instance.SetGameState(GameState.INGAME);
         }
     }
 }
