@@ -329,6 +329,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             unconfirmedClientShots = 0;
         }
 
+        if(previousValue < newValue)
+        {
+            reloadCircleImage.fillAmount = 0;
+        }
+
         currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
 
         UpdateAmmoUI();
