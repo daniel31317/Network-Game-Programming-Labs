@@ -743,7 +743,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fa7e84bf637c0b498fd3a370e745ba3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  gameState: 0
   playerNameInput: {fileID: 488147884}
   menuCanvas: {fileID: 1329422062}
 --- !u!114 &673996355
@@ -1545,6 +1544,7 @@ GameObject:
   - component: {fileID: 1642957496}
   - component: {fileID: 1642957498}
   - component: {fileID: 1642957497}
+  - component: {fileID: 1642957499}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -1641,6 +1641,18 @@ MonoBehaviour:
     OldPrefabList: []
   RunInBackground: 1
   LogLevel: 1
+--- !u!114 &1642957499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642957495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97ec1e5d242ae544ebb30e46c9b687de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &1727411890
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,6 +6,7 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
@@ -79,7 +80,8 @@ public class NetworkGameManager : MonoBehaviour
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.Shutdown();
-            menuCanvas.gameObject.SetActive(true);
+            SceneManager.LoadScene("MainMenu");
+            Destroy(gameObject);
         }
     }
 
