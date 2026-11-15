@@ -225,22 +225,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
-
-
-            if (PlayerTeam.Value == Team.RED)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam");
-            }
-            else if (PlayerTeam.Value == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
-            }
-
-
         }
 
 
@@ -706,6 +690,24 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void SetTeamUiColoursAndLayers()
     {
+        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+
+        if (IsServer)
+        {
+            if (playerTeam == Team.RED)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            }
+            else if (playerTeam == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            }
+        }
+
         Color red = new Color32(255, 30, 30, 255);
 
         if (IsOwner)
@@ -730,26 +732,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
-
-        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
-
-
-        if (IsServer)
-        {
-            if (playerTeam == Team.RED)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam");
-            }
-            else if (playerTeam == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
-            }
-        }
-
 
 
         if (team == playerTeam)
