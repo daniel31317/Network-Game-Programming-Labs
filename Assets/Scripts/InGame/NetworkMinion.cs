@@ -34,8 +34,6 @@ public class NetworkMinion : NetworkBehaviour
     private NavMeshAgent navMeshAgent;
     private HitscanGun gun;
     private LayerMask enemyTeamLayer;
-    private float initialDelayBetweenDistanceChecks = 0.0f;
-
     private bool CanShoot = false;
 
     [Header("Bullet Trail")]

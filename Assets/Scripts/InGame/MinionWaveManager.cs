@@ -39,8 +39,6 @@ public class MinionWaveManager : NetworkBehaviour
     //thsi will mean not very minion ends up checking the closest target at the same time every time check is done
     private float currentInitialDelayBetweenClosestCheck = 0.0f;
 
-    private bool reverseInitialDelay = false;
-
 
 
     public override void OnNetworkSpawn()

@@ -25,6 +25,10 @@ public class SpawnerManager : NetworkBehaviour
     [SerializeField] private Transform blueSpawn;
     [SerializeField] private Transform redSpawn;
 
+    [Header("Spectator UI")]
+    [SerializeField] private List<GameObject> spectatorHideTheseUi;
+    [SerializeField] private GameObject spectatorShowThisUi;
+
     [Header("Character Select")]
     [SerializeField] private GameObject characterSelectObj;
 
@@ -37,6 +41,9 @@ public class SpawnerManager : NetworkBehaviour
     [SerializeField] private GameObject walkerPrefab;
     [SerializeField] private Transform blueWalkerSpawn;
     [SerializeField] private Transform redWalkerSpawn;
+
+    [Header("Spectator")]
+    [SerializeField] private GameObject spectatorPrefab;
 
 
     public override void OnNetworkSpawn()
@@ -71,15 +78,20 @@ public class SpawnerManager : NetworkBehaviour
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
 
-            Transform spawnPoint = GetTeamSpawnPoint(clientId);
+            Vector3 spawnPoint = GetTeamSpawnPoint(clientId);
 
             Character characterSelected = GetSelectedCharacter(clientId);
 
-            //skip if spectator
-            if (spawnPoint == null)
+            //if spectator
+            if (spawnPoint == Vector3.zero)
+            {
+                //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@1.8/api/Unity.Netcode.RpcTarget.html#:~:text=T-,Single(ulong%2C%20RpcTargetUse),-Send%20to%20a
+                CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
                 continue;
+            }
+                
 
-            GameObject temp = Instantiate(characterPrefabs[(int)characterSelected], spawnPoint.position, spawnPoint.rotation);
+            GameObject temp = Instantiate(characterPrefabs[(int)characterSelected], spawnPoint, Quaternion.identity);
 
             NetworkObject netObj = temp.GetComponent<NetworkObject>();
 
@@ -87,7 +99,7 @@ public class SpawnerManager : NetworkBehaviour
 
             if (temp.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
             {
-                npc.RespawnLocation = spawnPoint.position;
+                npc.RespawnLocation = spawnPoint;
             }
         }
 
@@ -95,6 +107,20 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void CreateSpectatorOwnerRpc(RpcParams rpcParams)
+    {
+        GameObject spectator = Instantiate(spectatorPrefab, Vector3.zero, Quaternion.identity);
+        characterSelectObj.SetActive(false);
+
+        for(int i = 0; i < spectatorHideTheseUi.Count; i++)
+        {
+            spectatorHideTheseUi[i].SetActive(false);
+        }
+
+        spectatorShowThisUi.SetActive(true);
+
+    }
 
 
     private void SpawnTowers(GameObject towerPrefab, float blueTowerSpawnY, float redTowerSpawnY)
@@ -196,7 +222,7 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
-    public Transform GetTeamSpawnPoint(ulong clientId)
+    public Vector3 GetTeamSpawnPoint(ulong clientId)
     {
         Team team = Team.BLUE;
 
@@ -212,12 +238,12 @@ public class SpawnerManager : NetworkBehaviour
         switch (team)
         {
             case Team.BLUE:
-                return blueSpawn;
+                return blueSpawn.position;
             case Team.RED:
-                return redSpawn;
+                return redSpawn.position;
             case Team.SPECTATOR:
-                return null;
-            default: return null;
+                return Vector3.zero;
+            default: return Vector3.zero;
         }
     }
 

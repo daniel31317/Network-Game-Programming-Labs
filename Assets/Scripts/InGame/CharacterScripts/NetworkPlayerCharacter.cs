@@ -173,11 +173,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         AmmoProperties ap = FindFirstObjectByType<AmmoProperties>();
+        if(ap != null)
+        {
+            remainingAmmoTxt = ap.remainingAmmoTxt;
+            maxAmmoTxt = ap.maxAmmoTxt;
+            ammoUIObject = ap.gameObject;
+            reloadCircleImage = ap.reloadImage;
+        }
 
-        remainingAmmoTxt = ap.remainingAmmoTxt;
-        maxAmmoTxt = ap.maxAmmoTxt;
-        ammoUIObject = ap.gameObject;
-        reloadCircleImage = ap.reloadImage;
 
         playerHitscanGun = GetComponent<HitscanGun>();
     }
@@ -706,7 +709,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (team == Team.RED)
         {
-            Debug.Log("Ran");
             healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
         }
 
@@ -715,7 +717,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             if (PlayerTeam.Value == Team.RED)
             {
-                //rotate camera if on red team
                 friendlyTeamLayer = LayerMask.GetMask("RedTeam");
                 enemyTeamLayer = LayerMask.GetMask("BlueTeam");
                 gameObject.layer = LayerMask.NameToLayer("RedTeam");
@@ -742,6 +743,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
         }
+
+
+        Debug.Log($"Current Player Team {team}, Player Team {PlayerTeam.Value}");
     }
 
     private void UpdateTowerUI()
@@ -1003,7 +1007,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected void UpdateAmmoUI()
     {
-        remainingAmmoTxt.text = currentAmmoLocal.ToString();
+        if(remainingAmmoTxt != null)
+        {
+            remainingAmmoTxt.text = currentAmmoLocal.ToString();
+        }
     }
 
 
