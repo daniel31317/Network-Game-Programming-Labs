@@ -6,6 +6,7 @@ Objects not within distance not spawned (Interest Management)
 Object pooling
 Online Multiplayer
 Voice chat
+Commands in chat
 
 
 
@@ -30,7 +31,6 @@ Find shooter object of projectile before hit
 Look for repetition of code like damaging different things and reduce it
 nav2d mesh https://github.com/h8man/NavMeshPlus
 Fix bugs
-Simplify Spawner Manager Get team and stuff to hold current values that wont change with like a list or dictionary with client id as identifier and the struct as the info
 
 
 
