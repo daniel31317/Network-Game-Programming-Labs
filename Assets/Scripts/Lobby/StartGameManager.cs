@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using static Definitions;
 
 public class StartGameManager : NetworkBehaviour
 {
@@ -28,7 +29,7 @@ public class StartGameManager : NetworkBehaviour
                 UnityEngine.SceneManagement.LoadSceneMode.Single
             );
 
-            NetworkGameManager.instance.SetGameState(NetworkGameManager.GameState.INGAME);
+            NetworkGameState.instance.SetGameState(GameState.INGAME);
         }
     }
 }

@@ -31,4 +31,13 @@ public static class Definitions
         SMG,
         RIFLE,
     }
+
+
+    [Serializable]
+    public enum GameState
+    {
+        MAINMENU,
+        LOBBY,
+        INGAME
+    }
 }

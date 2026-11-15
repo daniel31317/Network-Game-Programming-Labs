@@ -11,23 +11,11 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class NetworkGameManager : MonoBehaviour
 {
-
-    public enum GameState
-    {
-        MAINMENU,
-        LOBBY,
-        INGAME
-    }
-
     private string sessionId;
     public static NetworkGameManager instance;
 
-    public GameState gameState;
-
     private void Awake()
     {
-        gameState = GameState.MAINMENU;
-
         if (instance == null)
         {
             instance = this;
@@ -52,7 +40,6 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         menuCanvas.gameObject.SetActive(false);
 
-        gameState = GameState.LOBBY;
 
         NetworkManager.Singleton.SceneManager.LoadScene(
                 "Lobby",
@@ -107,10 +94,6 @@ public class NetworkGameManager : MonoBehaviour
         return sessionId;
     }
 
-    public void SetGameState(GameState gs)
-    {
-        gameState = gs;
-    }
 
     public void AssignInitialPlayerName()
     {

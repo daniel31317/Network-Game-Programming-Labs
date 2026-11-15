@@ -136,6 +136,8 @@ public class NetworkMinion : NetworkBehaviour
         }
 
         trail.transform.position = hitPoint;
+
+        Destroy(trail, trail.time);
     }
 
 

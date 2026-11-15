@@ -15,7 +15,7 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         if(IsServer)
         {
-            CurrentTeam.Value = Team.BLUE;
+                CurrentTeam.Value = Team.BLUE;
         }
 
 
@@ -33,11 +33,17 @@ public class LobbyPlayerState : NetworkBehaviour
 
     private void UpdatePlayerName(FixedString64Bytes oldValue, FixedString64Bytes newValue)
     {
-        LobbyManager.instance.RebuildLobbyCards();
+        if (LobbyManager.instance != null)
+        {
+            LobbyManager.instance.RebuildLobbyCards();
+        }
     }
     private void OnTeamChange(Team oldValue, Team newValue)
     {
-        LobbyManager.instance.RebuildLobbyCards();
+        if (LobbyManager.instance != null)
+        {
+            LobbyManager.instance.RebuildLobbyCards();
+        }
     }
 
 
@@ -75,6 +81,9 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         CurrentTeam.OnValueChanged -= OnTeamChange;
         PlayerName.OnValueChanged -= UpdatePlayerName;
-        LobbyManager.instance.RebuildLobbyCards();
+        if (LobbyManager.instance != null)
+        {
+            LobbyManager.instance.RebuildLobbyCards();
+        }
     }
 }

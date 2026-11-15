@@ -550,6 +550,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         trail.transform.position = hitPoint;
+
+        Destroy(trail, trail.time);
     }
 
 
