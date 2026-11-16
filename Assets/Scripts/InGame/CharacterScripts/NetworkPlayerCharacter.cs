@@ -281,6 +281,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
 
+    #region OnValueChange
+
     private void OnPlayerNameValueChanged(FixedString64Bytes previousValue, FixedString64Bytes newValue)
     {
         UpdateHealthBarDisplay();
@@ -329,7 +331,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //UpdatePlayerVisual();
     }
 
+    #endregion
 
+
+    #region Update Functions
     protected virtual void Update()
     {
         //reload server only saves checking rpc
@@ -413,8 +418,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
     }
 
+    #endregion
 
 
+    #region Movement
 
     protected virtual void HandlePlayerMovement()
     {
@@ -430,131 +437,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         rb.linearVelocity = moveInput * speed;
     }
-
-    private void HandleAimingInput()
-    {
-
-        float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
-
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(aimInput.x, aimInput.y, distanceFromCamera));
-
-        Vector2 direction = (Vector2)mouseWorld - (Vector2)transform.position;
-
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
-
-        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-    }
-
-    private void HandleAbilityInputs()
-    {
-        if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
-        {
-            RequestUseAbilityOneServerRpc();
-        }
-    
-        if(controls.Player.Ability2.WasPressedThisFrame() && Time.time >= abilityTwoOffCooldownLocal)
-        {
-            RequestUseAbilityTwoServerRpc();
-        }
-    
-        if(controls.Player.Ability3.WasPressedThisFrame() && Time.time >= abilityThreeOffCooldownLocal)
-        {
-            RequestUseAbilityThreeServerRpc();
-        }
-    
-        if(controls.Player.Ability4.WasPressedThisFrame() && Time.time >= abilityFourOffCooldownLocal)
-        {
-            RequestUseAbilityFourServerRpc();
-        }
-    
-    }
-
-
-
-    protected virtual void HandleShootingInput()
-    {
-        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
-        {
-            UpdateReloadUI();
-            return;
-        }
-
-
-        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
-        {
-            reloadEndTimeLocal = Time.time + reloadDuration;
-
-            RequestStartReloadServerRpc();
-
-            return;
-        }
-
-        if (controls.Player.FireWeapon.IsPressed())
-        {
-
-            if (Time.time < nextFireTimeLocal)
-                return;
-
-
-            nextFireTimeLocal = Time.time + FireInterval;
-
-            if (!IsServer)
-            {
-                unconfirmedClientShots++;
-                currentAmmoLocal--;
-                UpdateAmmoUI();
-
-                if (currentAmmoLocal <= 0)
-                {
-                    reloadEndTimeLocal = Time.time + reloadDuration;
-
-                    RequestStartReloadServerRpc();
-                }
-            }
-
-            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
-            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
-
-            //local (no delay)
-            StartCoroutine(SpawnTrail(trail, hit.point));
-            //everyone else
-            SpawnBulletTrailNotOwnerRpc(hit.point);
-
-            RequestFireServerRpc(firePoint.position, firePoint.rotation);
-        }
-    }
-
-
-    [Rpc(SendTo.NotOwner)]
-    protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
-    {
-        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
-        StartCoroutine(SpawnTrail(trail, hitPoint));
-    }
-
-
-
-    //https://www.youtube.com/watch?v=cI3E7_f74MA
-    protected IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
-    {
-        float time = 0;
-        Vector3 startPos = trail.transform.position;
-
-        float maxTrailLerpTime = 1.0f;
-
-        while(time < maxTrailLerpTime)
-        {
-            trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
-            time += Time.deltaTime / trail.time;
-
-            yield return null;
-        }
-
-        trail.transform.position = hitPoint;
-
-        Destroy(trail, trail.time);
-    }
-
 
 
     private void HandleZiplineInput()
@@ -573,7 +455,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 StartCoroutine(StartZiplineLerpPosition(zipPos, 0.3f));
 
                 Vector2 forwardDir = GetForwardDirection();
-                if(forwardDir.y >= 0)
+                if (forwardDir.y >= 0)
                 {
                     ziplineDirection = 1.0f;
                 }
@@ -587,20 +469,20 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 GetOffZipline();
             }
-            
+
         }
 
 
-        if(IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        if (IsPlayerStateActive(PlayerStateFlags.IsZiplining))
         {
-            if(PlayerTeam.Value == Team.BLUE)
+            if (PlayerTeam.Value == Team.BLUE)
             {
-                if(transform.position.y >= ZiplineManager.instance.GetYCutOffValueForBlueZipline())
+                if (transform.position.y >= ZiplineManager.instance.GetYCutOffValueForBlueZipline())
                 {
                     GetOffZipline();
                 }
             }
-            else if(PlayerTeam.Value == Team.RED)
+            else if (PlayerTeam.Value == Team.RED)
             {
                 if (transform.position.y <= ZiplineManager.instance.GetYCutOffValueForRedZipline())
                 {
@@ -656,343 +538,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-
-
-
-
-    [Rpc(SendTo.Server)]
-    private void RequestRespawnServerRpc()
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) && Time.time >= respawnTimeServer)
-        {
-            RespawnServerRpc();
-        }
-    }
-
-
-    [Rpc(SendTo.Server)]
-    private void SetPlayerNameServerRpc(FixedString64Bytes newName)
-    {
-        PlayerName.Value = newName;
-    }
-
-    [Rpc(SendTo.Server)]
-    public void SetPlayerTeamServerRpc(Team newTeam)
-    {
-        PlayerTeam.Value = newTeam;
-    }
-
-
-    public void SetPlayerTeam(Team newTeam)
-    {
-        if (!IsServer)
-            return;
-
-        PlayerTeam.Value = newTeam;
-    }
-
-    private void SetTeamUiColoursAndLayers()
-    {
-        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
-
-        if (IsServer)
-        {
-            if (playerTeam == Team.RED)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam");
-            }
-            else if (playerTeam == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
-            }
-        }
-
-        Color red = new Color32(255, 30, 30, 255);
-
-        if (IsOwner)
-        {
-            PlayerNameText.color = Color.white;
-            HealthBarVisual.color = Color.white;
-            HealthText.color = red;
-            return;
-        }
-
-        Team team = Team.SPECTATOR;
-
-        //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
-        //i still kicking about but check just in case
-        if (SpawnerManager.instance != null)
-        {
-            //get the team of the current player not the owner
-            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
-        }
-
-        if (team == Team.RED)
-        {
-            healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
-        }
-
-
-        if (team == playerTeam)
-        {
-            PlayerNameText.color = Color.white;
-            HealthBarVisual.color = Color.white;
-            HealthText.color = red;
-        }
-        else
-        {
-            PlayerNameText.color = red;
-            HealthBarVisual.color = red;
-            HealthText.color = Color.white;
-        }
-    }
-
-    private void UpdateTowerUI()
-    {
-        if (!IsOwner)
-            return;
-
-
-        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
-
-        for (int i = 0; i < towers.Length; i++)
-        {
-            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
-
-            if(PlayerTeam.Value == Team.RED)
-            {
-                towers[i].RotateUIForRedTeam();
-            }
-        }
-    }
-
-
-    private void UpdateHealthBarDisplay()
-    {
-        PlayerNameText.text = PlayerName.Value.ToString();
-
-        int health = Mathf.CeilToInt(CurrentHealth.Value);
-
-        HealthText.text = health.ToString();
-
-        Vector3 newHealthBarScale = new Vector3(CurrentHealth.Value / MaxHealth.Value, 1f, 1f);
-
-        HealthBar.transform.localScale = newHealthBarScale;
-    }
-
-    public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
-    {
-        if (!IsServer)
-            return false;
-
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
-            return false;
-
-        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
-
-        if (CurrentHealth.Value == 0)
-        {
-            SetPlayerState(PlayerStateFlags.IsAlive, false);
-
-            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
-
-            UpdateLocalRespawnTimeOwnerRpc();
-
-            UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
-
-            return true;
-        }
-        return false;
-    }
-
-
-
-    public bool TakeDamage(float damage, NetworkObject shooter)
-    {
-        if (!IsServer)
-            return false;
-
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
-            return false;
-
-        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
-
-        if (CurrentHealth.Value == 0)
-        {
-            SetPlayerState(PlayerStateFlags.IsAlive, false);
-
-            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
-
-            UpdateLocalRespawnTimeOwnerRpc();
-
-            UpdateCameraFollowTargetOwnerRpc(shooter);
-
-            return true;
-        }
-        return false;
-    }
-
-
-
-
-
-
-
-    [Rpc(SendTo.Owner)]
-    private void UpdateLocalRespawnTimeOwnerRpc()
-    {
-        respawnTimeLocal = Time.time + respawnDelay;
-    }
-
-
-
-    [Rpc(SendTo.Server)]
-    protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
-    {
-        if(IsGunHitscan)
-        {
-            FireHitscanWeapon(spawnPosition, spawnRotation);
-            return;
-        }
-        FireProjectileWeapon(spawnPosition, spawnRotation);
-    }
-
-    [Rpc(SendTo.Server)]
-    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
-    {
-        if (IsGunHitscan)
-        {
-            FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
-            return;
-        }
-        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
-    }
-
-
-    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return;
-
-        Vector2 direction = spawnRotation * Vector2.up;
-
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
-
-        ShootBullet();
-    }
-
-    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return;
-
-        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
-
-        Vector2 direction = spawnRotation * Vector2.up;
-
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
-
-        ShootBullet();
-    }
-
-
-    protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
-        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
-        projectile.Spawn();
-        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId, BulletDamage);
-        projectileData.ApplyDebuff(debuffType);
-        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
-        ShootBullet();
-
-        return projectile;
-    }
-
-    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
-        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
-        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
-        projectile.Spawn();
-        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId, BulletDamage);
-        projectileData.ApplyDebuff(debuffType);
-        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
-        ShootBullet();
-
-        return projectile;
-    }
-
-
-
-
-
-    [Rpc(SendTo.Everyone)]
-    private void SpawnMuzzleFlashEveryoneRpc(Vector3 spawnPosition, Quaternion spawnRotation)
-    {
-        GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
-        BriefVisual muzzleFlashData = muzzleFlash.GetComponent<BriefVisual>();
-        muzzleFlashData.SetTransformPositonPoint(firePoint);
-    }
-
-    public void ShootBullet()
-    {
-        if (!IsServer)
-            return;
-
-        CurrentAmmo.Value--;
-
-        if (CurrentAmmo.Value == 0)
-        {
-            reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
-            SetPlayerState(PlayerStateFlags.IsReloading, true);
-        }
-    }
-
-    [Rpc(SendTo.Server)]
-    public void RequestStartReloadServerRpc()
-    {
-        reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
-        SetPlayerState(PlayerStateFlags.IsReloading, true);
-    }
-
-
-    [Rpc(SendTo.Server)]
-    private void RespawnServerRpc()
-    {
-        TeleportPlayerOwnerRpc(RespawnLocation);
-        CurrentHealth.Value = MaxHealth.Value;
-        SetPlayerState(PlayerStateFlags.IsAlive, true);
-        UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
-    }
-
-
-
-    [Rpc(SendTo.Owner)]
-    private void UpdateCameraFollowTargetOwnerRpc(NetworkObjectReference followNetworkObjectRef)
-    {
-        CameraFollow cam = Camera.main.gameObject.GetComponent<CameraFollow>();
-
-        if (cam != null)
-        {
-            if (followNetworkObjectRef.TryGet(out NetworkObject netObject))
-            {
-                cam.SetTarget(netObject.transform);
-            }
-        }
-    }
-
-
     [Rpc(SendTo.Owner)]
     private void TeleportPlayerOwnerRpc(Vector3 position)
     {
@@ -1004,137 +549,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void RequestTeleportPlayerServerRpc(Vector3 position)
     {
         TeleportPlayerOwnerRpc(position);
-    }
-
-
-
-    protected void UpdateAmmoUI()
-    {
-        if (!IsOwner)
-            return;
-
-
-        if(remainingAmmoTxt != null)
-        {
-            remainingAmmoTxt.text = currentAmmoLocal.ToString();
-        }
-    }
-
-
-    public void UpdateTypingStatus(bool isTyping)
-    {
-        IsTyping = isTyping;
-    }
-
-
-
-    public FixedString64Bytes GetPlayerName()
-    {
-        return PlayerName.Value;
-    }
-
-    public Team GetPlayerTeam()
-    {
-        return PlayerTeam.Value;
-    }
-
-
-    private void InitialiseCamera()
-    {
-        if (!IsOwner)
-        {
-            return;
-        }
-
-        mainCamera = Camera.main;
-
-        if (mainCamera)
-        {
-            CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
-            if (cameraFollow)
-            {
-                cameraFollow.SetTarget(transform);
-            }
-
-        }
-    }
-
-
-    private void UpdateAbilityUI()
-    {
-        abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((abilityOneOffCooldownLocal - Time.time) / AbilityOneCooldown);
-        abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((abilityTwoOffCooldownLocal - Time.time) / AbilityTwoCooldown);
-        abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((abilityThreeOffCooldownLocal - Time.time) / AbilityThreeCooldown);
-        abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((abilityFourOffCooldownLocal - Time.time) / AbilityFourCooldown);
-    }
-
-    protected void UpdateReloadUI()
-    {
-        if (reloadCircleImage == null)
-            return;
-
-        if (IsServer)
-        {
-            reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
-            return;
-        }
-        reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeLocal - Time.time) / reloadDuration);
-    }
-
-
-
-
-    [Rpc(SendTo.Server)]
-    private void RequestUseAbilityOneServerRpc()
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityOneOffCooldownServer)
-            return;
-
-        AbilityOneOffCooldownServer = Time.time + (AbilityOneCooldown * 0.95f);
-
-        UseAbilityOne();
-
-        UpdateLocalAbilityOneTimeOwnerRpc();
-    }
-
-    [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityTwoServerRpc()
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityTwoOffCooldownServer)
-            return;
-
-        AbilityTwoOffCooldownServer = Time.time + (AbilityTwoCooldown * 0.95f);
-
-        UseAbilityTwo();
-
-        UpdateLocalAbilityTwoTimeOwnerRpc();
-    }
-
-    [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityThreeServerRpc()
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityThreeOffCooldownServer)
-            return;
-
-        AbilityThreeOffCooldownServer = Time.time + (AbilityThreeCooldown * 0.95f);
-
-        UseAbilityThree();
-
-        UpdateLocalAbilityThreeTimeOwnerRpc();
-    }
-
-
-    [Rpc(SendTo.Server)]
-    protected void RequestUseAbilityFourServerRpc()
-    {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityFourOffCooldownServer)
-            return;
-
-        AbilityFourOffCooldownServer = Time.time + (AbilityFourCooldown * 0.95f);
-
-        UseAbilityFour();
-
-        UpdateLocalAbilityFourTimeOwnerRpc();
     }
 
 
@@ -1264,7 +678,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void OnLerpPositionComplete()
     {
-        
+
     }
 
 
@@ -1272,15 +686,320 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         return playerVisual.transform.up;
     }
+
+
+
     public Transform GetPlayerVisualTransform()
     {
         return playerVisual.transform;
     }
 
-    public bool GetIsAlive()
+
+
+    #endregion
+
+
+    #region Gun
+
+    private void HandleAimingInput()
     {
-        return IsPlayerStateActive(PlayerStateFlags.IsAlive);
+
+        float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
+
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(aimInput.x, aimInput.y, distanceFromCamera));
+
+        Vector2 direction = (Vector2)mouseWorld - (Vector2)transform.position;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
+
+        playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
+
+    protected virtual void HandleShootingInput()
+    {
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
+        {
+            UpdateReloadUI();
+            return;
+        }
+
+
+        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
+            RequestStartReloadServerRpc();
+
+            return;
+        }
+
+        if (controls.Player.FireWeapon.IsPressed())
+        {
+
+            if (Time.time < nextFireTimeLocal)
+                return;
+
+
+            nextFireTimeLocal = Time.time + FireInterval;
+
+            if (!IsServer)
+            {
+                unconfirmedClientShots++;
+                currentAmmoLocal--;
+                UpdateAmmoUI();
+
+                if (currentAmmoLocal <= 0)
+                {
+                    reloadEndTimeLocal = Time.time + reloadDuration;
+
+                    RequestStartReloadServerRpc();
+                }
+            }
+
+            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+            //local (no delay)
+            StartCoroutine(SpawnTrail(trail, hit.point));
+            //everyone else
+            SpawnBulletTrailNotOwnerRpc(hit.point);
+
+            RequestFireServerRpc(firePoint.position, firePoint.rotation);
+        }
+    }
+
+
+    [Rpc(SendTo.NotOwner)]
+    protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
+    {
+        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+        StartCoroutine(SpawnTrail(trail, hitPoint));
+    }
+
+
+
+    //https://www.youtube.com/watch?v=cI3E7_f74MA
+    protected IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
+    {
+        float time = 0;
+        Vector3 startPos = trail.transform.position;
+
+        float maxTrailLerpTime = 1.0f;
+
+        while (time < maxTrailLerpTime)
+        {
+            trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
+            time += Time.deltaTime / trail.time;
+
+            yield return null;
+        }
+
+        trail.transform.position = hitPoint;
+
+        Destroy(trail, trail.time);
+    }
+
+
+
+    [Rpc(SendTo.Server)]
+    protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        if (IsGunHitscan)
+        {
+            FireHitscanWeapon(spawnPosition, spawnRotation);
+            return;
+        }
+        FireProjectileWeapon(spawnPosition, spawnRotation);
+    }
+
+    [Rpc(SendTo.Server)]
+    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    {
+        if (IsGunHitscan)
+        {
+            FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            return;
+        }
+        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+    }
+
+
+    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+
+        ShootBullet();
+    }
+
+    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
+        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+
+        ShootBullet();
+    }
+
+
+    protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return null;
+
+        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
+        projectile.Spawn();
+        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
+        projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.ApplyDebuff(debuffType);
+        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
+        ShootBullet();
+
+        return projectile;
+    }
+
+    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return null;
+
+        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
+        projectile.Spawn();
+        NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
+        projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.ApplyDebuff(debuffType);
+        SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
+        ShootBullet();
+
+        return projectile;
+    }
+
+
+
+
+
+    [Rpc(SendTo.Everyone)]
+    private void SpawnMuzzleFlashEveryoneRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
+        BriefVisual muzzleFlashData = muzzleFlash.GetComponent<BriefVisual>();
+        muzzleFlashData.SetTransformPositonPoint(firePoint);
+    }
+
+    public void ShootBullet()
+    {
+        if (!IsServer)
+            return;
+
+        CurrentAmmo.Value--;
+
+        if (CurrentAmmo.Value == 0)
+        {
+            reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+            SetPlayerState(PlayerStateFlags.IsReloading, true);
+        }
+    }
+
+    [Rpc(SendTo.Server)]
+    public void RequestStartReloadServerRpc()
+    {
+        reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+        SetPlayerState(PlayerStateFlags.IsReloading, true);
+    }
+
+    #endregion
+
+
+    #region Abilities
+
+    private void HandleAbilityInputs()
+    {
+        if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
+        {
+            RequestUseAbilityOneServerRpc();
+        }
+    
+        if(controls.Player.Ability2.WasPressedThisFrame() && Time.time >= abilityTwoOffCooldownLocal)
+        {
+            RequestUseAbilityTwoServerRpc();
+        }
+    
+        if(controls.Player.Ability3.WasPressedThisFrame() && Time.time >= abilityThreeOffCooldownLocal)
+        {
+            RequestUseAbilityThreeServerRpc();
+        }
+    
+        if(controls.Player.Ability4.WasPressedThisFrame() && Time.time >= abilityFourOffCooldownLocal)
+        {
+            RequestUseAbilityFourServerRpc();
+        }
+    
+    }
+
+
+    [Rpc(SendTo.Server)]
+    private void RequestUseAbilityOneServerRpc()
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityOneOffCooldownServer)
+            return;
+
+        AbilityOneOffCooldownServer = Time.time + (AbilityOneCooldown * 0.95f);
+
+        UseAbilityOne();
+
+        UpdateLocalAbilityOneTimeOwnerRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityTwoServerRpc()
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityTwoOffCooldownServer)
+            return;
+
+        AbilityTwoOffCooldownServer = Time.time + (AbilityTwoCooldown * 0.95f);
+
+        UseAbilityTwo();
+
+        UpdateLocalAbilityTwoTimeOwnerRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityThreeServerRpc()
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityThreeOffCooldownServer)
+            return;
+
+        AbilityThreeOffCooldownServer = Time.time + (AbilityThreeCooldown * 0.95f);
+
+        UseAbilityThree();
+
+        UpdateLocalAbilityThreeTimeOwnerRpc();
+    }
+
+
+    [Rpc(SendTo.Server)]
+    protected void RequestUseAbilityFourServerRpc()
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < AbilityFourOffCooldownServer)
+            return;
+
+        AbilityFourOffCooldownServer = Time.time + (AbilityFourCooldown * 0.95f);
+
+        UseAbilityFour();
+
+        UpdateLocalAbilityFourTimeOwnerRpc();
+    }
+
 
     protected virtual void UseAbilityOne()
     {
@@ -1323,4 +1042,305 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         abilityFourOffCooldownLocal = Time.time + AbilityFourCooldown;
     }
+
+
+    #endregion
+
+
+    #region UI
+
+    [Rpc(SendTo.Server)]
+    private void SetPlayerNameServerRpc(FixedString64Bytes newName)
+    {
+        PlayerName.Value = newName;
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SetPlayerTeamServerRpc(Team newTeam)
+    {
+        PlayerTeam.Value = newTeam;
+    }
+
+
+    public void SetPlayerTeam(Team newTeam)
+    {
+        if (!IsServer)
+            return;
+
+        PlayerTeam.Value = newTeam;
+    }
+
+    private void SetTeamUiColoursAndLayers()
+    {
+        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+
+        if (IsServer)
+        {
+            if (playerTeam == Team.RED)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
+                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
+                gameObject.layer = LayerMask.NameToLayer("RedTeam");
+            }
+            else if (playerTeam == Team.BLUE)
+            {
+                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
+                enemyTeamLayer = LayerMask.GetMask("RedTeam");
+                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+            }
+        }
+
+        Color red = new Color32(255, 30, 30, 255);
+
+        if (IsOwner)
+        {
+            PlayerNameText.color = Color.white;
+            HealthBarVisual.color = Color.white;
+            HealthText.color = red;
+            return;
+        }
+
+        Team team = Team.SPECTATOR;
+
+        //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
+        //i still kicking about but check just in case
+        if (SpawnerManager.instance != null)
+        {
+            //get the team of the current player not the owner
+            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+        }
+
+        if (team == Team.RED)
+        {
+            healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
+        }
+
+
+        if (team == playerTeam)
+        {
+            PlayerNameText.color = Color.white;
+            HealthBarVisual.color = Color.white;
+            HealthText.color = red;
+        }
+        else
+        {
+            PlayerNameText.color = red;
+            HealthBarVisual.color = red;
+            HealthText.color = Color.white;
+        }
+    }
+
+    private void UpdateTowerUI()
+    {
+        if (!IsOwner)
+            return;
+
+
+        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < towers.Length; i++)
+        {
+            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
+
+            if (PlayerTeam.Value == Team.RED)
+            {
+                towers[i].RotateUIForRedTeam();
+            }
+        }
+    }
+
+
+    private void UpdateHealthBarDisplay()
+    {
+        PlayerNameText.text = PlayerName.Value.ToString();
+
+        int health = Mathf.CeilToInt(CurrentHealth.Value);
+
+        HealthText.text = health.ToString();
+
+        Vector3 newHealthBarScale = new Vector3(CurrentHealth.Value / MaxHealth.Value, 1f, 1f);
+
+        HealthBar.transform.localScale = newHealthBarScale;
+    }
+
+
+    protected void UpdateAmmoUI()
+    {
+        if (!IsOwner)
+            return;
+
+
+        if (remainingAmmoTxt != null)
+        {
+            remainingAmmoTxt.text = currentAmmoLocal.ToString();
+        }
+    }
+
+
+    public void UpdateTypingStatus(bool isTyping)
+    {
+        IsTyping = isTyping;
+    }
+
+
+
+    public FixedString64Bytes GetPlayerName()
+    {
+        return PlayerName.Value;
+    }
+
+    public Team GetPlayerTeam()
+    {
+        return PlayerTeam.Value;
+    }
+
+
+    private void InitialiseCamera()
+    {
+        if (!IsOwner)
+        {
+            return;
+        }
+
+        mainCamera = Camera.main;
+
+        if (mainCamera)
+        {
+            CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
+            if (cameraFollow)
+            {
+                cameraFollow.SetTarget(transform);
+            }
+
+        }
+    }
+
+
+    private void UpdateAbilityUI()
+    {
+        abilityUiManager.abilityOne.fillAmount = 1 - Mathf.Clamp01((abilityOneOffCooldownLocal - Time.time) / AbilityOneCooldown);
+        abilityUiManager.abilityTwo.fillAmount = 1 - Mathf.Clamp01((abilityTwoOffCooldownLocal - Time.time) / AbilityTwoCooldown);
+        abilityUiManager.abilityThree.fillAmount = 1 - Mathf.Clamp01((abilityThreeOffCooldownLocal - Time.time) / AbilityThreeCooldown);
+        abilityUiManager.abilityFour.fillAmount = 1 - Mathf.Clamp01((abilityFourOffCooldownLocal - Time.time) / AbilityFourCooldown);
+    }
+
+    protected void UpdateReloadUI()
+    {
+        if (reloadCircleImage == null)
+            return;
+
+        if (IsServer)
+        {
+            reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
+            return;
+        }
+        reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeLocal - Time.time) / reloadDuration);
+    }
+
+
+    #endregion
+
+
+    #region Health
+
+    [Rpc(SendTo.Server)]
+    private void RequestRespawnServerRpc()
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) && Time.time >= respawnTimeServer)
+        {
+            RespawnServerRpc();
+        }
+    }
+
+    public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
+    {
+        if (!IsServer)
+            return false;
+
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            SetPlayerState(PlayerStateFlags.IsAlive, false);
+
+            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
+
+            UpdateLocalRespawnTimeOwnerRpc();
+
+            UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
+
+            return true;
+        }
+        return false;
+    }
+
+
+
+    public bool TakeDamage(float damage, NetworkObject shooter)
+    {
+        if (!IsServer)
+            return false;
+
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
+            return false;
+
+        CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
+
+        if (CurrentHealth.Value == 0)
+        {
+            SetPlayerState(PlayerStateFlags.IsAlive, false);
+
+            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
+
+            UpdateLocalRespawnTimeOwnerRpc();
+
+            UpdateCameraFollowTargetOwnerRpc(shooter);
+
+            return true;
+        }
+        return false;
+    }
+
+
+
+    [Rpc(SendTo.Owner)]
+    private void UpdateLocalRespawnTimeOwnerRpc()
+    {
+        respawnTimeLocal = Time.time + respawnDelay;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void RespawnServerRpc()
+    {
+        TeleportPlayerOwnerRpc(RespawnLocation);
+        CurrentHealth.Value = MaxHealth.Value;
+        SetPlayerState(PlayerStateFlags.IsAlive, true);
+        UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void UpdateCameraFollowTargetOwnerRpc(NetworkObjectReference followNetworkObjectRef)
+    {
+        CameraFollow cam = Camera.main.gameObject.GetComponent<CameraFollow>();
+
+        if (cam != null)
+        {
+            if (followNetworkObjectRef.TryGet(out NetworkObject netObject))
+            {
+                cam.SetTarget(netObject.transform);
+            }
+        }
+    }
+
+    public bool GetIsAlive()
+    {
+        return IsPlayerStateActive(PlayerStateFlags.IsAlive);
+    }
+
+    #endregion
+
+ 
 }
