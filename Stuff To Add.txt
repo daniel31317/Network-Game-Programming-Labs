@@ -1,5 +1,4 @@
 Main Priorities:
-Disconnected player walks to spawn
 Actually winning the game
 Objects not within distance not spawned (Interest Management)
 Object pooling
