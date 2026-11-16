@@ -1,5 +1,5 @@
 Main Priorities:
-Actually winning the game
+Actually winning the game and returning to lobby
 Objects not within distance not spawned (Interest Management)
 Object pooling
 Audio
@@ -23,6 +23,7 @@ Keybind Settings
 Stat page
 Server Time
 Different speeds when moving in different directions
+Post match stats
 
 
 
