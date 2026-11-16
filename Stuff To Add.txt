@@ -1,5 +1,5 @@
 Main Priorities:
-Disconnecting and rejoining
+Rejoining
 Actually winning the game
 Objects not within distance not spawned (Interest Management)
 Object pooling
@@ -7,7 +7,8 @@ Online Multiplayer (unity relay)
 Voice chat
 Commands in chat
 Audio
-
+Server pause
+server command chats
 
 
 

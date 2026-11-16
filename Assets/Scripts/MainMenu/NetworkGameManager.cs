@@ -27,6 +27,25 @@ public class NetworkGameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void Start()
+    {
+        //this is so the players session id is unique to them and even if the close the game they wil lstill ahve the same id and be able to rejoin
+
+        /* Add back in before exe
+        if (PlayerPrefs.HasKey("SavedSessionID"))
+        {
+            sessionId = PlayerPrefs.GetString("SavedSessionID");
+            Debug.Log("Welcome back! Loaded existing ID: " + sessionId);
+        }
+        else
+        {
+            sessionId = Guid.NewGuid().ToString();
+            PlayerPrefs.SetString("SavedSessionID", sessionId);
+            PlayerPrefs.Save();
+            Debug.Log("First time launch! Generated new ID: " + sessionId);
+        }*/
+    }
+
 
     [SerializeField] private TMP_InputField playerNameInput;
 
