@@ -57,7 +57,7 @@ public class HitscanGun : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (target.GetServerOwnerClientId() != shooterClientId)
             {
                 if (target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {

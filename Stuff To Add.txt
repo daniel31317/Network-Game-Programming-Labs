@@ -1,5 +1,6 @@
 Main Priorities:
 Rejoining
+Disconencted player walks to spawn
 Actually winning the game
 Objects not within distance not spawned (Interest Management)
 Object pooling
@@ -8,7 +9,7 @@ Voice chat
 Commands in chat
 Audio
 Server pause
-server command chats : banning/unbanning, killing everyone, making game return to lobby
+server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
 
 if host leaves client becomes host (not sure but would defo be good)
 

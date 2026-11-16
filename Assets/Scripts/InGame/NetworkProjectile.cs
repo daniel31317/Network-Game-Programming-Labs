@@ -98,7 +98,7 @@ public class NetworkProjectile : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId)
+            if (target.GetServerOwnerClientId() != shooterClientId)
             {
 
                 NetworkPlayerCharacter shooter = FindShooter();

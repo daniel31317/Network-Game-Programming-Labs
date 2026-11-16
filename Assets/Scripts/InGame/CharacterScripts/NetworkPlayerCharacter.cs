@@ -19,7 +19,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         IsAlive = 1, //0000 0001
         CanMove = 1 << 1, //0000 0010
         IsZiplining = 1 << 2, //0000 0100
-        IsReloading = 1 << 3 //0000 1000
+        IsReloading = 1 << 3, //0000 1000
+        IsDisconnected = 1 << 4 //0000 1000
     }
 
     protected NetworkVariable<PlayerStateFlags> PlayerStates = new NetworkVariable<PlayerStateFlags>();
@@ -147,6 +148,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
     private LayerMask friendlyTeamLayer;
     private LayerMask enemyTeamLayer;
+    private ulong serverOwnerClientId;
 
 
     [Header("Respawn")]
@@ -226,8 +228,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
+            SetPlayerState(PlayerStateFlags.IsDisconnected, false);
 
             sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
+
+            //so you can still damage targets if they disconnect
+            serverOwnerClientId = OwnerClientId;
         }
 
 
@@ -340,6 +346,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     #region Update Functions
     protected virtual void Update()
     {
+        if(IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            return;
+        }
+
+
         //reload server only saves checking rpc
         if (IsServer )
         {
@@ -388,7 +400,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if(IsServer)
+        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            return;
+        }
+
+        if (IsServer)
         {
             ServerFixedUpdate();
         }
@@ -408,6 +425,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
+        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            return;
+        }
+
 
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= reloadEndTimeServer)
         {
@@ -419,6 +441,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if (!IsServer)
             return;
+
+        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            return;
+        }
     }
 
     #endregion
@@ -676,6 +703,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         transform.position = targetPosition;
+    }
+
+    public void SetDisconnectedStatus(bool isDisconnected)
+    {
+        if (!IsServer)
+            return;
+
+
+        SetPlayerState(PlayerStateFlags.IsDisconnected, isDisconnected);
     }
 
 
@@ -1345,5 +1381,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     #endregion
 
- 
+
+    #region Other
+    public ulong GetServerOwnerClientId()
+    {
+        return serverOwnerClientId;
+    }
+    #endregion
+
+
 }

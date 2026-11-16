@@ -23,14 +23,26 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             return;
 
         GameObject playerObj = clientLeaving.PlayerObject.gameObject;
-        NetworkObject netObj = playerObj.GetComponent<NetworkObject>();
 
         //stop player object form disappearing
-        netObj.DontDestroyWithOwner = true;
-        netObj.RemoveOwnership();
+        if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
+        {
+            no.DontDestroyWithOwner = true;
+            no.RemoveOwnership();
+        }
+
+        if(playerObj.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
+        {
+            npc.SetDisconnectedStatus(true);
+        }
+
+        //freeze rigidbody so you cant play football with them
+        if (playerObj.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb2d))
+        {
+            rb2d.constraints = RigidbodyConstraints2D.FreezeAll;
+        }
 
         NetworkManager.Singleton.DisconnectClient(clientId);
-        SceneManager.LoadScene("MainMenu");
     }
 
 

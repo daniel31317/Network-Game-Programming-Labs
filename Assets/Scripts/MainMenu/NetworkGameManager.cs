@@ -152,9 +152,10 @@ public class NetworkGameManager : MonoBehaviour
             if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
             {
                 DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
+                SceneManager.LoadScene("MainMenu");
+                return;
             }
 
-            return;
         }
 
 

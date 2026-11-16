@@ -15,7 +15,7 @@ public class MinaOneAbility : Ability
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
+            if (target.GetServerOwnerClientId() != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 //always round up
                 int missingHealthDamage = Mathf.CeilToInt(MissingHealthPrecentageExtraDamage / 100f * target.GetMissinghealth());

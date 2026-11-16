@@ -78,7 +78,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
+            if (target.GetServerOwnerClientId() != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 target.TakeDamage(abilityDamage, shooter);
 
@@ -124,7 +124,7 @@ public class Ability : NetworkBehaviour
 
         if (target != null)
         {
-            if (target.OwnerClientId != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
+            if (target.GetServerOwnerClientId() != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
 
