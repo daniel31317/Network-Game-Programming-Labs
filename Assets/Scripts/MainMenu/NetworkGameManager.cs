@@ -90,6 +90,8 @@ public class NetworkGameManager : MonoBehaviour
 
         NetworkManager.Singleton.StartHost();
 
+        AssignInitialPlayerName();
+
         menuCanvas.gameObject.SetActive(false);
 
 
@@ -110,6 +112,8 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.NetworkConfig.ConnectionData = sessionIdPayload;
 
         NetworkManager.Singleton.StartClient();
+
+        AssignInitialPlayerName();
 
         menuCanvas.gameObject.SetActive(false);
     }

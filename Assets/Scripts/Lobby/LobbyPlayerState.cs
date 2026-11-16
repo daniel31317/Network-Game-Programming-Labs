@@ -11,7 +11,8 @@ public class LobbyPlayerState : NetworkBehaviour
     public NetworkVariable<Team> CurrentTeam = new NetworkVariable<Team>();
     public NetworkVariable<Character> CharacterSelected = new NetworkVariable<Character>(Character.RANDOM);
     public NetworkVariable<bool> IsReady = new NetworkVariable<bool>(false);
-    public NetworkVariable<bool> IsLateJoiner = new NetworkVariable<bool>(false);
+
+    private bool hasRebuiltCards = false;
   
 
     public override void OnNetworkSpawn()
@@ -31,7 +32,6 @@ public class LobbyPlayerState : NetworkBehaviour
 
         if (IsOwner && NetworkGameManager.instance != null)
         {
-            NetworkGameManager.instance.AssignInitialPlayerName();
             FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
             SetPlayerNameServerRpc(localName);
         }
@@ -40,6 +40,20 @@ public class LobbyPlayerState : NetworkBehaviour
         PlayerName.OnValueChanged += UpdatePlayerName;
         CurrentTeam.OnValueChanged += OnTeamChange;
     }
+
+    private void Update()
+    {
+        if (!IsSpawned || hasRebuiltCards)
+            return;
+
+        if (LobbyManager.instance == null)
+            return;
+
+        LobbyManager.instance.RebuildLobbyCards();
+
+        hasRebuiltCards = true;
+    }
+
 
     private void UpdatePlayerName(FixedString64Bytes oldValue, FixedString64Bytes newValue)
     {
@@ -85,6 +99,11 @@ public class LobbyPlayerState : NetworkBehaviour
         CharacterSelected.Value = character;
     }
 
+
+    public Team GetPlayerTeam()
+    {
+        return CurrentTeam.Value;
+    }
 
 
     public override void OnNetworkDespawn()

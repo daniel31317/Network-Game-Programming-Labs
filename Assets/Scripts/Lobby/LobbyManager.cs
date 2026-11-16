@@ -1,6 +1,8 @@
 using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using static Definitions;
 using static UnityEngine.AdaptivePerformance.Provider.AdaptivePerformanceSubsystemDescriptor;
@@ -17,7 +19,8 @@ public class LobbyManager : NetworkBehaviour
         }
     }
 
-    [SerializeField] private GameObject PlayerLobbyPrefab;
+    [SerializeField] private GameObject PlayerLobbyUIPrefab;
+    [SerializeField] private GameObject LobbyPlayerPrefab;
 
     [SerializeField] private Transform blueTeamSpawnPointTransform;
     [SerializeField] private Transform redTeamSpawnPointTransform;
@@ -25,10 +28,80 @@ public class LobbyManager : NetworkBehaviour
 
 
     private List<GameObject> activeUICards = new List<GameObject>();
+    private Dictionary<ulong, Team> oldTeamsInfo = new Dictionary<ulong, Team>();
+
 
     public override void OnNetworkSpawn()
     {
         RebuildLobbyCards();
+
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
+        }
+
+        if(IsServer)
+        {
+            DestroyOldLobbyPlayersStates();
+
+            foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
+            {
+                if (client.PlayerObject == null)
+                {
+                    HandleClientConnected(client.ClientId);
+                }
+            }
+        }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+        }
+    }
+
+    private void HandleClientConnected(ulong clientId)
+    {
+        if (!IsServer) 
+            return;
+
+        NetworkClient client = NetworkManager.Singleton.ConnectedClients[clientId];
+
+        if (client.PlayerObject != null) 
+            return;
+
+        GameObject temp = Instantiate(LobbyPlayerPrefab, Vector3.zero, Quaternion.identity);
+        NetworkObject netObj = temp.GetComponent<NetworkObject>();
+        netObj.SpawnAsPlayerObject(clientId, destroyWithScene: false);
+        StartCoroutine(SetClientPlayerObject(clientId, netObj));
+
+
+        if (!oldTeamsInfo.ContainsKey(clientId))
+            return;
+
+        if(temp.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
+        {
+            lps.RequestTeamChangeServerRpc(oldTeamsInfo[clientId]);
+        }
+
+
+    }
+
+
+    private IEnumerator SetClientPlayerObject(ulong clientid, NetworkObject no)
+    {
+        while (!NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient c))
+        {
+            yield return null;
+        }
+
+        if (NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient client))
+        {
+            client.PlayerObject = no;
+        }
+
     }
 
     public void JoinBlueTeam()
@@ -64,9 +137,10 @@ public class LobbyManager : NetworkBehaviour
         if (NetworkManager.Singleton == null) return;
 
         //for each client
-        foreach (var client in NetworkManager.Singleton.ConnectedClients.Values)
+        foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
         {
-            if (client.PlayerObject == null) continue;
+            if (client.PlayerObject == null) 
+                continue;
 
             //if there is a lobby players state (there should always be but you never know)
             if (client.PlayerObject.TryGetComponent(out LobbyPlayerState playerState))
@@ -77,7 +151,7 @@ public class LobbyManager : NetworkBehaviour
                 Transform targetParent = GetSpawnParent(currentTeam);
 
                 //make the new lobby player ui
-                GameObject lobbyPlayerUI = Instantiate(PlayerLobbyPrefab, targetParent);
+                GameObject lobbyPlayerUI = Instantiate(PlayerLobbyUIPrefab, targetParent);
 
                 //make sure scale is correct
                 lobbyPlayerUI.transform.localScale = Vector3.one;
@@ -95,6 +169,24 @@ public class LobbyManager : NetworkBehaviour
                 numberInTeams[(int)currentTeam]++;
 
                 activeUICards.Add(lobbyPlayerUI);
+            }
+        }
+    }
+
+
+    public void DestroyOldLobbyPlayersStates()
+    {
+        if (!IsServer)
+            return;
+
+        LobbyPlayerState[] lobbyPlayerStates = Object.FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
+
+        for(int i = 0; i < lobbyPlayerStates.Length; i++)
+        {
+            if (lobbyPlayerStates[i].TryGetComponent<NetworkObject>(out NetworkObject no))
+            {
+                oldTeamsInfo.Add(no.OwnerClientId, lobbyPlayerStates[i].GetPlayerTeam());
+                no.Despawn();
             }
         }
     }
@@ -125,5 +217,4 @@ public class LobbyManager : NetworkBehaviour
             }
         }
     }
-
 }

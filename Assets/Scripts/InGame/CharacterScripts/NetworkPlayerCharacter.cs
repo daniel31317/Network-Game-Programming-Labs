@@ -23,7 +23,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CanMove = 1 << 1, //0000 0010
         IsZiplining = 1 << 2, //0000 0100
         IsReloading = 1 << 3, //0000 1000
-        IsDisconnected = 1 << 4 //0001 0000
+        IsDisconnected = 1 << 4, //0001 0000
+        ReturnToLobby = 1 << 5 //0010 0000
     }
 
     protected NetworkVariable<PlayerStateFlags> PlayerStates = new NetworkVariable<PlayerStateFlags>();
@@ -235,6 +236,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
+            SetPlayerState(PlayerStateFlags.ReturnToLobby, false);
             SetDisconnectedState(false);
 
             sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
@@ -755,6 +757,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         SetDisconnectedState(isDisconnected);
     }
 
+    [Rpc(SendTo.Server)]
+    public void ToggleReadyServerRpc()
+    {
+        SetPlayerState(PlayerStateFlags.ReturnToLobby, !IsPlayerStateActive(PlayerStateFlags.ReturnToLobby));
+        GameWinDetection.instance.CheckAllReady();
+    }
+
+
+    public bool GetReturnToLobbyState()
+    {
+        return IsPlayerStateActive(PlayerStateFlags.ReturnToLobby);
+    }
 
 
 

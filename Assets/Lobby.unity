@@ -2685,7 +2685,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
-  PlayerLobbyPrefab: {fileID: 386093673983960658, guid: 64d3ed9da4c8cf041bf7692f6bd5cf25, type: 3}
+  PlayerLobbyUIPrefab: {fileID: 386093673983960658, guid: 64d3ed9da4c8cf041bf7692f6bd5cf25, type: 3}
+  LobbyPlayerPrefab: {fileID: 5101541403477317033, guid: 184aa528f91b0774eac490dc6e735297, type: 3}
   blueTeamSpawnPointTransform: {fileID: 1092346109}
   redTeamSpawnPointTransform: {fileID: 1062547956}
   spectatorTeamSpawnPointTransform: {fileID: 2138325538}

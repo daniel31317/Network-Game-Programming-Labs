@@ -1,4 +1,5 @@
 Main Priorities:
+Killing towers
 Actually winning the game and returning to lobby
 Objects not within distance not spawned (Interest Management)
 Object pooling
@@ -24,7 +25,7 @@ Stat page
 Server Time
 Different speeds when moving in different directions
 Post match stats
-
+Ready count on buttons both readying up and returning to lobby
 
 
 Notes:

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8891926509134354889}
   - component: {fileID: 2965518424344306763}
   m_Layer: 5
-  m_Name: PlayerLobby
+  m_Name: PlayerLobbyUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

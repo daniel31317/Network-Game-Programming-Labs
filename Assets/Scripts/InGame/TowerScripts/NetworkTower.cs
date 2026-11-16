@@ -229,6 +229,10 @@ public class NetworkTower : NetworkBehaviour
         {
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(TowerTeam.Value, gameObject);
+            GameWinDetection.instance.RemoveTowerFromTeam(TowerTeam.Value, gameObject);
+
+            StopAllCoroutines();
+            NetworkObject.Despawn();
             //give money and rewards update
             return true;
         }
@@ -247,6 +251,8 @@ public class NetworkTower : NetworkBehaviour
         {
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(TowerTeam.Value, gameObject);
+            GameWinDetection.instance.RemoveTowerFromTeam(TowerTeam.Value, gameObject);
+
             StopAllCoroutines();
             NetworkObject.Despawn();
 

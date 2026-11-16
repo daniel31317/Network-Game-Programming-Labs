@@ -186,6 +186,9 @@ public class SpawnerManager : NetworkBehaviour
 
         MinionWaveManager.instance.AddGameObjectToTargetList(Team.BLUE, blueTower);
         MinionWaveManager.instance.AddGameObjectToTargetList(Team.RED, redTower);
+
+        GameWinDetection.instance.AddTowerToTeam(Team.BLUE, blueTower);
+        GameWinDetection.instance.AddTowerToTeam(Team.RED, redTower);
     }
 
     

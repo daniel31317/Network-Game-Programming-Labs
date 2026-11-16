@@ -7,6 +7,9 @@ public class ReadyUp : MonoBehaviour
 {
     [SerializeField] private Button readyButton;
     [SerializeField] private TMP_Text buttonText;
+    [SerializeField] private string readyButtonText;
+    [SerializeField] private string notReadyButtonText;
+    [SerializeField] private bool IsCharacterSelectReadyUp;
 
 
     private bool ready = false;
@@ -14,7 +17,7 @@ public class ReadyUp : MonoBehaviour
     public void Start()
     {
         readyButton.image.color = new Color32(255, 0, 0, 255);
-        buttonText.text = "Not Ready";
+        buttonText.text = notReadyButtonText;
     }
 
 
@@ -25,24 +28,38 @@ public class ReadyUp : MonoBehaviour
         if(ready)
         {
             readyButton.image.color = new Color32(0, 255, 0, 255);
-            buttonText.text = "Ready";
+            buttonText.text = readyButtonText;
         }
         else
         {
             readyButton.image.color = new Color32(255, 0, 0, 255);
-            buttonText.text = "Not Ready";
+            buttonText.text = notReadyButtonText;
         }
 
-        LobbyPlayerState player = FindLocalLobbyPlayerState();
 
-        if (player != null)
+        if(IsCharacterSelectReadyUp)
         {
-            player.ToggleReadyServerRpc();
+            LobbyPlayerState player = FindLocalLobbyPlayer();
+
+            if (player != null)
+            {
+                player.ToggleReadyServerRpc();
+            }
         }
+        else
+        {
+            NetworkPlayerCharacter player = FindLocalNetworkPlayerCharacter();
+
+            if (player != null)
+            {
+                player.ToggleReadyServerRpc();
+            }
+        }
+
     }
 
 
-    private LobbyPlayerState FindLocalLobbyPlayerState()
+    private LobbyPlayerState FindLocalLobbyPlayer()
     {
 
         NetworkObject localPlayerObj = NetworkManager.Singleton.LocalClient?.PlayerObject;
@@ -52,6 +69,23 @@ public class ReadyUp : MonoBehaviour
             if (localPlayerObj.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
             {
                 return lps;
+            }
+        }
+
+        return null;
+    }
+
+
+    private NetworkPlayerCharacter FindLocalNetworkPlayerCharacter()
+    {
+
+        NetworkObject localPlayerObj = NetworkManager.Singleton.LocalClient?.PlayerObject;
+
+        if (localPlayerObj != null)
+        {
+            if (localPlayerObj.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
+            {
+                return npc;
             }
         }
 

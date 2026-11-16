@@ -3,7 +3,7 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public class LobbyPlayer : NetworkBehaviour
+public class LobbyPlayer : MonoBehaviour
 {
     [SerializeField] private TMP_Text nameText;
     
