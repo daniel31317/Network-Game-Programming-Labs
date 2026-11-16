@@ -33,6 +33,17 @@ public class LobbyPlayerState : NetworkBehaviour
         if (IsOwner && NetworkGameManager.instance != null)
         {
             FixedString64Bytes localName = NetworkGameManager.instance.GetPlayerName();
+
+            if (string.IsNullOrEmpty(localName.ToString()))
+                localName = $"Player {NetworkManager.Singleton.LocalClientId}";
+
+            if (string.IsNullOrWhiteSpace(localName.ToString()))
+                localName = $"Player {NetworkManager.Singleton.LocalClientId}";
+
+            if (localName.Length > 16)
+                localName = localName.Substring(0, 16);
+
+
             SetPlayerNameServerRpc(localName);
         }
 

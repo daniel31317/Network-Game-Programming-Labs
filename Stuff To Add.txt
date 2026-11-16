@@ -1,6 +1,6 @@
 Main Priorities:
-Killing towers
-Actually winning the game and returning to lobby
+Host Disconnecting making everyone else disconnect
+Disconnecting player rejoining and game ending not going to right team
 Objects not within distance not spawned (Interest Management)
 Object pooling
 Audio
@@ -8,7 +8,7 @@ Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
 Online Multiplayer (unity relay)
 Voice chat
-if host leaves client becomes host (not sure but would defo be good)
+
 
 
 
@@ -26,6 +26,7 @@ Server Time
 Different speeds when moving in different directions
 Post match stats
 Ready count on buttons both readying up and returning to lobby
+if host leaves client becomes host (not sure but would defo be good)
 
 
 Notes:

@@ -257,16 +257,6 @@ public class NetworkGameManager : MonoBehaviour
     {
         string value = playerNameInput.text.ToString().Trim();
 
-        if (string.IsNullOrEmpty(value))
-            value = $"Player {NetworkManager.Singleton.LocalClientId}";
-
-        if (value.Length > 16)
-            value = value.Substring(0, 16);
-
-        if (string.IsNullOrWhiteSpace(value))
-            value = $"Player {NetworkManager.Singleton.LocalClientId}";
-
-
         playerName = value;
     }
 
