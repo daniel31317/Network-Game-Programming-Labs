@@ -1,5 +1,4 @@
 Main Priorities:
-Host Disconnecting making everyone else disconnect
 Disconnecting player rejoining and game ending not going to right team
 Objects not within distance not spawned (Interest Management)
 Object pooling

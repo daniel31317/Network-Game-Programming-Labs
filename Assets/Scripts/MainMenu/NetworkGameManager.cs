@@ -62,6 +62,8 @@ public class NetworkGameManager : MonoBehaviour
 
     private FixedString64Bytes playerName;
 
+    private bool connectedToServer = false;
+
     private struct ConnectedPlayersInfo
     {
         public ConnectedPlayersInfo(ulong clientid, string sessionid)
@@ -86,6 +88,7 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
 
         //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.4/manual/basics/connection-approval.html
+        NetworkManager.Singleton.ConnectionApprovalCallback = null;
         NetworkManager.Singleton.ConnectionApprovalCallback += ApprovalCheck;
 
         NetworkManager.Singleton.StartHost();
@@ -151,7 +154,20 @@ public class NetworkGameManager : MonoBehaviour
         if (NetworkManager.Singleton == null) 
             return;
 
-        if (SceneManager.GetActiveScene().name == "Game")
+
+
+        if (NetworkManager.Singleton.IsServer)
+        {
+            foreach(ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+            {
+                //dont disconnect host just yet
+                if (clientId == NetworkManager.Singleton.LocalClientId)
+                    continue;
+
+                NetworkManager.Singleton.DisconnectClient(clientId);
+            }
+        } //if its player disconnecting from game scene handle it
+        else if (SceneManager.GetActiveScene().name == "Game")
         {
             if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
             {
@@ -159,15 +175,11 @@ public class NetworkGameManager : MonoBehaviour
                 SceneManager.LoadScene("MainMenu");
                 return;
             }
-
         }
 
 
-        if (NetworkManager.Singleton != null)
-        {       
-            NetworkManager.Singleton.Shutdown();
-            SceneManager.LoadScene("MainMenu");
-        }
+        NetworkManager.Singleton.Shutdown();
+        SceneManager.LoadScene("MainMenu");
     }
 
 
@@ -240,6 +252,28 @@ public class NetworkGameManager : MonoBehaviour
                 playerNameInput.text = playerName.ToString();
             }
         }
+    }
+
+
+    private void Update()
+    {
+        if (NetworkManager.Singleton == null) 
+            return;
+
+        //if we are now a connected client of a server
+        if (!connectedToServer && NetworkManager.Singleton.IsClient && NetworkManager.Singleton.IsConnectedClient)
+        {
+            connectedToServer = true;
+        }
+
+        //if we are connected and we sudedenyl become unconnected we leave the server and load main menu
+        if (connectedToServer && !NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsConnectedClient)
+        {
+            connectedToServer = false;
+            NetworkManager.Singleton.Shutdown();
+            SceneManager.LoadScene("MainMenu");
+        }
+
     }
 
     public FixedString64Bytes GetPlayerName()
