@@ -60,6 +60,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("PlayerName")]
     [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
     [SerializeField] protected TMP_Text PlayerNameText;
+    protected string sessionId;
 
     [Header("Health")]
     [SerializeField] protected NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100f);

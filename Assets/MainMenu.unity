@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 406076603}
   - component: {fileID: 406076602}
   - component: {fileID: 406076601}
+  - component: {fileID: 406076604}
   m_Layer: 5
   m_Name: Join Button
   m_TagString: Untagged
@@ -339,9 +340,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 673996353}
-        m_TargetAssemblyTypeName: NetworkGameManager, Assembly-CSharp
-        m_MethodName: StartClient
+      - m_Target: {fileID: 406076604}
+        m_TargetAssemblyTypeName: Join, Assembly-CSharp
+        m_MethodName: JoinButtonPressed
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -389,6 +390,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 406076599}
   m_CullTransparentMesh: 1
+--- !u!114 &406076604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406076599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 743576c229ad50148b509903c6b7aadc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &488147882
 GameObject:
   m_ObjectHideFlags: 0
@@ -1067,6 +1080,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1040388876}
   m_CullTransparentMesh: 1
+--- !u!1 &1295142645
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1295142646}
+  - component: {fileID: 1295142647}
+  m_Layer: 0
+  m_Name: Properties
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1295142646
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295142645}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 757.4303, y: 201.4086, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1295142647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295142645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67b674d5368eb2b4794ac7f7e0129379, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  playerNameInput: {fileID: 488147884}
+  menuCanvas: {fileID: 1329422062}
 --- !u!1 &1309605578
 GameObject:
   m_ObjectHideFlags: 0
@@ -1079,6 +1138,7 @@ GameObject:
   - component: {fileID: 1309605582}
   - component: {fileID: 1309605581}
   - component: {fileID: 1309605580}
+  - component: {fileID: 1309605583}
   m_Layer: 5
   m_Name: HostButton
   m_TagString: Untagged
@@ -1150,9 +1210,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 673996353}
-        m_TargetAssemblyTypeName: NetworkGameManager, Assembly-CSharp
-        m_MethodName: StartHost
+      - m_Target: {fileID: 1309605583}
+        m_TargetAssemblyTypeName: Host, Assembly-CSharp
+        m_MethodName: HostButtonClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1200,6 +1260,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1309605578}
   m_CullTransparentMesh: 1
+--- !u!114 &1309605583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309605578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0faf6fea64284224593354b22d2e1315, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &1329422059
 GameObject:
   m_ObjectHideFlags: 0
@@ -1817,3 +1889,4 @@ SceneRoots:
   - {fileID: 1727411892}
   - {fileID: 673996352}
   - {fileID: 1329422063}
+  - {fileID: 1295142646}

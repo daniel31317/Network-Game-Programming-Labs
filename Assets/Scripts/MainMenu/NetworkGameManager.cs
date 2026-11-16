@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
+using System.Xml;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -12,7 +14,6 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class NetworkGameManager : MonoBehaviour
 {
-    private string sessionId;
     public static NetworkGameManager instance;
 
     private void Awake()
@@ -20,9 +21,15 @@ public class NetworkGameManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
+            sessionId = Guid.NewGuid().ToString();
+        }
+        else
+        {
+            Destroy(gameObject);
         }
 
-        sessionId = Guid.NewGuid().ToString();
+
+        Debug.Log(sessionId);
 
         DontDestroyOnLoad(gameObject);
     }
@@ -46,6 +53,7 @@ public class NetworkGameManager : MonoBehaviour
         }*/
     }
 
+    private string sessionId;
 
     [SerializeField] private TMP_InputField playerNameInput;
 
@@ -53,11 +61,19 @@ public class NetworkGameManager : MonoBehaviour
 
     private FixedString64Bytes playerName;
 
+    private Dictionary<ulong, string> clientSessionIds = new Dictionary<ulong, string>();
+
     public void StartHost()
     {
-        NetworkManager.Singleton.StartHost();
+        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
+
+        //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.4/manual/basics/connection-approval.html
+        NetworkManager.Singleton.ConnectionApprovalCallback += ApprovalCheck;
+
+        NetworkManager.Singleton.StartHost();
+
         menuCanvas.gameObject.SetActive(false);
 
 
@@ -69,18 +85,31 @@ public class NetworkGameManager : MonoBehaviour
 
     public void StartClient()
     {
-        NetworkManager.Singleton.StartClient();
+        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
+
+        byte[] sessionIdPayload = Encoding.UTF8.GetBytes(sessionId);
+        NetworkManager.Singleton.NetworkConfig.ConnectionData = sessionIdPayload;
+
+        NetworkManager.Singleton.StartClient();
+
         menuCanvas.gameObject.SetActive(false);
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
         if (NetworkManager.Singleton == null) return;
         NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
+        NetworkManager.Singleton.ConnectionApprovalCallback -= ApprovalCheck;
     }
 
     private void HandleClientConnected(ulong clientId)
@@ -92,6 +121,11 @@ public class NetworkGameManager : MonoBehaviour
     private void HandleClientDisconnected(ulong clientId)
     {
         if (!NetworkManager.Singleton.IsServer) return;
+
+        if(SceneManager.GetActiveScene().name == "Game")
+        {
+            
+        }
     }
 
     public void StopConnection()
@@ -100,10 +134,60 @@ public class NetworkGameManager : MonoBehaviour
         {
             NetworkManager.Singleton.Shutdown();
             SceneManager.LoadScene("MainMenu");
-            Destroy(gameObject);
         }
     }
 
+
+    //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.4/manual/basics/connection-approval.html
+    private void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+    {
+        ulong clientId = request.ClientNetworkId;
+
+        string clientSessionId = Encoding.UTF8.GetString(request.Payload);
+
+        ulong oldClientId = 999999;
+        bool isReconnecting = false;
+
+        foreach (KeyValuePair<ulong, string> entry in clientSessionIds)
+        {
+            if (entry.Value == clientSessionId)
+            {
+                oldClientId = entry.Key;
+                isReconnecting = true;
+                break;
+            }
+        }
+
+        if (isReconnecting)
+        {
+            Debug.Log($"Player reconnected! Re-mapping from old ID {oldClientId} to new ID {request.ClientNetworkId}");
+            clientSessionIds.Remove(oldClientId);
+        }
+        else
+        {
+            Debug.Log($"Brand new player connected with network ID: {request.ClientNetworkId}");
+        }
+
+        clientSessionIds[request.ClientNetworkId] = clientSessionId;
+
+        response.Approved = true;
+        response.CreatePlayerObject = true;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if(scene.name == "MainMenu")
+        {
+            MainMenuProperties mmp = FindFirstObjectByType<MainMenuProperties>();
+            if(mmp != null)
+            {
+                menuCanvas = mmp.menuCanvas;
+                playerNameInput = mmp.playerNameInput;
+
+                playerNameInput.text = playerName.ToString();
+            }
+        }
+    }
 
     public FixedString64Bytes GetPlayerName()
     {
