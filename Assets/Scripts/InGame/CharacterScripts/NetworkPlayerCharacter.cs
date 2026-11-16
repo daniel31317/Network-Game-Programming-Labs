@@ -4,6 +4,7 @@ using TMPro;
 using Unity.Collections;
 using Unity.IO.LowLevel.Unsafe;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEditor.U2D.Aseprite;
 using UnityEngine;
 using UnityEngine.UI;

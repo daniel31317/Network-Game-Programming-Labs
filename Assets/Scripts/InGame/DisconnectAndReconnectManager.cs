@@ -82,11 +82,28 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         rb2d.constraints = RigidbodyConstraints2D.FreezeRotation;
                     }
 
+                    StartCoroutine(SetClientPlayerObject(clientid, no));
+
                     break;
 
                 }
             }
         }
+    }
+
+
+    private IEnumerator SetClientPlayerObject(ulong clientid, NetworkObject no)
+    {
+        while(!NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient c))
+        {
+            yield return null;
+        }
+        
+        if(NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient client))
+        {
+            client.PlayerObject = no;
+        }
+
     }
 
 
