@@ -8,8 +8,10 @@ Voice chat
 Commands in chat
 Audio
 Server pause
-server command chats
+server command chats : banning/unbanning, killing everyone, making game return to lobby
+
 if host leaves client becomes host (not sure but would defo be good)
+
 
 
 Nice Extra Additions:

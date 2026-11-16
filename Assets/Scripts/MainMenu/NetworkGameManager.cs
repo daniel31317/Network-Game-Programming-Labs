@@ -136,18 +136,30 @@ public class NetworkGameManager : MonoBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
-        if (!NetworkManager.Singleton.IsServer) return;
-
-        if(SceneManager.GetActiveScene().name == "Game")
-        {
-            
-        }
+        if (!NetworkManager.Singleton.IsServer)
+            return;
     }
+
+
 
     public void StopConnection()
     {
-        if (NetworkManager.Singleton != null)
+        if (NetworkManager.Singleton == null) 
+            return;
+
+        if (SceneManager.GetActiveScene().name == "Game")
         {
+            if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
+            {
+                DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
+            }
+
+            return;
+        }
+
+
+        if (NetworkManager.Singleton != null)
+        {       
             NetworkManager.Singleton.Shutdown();
             SceneManager.LoadScene("MainMenu");
         }
@@ -179,12 +191,6 @@ public class NetworkGameManager : MonoBehaviour
             //ai msg i generated for debugging becuase couldnt be bothered lowky
             Debug.Log($"Player reconnected! Re-mapping from old ID {oldClientId} to new ID {request.ClientNetworkId}");
             connectedPlayerInfo.Remove(new ConnectedPlayersInfo(oldClientId, clientSessionId));
-
-            if(SceneManager.GetActiveScene().name == "Game")
-            {
-
-            }
-
         }
         else
         {
@@ -240,19 +246,6 @@ public class NetworkGameManager : MonoBehaviour
 
         playerName = value;
     }
-
-    private void Update()
-    {
-        if (Keyboard.current != null 
-            && Keyboard.current.escapeKey.wasPressedThisFrame 
-            && NetworkManager.Singleton != null 
-            && NetworkManager.Singleton.IsClient 
-            && !NetworkManager.Singleton.IsHost) 
-        { 
-            NetworkManager.Singleton.Shutdown(); 
-        }
-    }
-
 
 
     public string GetSessionIdForClient(ulong clientId)
