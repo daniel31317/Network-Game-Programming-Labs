@@ -310,6 +310,23 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
+    public void UpdatePlayerInfoTeamList(ulong clientId, ulong oldClientId)
+    {
+        if (!IsServer)
+            return;
+
+        for (int i = 0; i < playerTeamInfos.Count; i++)
+        {
+            if (playerTeamInfos[i].ClientId == oldClientId)
+            {
+                PlayerTeamInfo newInfo = playerTeamInfos[i];
+                newInfo.ClientId = clientId;
+                playerTeamInfos[i] = newInfo;
+            }
+        }
+    }
+
+
 
 
     public Character GetSelectedCharacter(ulong clientId)

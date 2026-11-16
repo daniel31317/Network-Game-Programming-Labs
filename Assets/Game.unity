@@ -3617,6 +3617,7 @@ GameObject:
   - component: {fileID: 461431746}
   - component: {fileID: 461431745}
   - component: {fileID: 461431744}
+  - component: {fileID: 461431749}
   m_Layer: 5
   m_Name: InGameUi
   m_TagString: Untagged
@@ -3727,6 +3728,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &461431749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461431743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be7f64b1907803944b64fad3b0d0f2ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiProperties
+  remainingAmmoTxt: {fileID: 435757942}
+  maxAmmoTxt: {fileID: 2008515127}
+  reloadImage: {fileID: 1455640269}
+  characterSelectObj: {fileID: 1893784637}
 --- !u!1 &481682262
 GameObject:
   m_ObjectHideFlags: 0
@@ -10487,6 +10504,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3969e169cb3192246bbd2ef02096bb68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &1201273204
 GameObject:
   m_ObjectHideFlags: 0
@@ -10587,7 +10605,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1205996456}
-  - component: {fileID: 1205996457}
   m_Layer: 5
   m_Name: Ammo
   m_TagString: Untagged
@@ -10618,21 +10635,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1205996457
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1205996455}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 616d181765df81d499a7d66b401760ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  remainingAmmoTxt: {fileID: 435757942}
-  maxAmmoTxt: {fileID: 2008515127}
-  reloadImage: {fileID: 1455640269}
 --- !u!1 &1250515575
 GameObject:
   m_ObjectHideFlags: 0

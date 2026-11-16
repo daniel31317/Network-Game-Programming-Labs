@@ -176,6 +176,7 @@ public class NetworkGameManager : MonoBehaviour
 
         ulong oldClientId = ulong.MaxValue;
         bool isReconnecting = false;
+        int removeIndex = -1;
 
         for(int i = 0; i < connectedPlayerInfo.Count; i++)
         {
@@ -183,6 +184,7 @@ public class NetworkGameManager : MonoBehaviour
             {
                 oldClientId = connectedPlayerInfo[i].ClientId;
                 isReconnecting = true;
+                removeIndex = i;
                 break;
             }
         }
@@ -191,18 +193,34 @@ public class NetworkGameManager : MonoBehaviour
         {
             //ai msg i generated for debugging becuase couldnt be bothered lowky
             Debug.Log($"Player reconnected! Re-mapping from old ID {oldClientId} to new ID {request.ClientNetworkId}");
-            connectedPlayerInfo.Remove(new ConnectedPlayersInfo(oldClientId, clientSessionId));
+            connectedPlayerInfo.RemoveAt(removeIndex);
+
+            if(SceneManager.GetActiveScene().name == "Game")
+            {
+                response.CreatePlayerObject = false;
+
+                StartCoroutine(DisconnectAndReconnectManager.instance.HandleReconnectingPlayer(request.ClientNetworkId, clientSessionId, oldClientId));
+            }
+            else
+            {
+                response.CreatePlayerObject = true;
+            }
         }
         else
         {
             //ai msg i generated for debugging becuase couldnt be bothered lowky
             Debug.Log($"Brand new player connected with network ID: {request.ClientNetworkId}");
+
+            if(SceneManager.GetActiveScene().name == "Game")
+            {
+                SpawnerManager.instance.CreateSpectatorOwnerRpc(NetworkManager.Singleton.RpcTarget.Single(request.ClientNetworkId, RpcTargetUse.Temp));
+            }
+            response.CreatePlayerObject = true;
         }
 
         connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
 
         response.Approved = true;
-        response.CreatePlayerObject = true;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

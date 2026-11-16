@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -33,7 +34,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
         if(playerObj.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
         {
-            npc.SetDisconnectedStatus(true);
+            npc.SetDisconnectedState(true);
         }
 
         //freeze rigidbody so you cant play football with them
@@ -43,6 +44,49 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         }
 
         NetworkManager.Singleton.DisconnectClient(clientId);
+    }
+
+
+
+    public IEnumerator HandleReconnectingPlayer(ulong clientid, string clientSessionId, ulong oldClientId)
+    {
+        if (IsServer)
+        {
+            //wait for end of frame so that the response is correct
+            yield return new WaitForEndOfFrame();
+
+            //since normal find objects of type all was giving error
+            NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+
+
+            for (int i = 0; i < players.Length; i++)
+            {
+                //foudn old player body
+                if (players[i].GetSessionIdForPlayer() == clientSessionId)
+                {
+
+                    SpawnerManager.instance.UpdatePlayerInfoTeamList(clientid, oldClientId);
+
+                    GameObject playerObj = players[i].gameObject;
+
+                    if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
+                    {
+                        no.DontDestroyWithOwner = false;
+                        no.NetworkShow(clientid);
+                        no.ChangeOwnership(clientid);
+                    }
+
+                    if (playerObj.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb2d))
+                    {
+                        //keep rotation frozen
+                        rb2d.constraints = RigidbodyConstraints2D.FreezeRotation;
+                    }
+
+                    break;
+
+                }
+            }
+        }
     }
 
 

@@ -36,6 +36,7 @@ Find shooter object of projectile before hit
 Look for repetition of code like damaging different things and reduce it
 nav2d mesh https://github.com/h8man/NavMeshPlus
 Fix bugs
+Fix host disconnecting not disconnecting fellas
 
 
 

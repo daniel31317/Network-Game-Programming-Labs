@@ -4,6 +4,7 @@ using TMPro;
 using Unity.Collections;
 using Unity.IO.LowLevel.Unsafe;
 using Unity.Netcode;
+using UnityEditor.U2D.Aseprite;
 using UnityEngine;
 using UnityEngine.UI;
 using static Definitions;
@@ -20,7 +21,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CanMove = 1 << 1, //0000 0010
         IsZiplining = 1 << 2, //0000 0100
         IsReloading = 1 << 3, //0000 1000
-        IsDisconnected = 1 << 4 //0000 1000
+        IsDisconnected = 1 << 4 //0001 0000
     }
 
     protected NetworkVariable<PlayerStateFlags> PlayerStates = new NetworkVariable<PlayerStateFlags>();
@@ -175,13 +176,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         controls = new PlayerControls();
 
 
-        AmmoProperties ap = FindFirstObjectByType<AmmoProperties>();
-        if(ap != null)
+        UiProperties ui = FindFirstObjectByType<UiProperties>();
+        if(ui != null)
         {
-            remainingAmmoTxt = ap.remainingAmmoTxt;
-            maxAmmoTxt = ap.maxAmmoTxt;
-            ammoUIObject = ap.gameObject;
-            reloadCircleImage = ap.reloadImage;
+            remainingAmmoTxt = ui.remainingAmmoTxt;
+            maxAmmoTxt = ui.maxAmmoTxt;
+            ammoUIObject = ui.gameObject;
+            reloadCircleImage = ui.reloadImage;
+            ui.characterSelectObj.SetActive(false);
         }
 
 
@@ -240,13 +242,20 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (IsOwner)
         {
+            Team t = Team.SPECTATOR;
 
-            SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
+            if (!IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+            {
+                SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
+                t = SpawnerManager.instance.GetTeam(OwnerClientId);
+                SetPlayerTeamServerRpc(t);
+            }
+            else
+            {
+                t = PlayerTeam.Value;
+            }
 
-            Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
-
-            SetPlayerTeamServerRpc(t);
-
+                        
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
             remainingAmmoTxt.text = CurrentAmmo.Value.ToString();
 
@@ -275,6 +284,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         SetTeamUiColoursAndLayers();
 
+        ForceUpdateMinionUI();
+
+        RequestChangeInDisconnectStateServerRpc(false);
     }
 
     public override void OnNetworkDespawn()
@@ -705,12 +717,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         transform.position = targetPosition;
     }
 
-    public void SetDisconnectedStatus(bool isDisconnected)
+    public void SetDisconnectedState(bool isDisconnected)
     {
         if (!IsServer)
             return;
 
 
+        SetPlayerState(PlayerStateFlags.IsDisconnected, isDisconnected);
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void RequestChangeInDisconnectStateServerRpc(bool isDisconnected)
+    {
         SetPlayerState(PlayerStateFlags.IsDisconnected, isDisconnected);
     }
 
@@ -835,7 +854,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         trail.transform.position = hitPoint;
 
-        Destroy(trail, trail.time);
+        Destroy(trail.gameObject, trail.time);
     }
 
 
@@ -1189,6 +1208,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+
+    //only really useful for players that reconnect and rejoin 
+    private void ForceUpdateMinionUI()
+    {
+        NetworkMinion[] minions = FindObjectsByType<NetworkMinion>(FindObjectsSortMode.None);
+
+        for(int i = 0; i < minions.Length; i++)
+        {
+            minions[i].SetHealthBarColour(Team.SPECTATOR, Team.SPECTATOR);
+        }
+    }
+
+
     private void UpdateHealthBarDisplay()
     {
         PlayerNameText.text = PlayerName.Value.ToString();
@@ -1386,6 +1418,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public ulong GetServerOwnerClientId()
     {
         return serverOwnerClientId;
+    }
+
+    public string GetSessionIdForPlayer()
+    {
+        return sessionId;
     }
     #endregion
 

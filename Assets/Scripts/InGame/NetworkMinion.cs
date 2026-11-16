@@ -53,7 +53,7 @@ public class NetworkMinion : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
-        MinionTeam.OnValueChanged += SetHealthBarAndPlayerNameColour;
+        MinionTeam.OnValueChanged += SetHealthBarColour;
 
         if (!IsServer)
             return;
@@ -73,7 +73,7 @@ public class NetworkMinion : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
-        MinionTeam.OnValueChanged -= SetHealthBarAndPlayerNameColour;
+        MinionTeam.OnValueChanged -= SetHealthBarColour;
     }
 
     private void Update()
@@ -137,7 +137,7 @@ public class NetworkMinion : NetworkBehaviour
 
         trail.transform.position = hitPoint;
 
-        Destroy(trail, trail.time);
+        Destroy(trail.gameObject, trail.time);
     }
 
 
@@ -268,7 +268,7 @@ public class NetworkMinion : NetworkBehaviour
     }
 
 
-    public void SetHealthBarAndPlayerNameColour(Team prevTeam, Team newTeam)
+    public void SetHealthBarColour(Team prevTeam, Team newTeam)
     {
         Team team = Team.SPECTATOR;
         if (SpawnerManager.instance != null)

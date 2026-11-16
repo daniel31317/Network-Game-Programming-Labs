@@ -20,11 +20,7 @@ public class LobbyPlayerState : NetworkBehaviour
         {
             if (SceneManager.GetActiveScene().name == "Game")
             {
-
-
-
                 CurrentTeam.Value = Team.SPECTATOR;
-                SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
             }
             else
             {
