@@ -9,6 +9,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using static UnityEngine.EventSystems.EventTrigger;
 using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
@@ -61,7 +62,22 @@ public class NetworkGameManager : MonoBehaviour
 
     private FixedString64Bytes playerName;
 
-    private Dictionary<ulong, string> clientSessionIds = new Dictionary<ulong, string>();
+    private struct ConnectedPlayersInfo
+    {
+        public ConnectedPlayersInfo(ulong clientid, string sessionid)
+        {
+            ClientId = clientid;
+            SessionId = sessionid;
+            IsRejoining = false;
+        }
+
+        public ulong ClientId;
+        public string SessionId;
+        public bool IsRejoining;
+
+    }
+
+    private List<ConnectedPlayersInfo> connectedPlayerInfo = new List<ConnectedPlayersInfo>();
 
     public void StartHost()
     {
@@ -145,14 +161,14 @@ public class NetworkGameManager : MonoBehaviour
 
         string clientSessionId = Encoding.UTF8.GetString(request.Payload);
 
-        ulong oldClientId = 999999;
+        ulong oldClientId = ulong.MaxValue;
         bool isReconnecting = false;
 
-        foreach (KeyValuePair<ulong, string> entry in clientSessionIds)
+        for(int i = 0; i < connectedPlayerInfo.Count; i++)
         {
-            if (entry.Value == clientSessionId)
+            if (connectedPlayerInfo[i].SessionId == clientSessionId)
             {
-                oldClientId = entry.Key;
+                oldClientId = connectedPlayerInfo[i].ClientId;
                 isReconnecting = true;
                 break;
             }
@@ -160,15 +176,23 @@ public class NetworkGameManager : MonoBehaviour
 
         if (isReconnecting)
         {
+            //ai msg i generated for debugging becuase couldnt be bothered lowky
             Debug.Log($"Player reconnected! Re-mapping from old ID {oldClientId} to new ID {request.ClientNetworkId}");
-            clientSessionIds.Remove(oldClientId);
+            connectedPlayerInfo.Remove(new ConnectedPlayersInfo(oldClientId, clientSessionId));
+
+            if(SceneManager.GetActiveScene().name == "Game")
+            {
+
+            }
+
         }
         else
         {
+            //ai msg i generated for debugging becuase couldnt be bothered lowky
             Debug.Log($"Brand new player connected with network ID: {request.ClientNetworkId}");
         }
 
-        clientSessionIds[request.ClientNetworkId] = clientSessionId;
+        connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
 
         response.Approved = true;
         response.CreatePlayerObject = true;
@@ -227,5 +251,12 @@ public class NetworkGameManager : MonoBehaviour
         { 
             NetworkManager.Singleton.Shutdown(); 
         }
+    }
+
+
+
+    public string GetSessionIdForClient(ulong clientId)
+    {
+        return connectedPlayerInfo.Find(c => c.ClientId == clientId).SessionId;
     }
 }

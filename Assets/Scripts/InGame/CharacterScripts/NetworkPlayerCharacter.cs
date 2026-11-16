@@ -226,6 +226,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
+
+            sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
         }
 
 

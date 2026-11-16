@@ -9,7 +9,7 @@ Commands in chat
 Audio
 Server pause
 server command chats
-
+if host leaves client becomes host (not sure but would defo be good)
 
 
 Nice Extra Additions:
@@ -22,6 +22,7 @@ Camps
 Tower Backdoor protection
 Keybind Settings
 Stat page
+
 
 
 Notes:
