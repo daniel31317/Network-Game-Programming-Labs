@@ -7,6 +7,7 @@ using Unity.Netcode;
 using UnityEditor.PackageManager;
 using UnityEditor.U2D.Aseprite;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.UI;
 using static Definitions;
 
@@ -118,6 +119,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected const float ziplineMoveSpeed = 7.5f;
     [SerializeField] protected float ziplineDirection = 1.0f;
     protected bool movementInverted = false;
+    protected NavMeshAgent navMeshAgent;
 
 
     [Header("Ability Cooldowns")]
@@ -189,6 +191,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         playerHitscanGun = GetComponent<HitscanGun>();
+
+        navMeshAgent = GetComponent<NavMeshAgent>();
     }
 
 
@@ -231,7 +235,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
-            SetPlayerState(PlayerStateFlags.IsDisconnected, false);
+            SetDisconnectedState(false);
 
             sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
 
@@ -245,15 +249,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             Team t = Team.SPECTATOR;
 
+            //not disconnected
             if (!IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
             {
                 SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
                 t = SpawnerManager.instance.GetTeam(OwnerClientId);
                 SetPlayerTeamServerRpc(t);
-            }
+            } //was disconnected
             else
             {
                 t = PlayerTeam.Value;
+                RequestChangeInDisconnectedStateServerRpc(false);
             }
 
                         
@@ -286,8 +292,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         SetTeamUiColoursAndLayers();
 
         ForceUpdateMinionUI();
-
-        RequestChangeInDisconnectStateServerRpc(false);
     }
 
     public override void OnNetworkDespawn()
@@ -361,6 +365,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if(IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
+            transform.rotation = Quaternion.Euler(Vector3.zero); //so it doesnt mess up the rotation when using the nav mesh
             return;
         }
 
@@ -659,7 +664,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Owner)]
-    public void SetLocalPLayerPositionOwnerRpc(Vector3 localPosition)
+    public void SetLocalPlayerPositionOwnerRpc(Vector3 localPosition)
     {
         if (transform.parent == null)
             return;
@@ -725,14 +730,32 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         SetPlayerState(PlayerStateFlags.IsDisconnected, isDisconnected);
-    }
 
+        if(isDisconnected)
+        {
+            navMeshAgent.enabled = true;
+            navMeshAgent.SetDestination(RespawnLocation);
+
+            if(IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+            {
+                GetOffZipline();
+            }
+        }
+        else
+        {
+            navMeshAgent.enabled = false;
+            Vector3 pos = new Vector3(transform.position.x, transform.position.y, 0);
+            TeleportPlayerOwnerRpc(pos);
+        }
+    }
 
     [Rpc(SendTo.Server)]
-    public void RequestChangeInDisconnectStateServerRpc(bool isDisconnected)
+    public void RequestChangeInDisconnectedStateServerRpc(bool isDisconnected)
     {
-        SetPlayerState(PlayerStateFlags.IsDisconnected, isDisconnected);
+        SetDisconnectedState(isDisconnected);
     }
+
+
 
 
     protected virtual void OnLerpPositionComplete()

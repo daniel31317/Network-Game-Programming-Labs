@@ -87,7 +87,7 @@ public class AbrahamsTwoAbility : Ability
         {
             Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 
-            target.SetLocalPLayerPositionOwnerRpc(positionOffset);
+            target.SetLocalPlayerPositionOwnerRpc(positionOffset);
         }
     }
 

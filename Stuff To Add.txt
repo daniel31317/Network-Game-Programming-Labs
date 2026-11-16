@@ -23,6 +23,7 @@ Tower Backdoor protection
 Keybind Settings
 Stat page
 Server Time
+Different speeds when moving in different directions
 
 
 

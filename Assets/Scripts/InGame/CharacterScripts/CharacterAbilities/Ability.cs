@@ -277,6 +277,7 @@ public class Ability : NetworkBehaviour
             return;
 
         followNetworkObjectId.Value = NetworkObjectId;
+        followingSomething.Value = true;
     }
 
     public virtual void DontFollowAnything()
