@@ -1,5 +1,4 @@
 Main Priorities:
-Disconnecting player rejoining and game ending not going to right team
 Objects not within distance not spawned (Interest Management)
 Object pooling
 Audio
