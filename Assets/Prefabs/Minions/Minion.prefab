@@ -1143,7 +1143,7 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   minionVisual: {fileID: 5553823181890170055}
-  BulletTrailRenderer: {fileID: 6365528050957223419, guid: d75dc0fcb297a224d866bab21baa1403, type: 3}
+  BulletTrailPrefab: {fileID: 4160785442279955524, guid: d75dc0fcb297a224d866bab21baa1403, type: 3}
   BulletTrailLayerMask:
     serializedVersion: 2
     m_Bits: 448

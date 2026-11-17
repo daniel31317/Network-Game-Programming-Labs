@@ -124,7 +124,8 @@ public class SevenCharacter : NetworkPlayerCharacter
             //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
             float burstInterval = (bulletsToFire > 1 && currentAmmoLocal > 0) ? 0.1f : FireInterval;
 
-            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+            TrailRenderer trail = temp.GetComponent<TrailRenderer>();
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
             //local (no delay)

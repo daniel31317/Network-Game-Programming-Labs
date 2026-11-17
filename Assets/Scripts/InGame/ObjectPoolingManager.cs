@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Pool;
+
+public class ObjectPoolingManager : MonoBehaviour
+{
+    /*
+
+
+
+    NOTE: THIS CODE IS FROM MY IP2 GROUP PROJECT.
+    THIS CODE WAS DONE BY ME IN IP2 SO IT IS MY OWN WORK
+    IT JUST SAVES ME HAVING TO REDO IT FROM SCRATCH
+    AND I KNOW IT WORKS. HOPEFULLY THIS IS OK, I WOULDVE ENDED
+    UP WITH THE SAME SYSTEM REGARDLESS
+
+
+
+    */
+
+
+
+    //list of all the object pools
+    public static List<ObjectPool> objectPools = new List<ObjectPool>();
+
+    //these will be empty gameobjects in the scene so it doesn't get cluttered
+    private static GameObject pooledObjectsHolder;
+
+
+    //set up empty gameobjects
+    private void Start()
+    {
+        objectPools = new List<ObjectPool>();
+        pooledObjectsHolder = new GameObject("Pooled Objects");
+    }
+
+    //instantiates an object into a pool
+    public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        //search the available pools for a pool with the same name as the object
+        ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name);
+
+        //if no existing pool for the object was found then create a new pool for that object and add that pool to the list of know pools
+        if (pool == null)
+        {
+            pool = new ObjectPool(objectToSpawn.name, pooledObjectsHolder);
+
+            objectPools.Add(pool);
+        }
+
+        //this is the object that will be spawned
+        GameObject spawnedObject = null;
+
+        //search the inactive gameobjects list for a game object to use as the new one
+        foreach (GameObject obj in pool.inactiveObjects)
+        {
+            if (obj != null)
+            {
+                spawnedObject = obj;
+                break;
+            }
+        }
+
+        //if there is no inactive objects in the list we need to instansiate a new one
+        if (spawnedObject == null)
+        {
+            //get holder parent object to organise in the hierarchy
+            GameObject parentObject = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name).holder;
+
+            spawnedObject = Instantiate(objectToSpawn, spawnPosition, spawnRotation);
+
+            //if there is a parent object set spawned object to be its child
+            if (parentObject != null)
+            {
+                spawnedObject.transform.SetParent(parentObject.transform);
+            }
+
+        }
+        //we have a pooled object that we can respawn so we spawn it and remove it from the inactive list in that pool
+        else
+        {
+            spawnedObject.transform.position = spawnPosition;
+            spawnedObject.transform.rotation = spawnRotation;
+            spawnedObject.SetActive(true);
+            pool.inactiveObjects.Remove(spawnedObject);
+        }
+
+
+        return spawnedObject;
+    }
+
+
+
+    //returns an object to its respective pool
+    public static void ReturnObjectToPool(GameObject objectToPool)
+    {
+        //due to all pooled objects having (Clone) at the end we remove it 
+        string poolName = objectToPool.name.Substring(0, objectToPool.name.Length - 7);
+
+        //find the respective pool for that object
+        ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == poolName);
+
+        //if no pool was found then there is no pool for that object so we log a warning
+        if (pool == null)
+        {
+            Debug.LogWarning("Trying to return a non pooled object (" + objectToPool.name + ")");
+        }
+        else
+        //add it back to the pool
+        {
+            objectToPool.SetActive(false);
+            pool.inactiveObjects.Add(objectToPool);
+        }
+
+
+    }
+}
+
+
+public class ObjectPool
+{
+    //list of inactive objects
+    public List<GameObject> inactiveObjects = new List<GameObject>();
+
+    //name of the object pool (will be the same as the gameobject that is spawned)
+    public string ObjectPoolName;
+
+    public GameObject holder;
+
+    public ObjectPool(string poolName, GameObject poolsHolder)
+    {
+        ObjectPoolName = poolName;
+        holder = new GameObject("Pooled " + poolName + "s");
+        holder.transform.SetParent(poolsHolder.transform);
+    }
+
+}

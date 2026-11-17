@@ -37,7 +37,7 @@ public class NetworkMinion : NetworkBehaviour
     private bool CanShoot = false;
 
     [Header("Bullet Trail")]
-    [SerializeField] private TrailRenderer BulletTrailRenderer;
+    [SerializeField] private GameObject BulletTrailPrefab;
     [SerializeField] private LayerMask BulletTrailLayerMask;
 
 
@@ -113,7 +113,8 @@ public class NetworkMinion : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     private void SpawnBulletTrailNotEveryoneRpc(Vector2 hitPoint)
     {
-        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         StartCoroutine(SpawnTrail(trail, hitPoint));
     }
 
@@ -137,7 +138,7 @@ public class NetworkMinion : NetworkBehaviour
 
         trail.transform.position = hitPoint;
 
-        Destroy(trail.gameObject, trail.time);
+        ObjectPoolingManager.ReturnObjectToPool(trail.gameObject);
     }
 
 

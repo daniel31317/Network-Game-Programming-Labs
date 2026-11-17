@@ -93,7 +93,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected TMP_Text maxAmmoTxt;
     protected GameObject ammoUIObject;
     protected HitscanGun playerHitscanGun;
-    [SerializeField] protected TrailRenderer BulletTrailRenderer;
+    [SerializeField] protected GameObject BulletTrailPrefab;
     [SerializeField] protected LayerMask BulletTrailLayerMask;
 
     protected int unconfirmedClientShots = 0;
@@ -852,7 +852,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 }
             }
 
-            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+            TrailRenderer trail = temp.GetComponent<TrailRenderer>();
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
             //local (no delay)
@@ -868,7 +869,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.NotOwner)]
     protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
     {
-        TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         StartCoroutine(SpawnTrail(trail, hitPoint));
     }
 
@@ -892,7 +894,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         trail.transform.position = hitPoint;
 
-        Destroy(trail.gameObject, trail.time);
+        ObjectPoolingManager.ReturnObjectToPool(trail.gameObject);
     }
 
 
