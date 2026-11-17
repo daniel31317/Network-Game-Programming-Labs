@@ -68,6 +68,16 @@ public class NetworkMinion : NetworkBehaviour
         CurrentHealth.Value = MaxHealth.Value;
     }
 
+    public void OnEnable()
+    {
+        if (!IsServer)
+            return;
+
+        nextAttackTime = Time.time + timeBetweenAttacks;
+
+        CurrentHealth.Value = MaxHealth.Value;
+    }
+
 
 
     public override void OnNetworkDespawn()
@@ -219,7 +229,7 @@ public class NetworkMinion : NetworkBehaviour
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObject.Despawn();
+            ObjectPoolingManager.ReturnObjectToPool(gameObject);
             return true;
         }
         return false;
@@ -238,7 +248,7 @@ public class NetworkMinion : NetworkBehaviour
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObject.Despawn();
+            ObjectPoolingManager.ReturnObjectToPool(gameObject);
 
             return true;
         }
