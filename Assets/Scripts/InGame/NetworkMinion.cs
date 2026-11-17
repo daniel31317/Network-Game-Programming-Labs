@@ -57,7 +57,11 @@ public class NetworkMinion : PooledNetworkObject
         MinionTeam.OnValueChanged += SetHealthBarColour;
 
         if (!IsServer)
+        {
+            navMeshAgent.enabled = false;
             return;
+        }
+            
 
         netObj = GetComponent<NetworkObject>();
 

@@ -26,6 +26,9 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
         GameObject playerObj = clientLeaving.PlayerObject.gameObject;
 
+        if(playerObj == null)
+            return;
+
         //stop player object form disappearing
         if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
         {

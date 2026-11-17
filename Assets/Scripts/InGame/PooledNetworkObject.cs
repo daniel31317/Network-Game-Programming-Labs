@@ -1,5 +1,7 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class PooledNetworkObject : NetworkBehaviour
 {
@@ -8,6 +10,8 @@ public class PooledNetworkObject : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         IsPooled.OnValueChanged += OnIsPooledValueChange;
+
+        UpdateVisuals(false);
 
         if (!IsServer)
             return;
@@ -25,6 +29,7 @@ public class PooledNetworkObject : NetworkBehaviour
     {
         UpdateVisuals(newVal);
     }
+
 
 
     protected virtual void UpdateVisuals(bool ispooled)
@@ -60,6 +65,18 @@ public class PooledNetworkObject : NetworkBehaviour
         {
             //if pooled we want to hide so invert it
             rb2d[i].simulated = !ispooled;
+        }
+
+        //we dont want to reenable the navmesh on the clients
+        if (!IsServer)
+            return;
+
+        NavMeshAgent[] navMeshAgents = GetComponentsInChildren<NavMeshAgent>();
+
+        for (int i = 0; i < navMeshAgents.Length; i++)
+        {
+            //if pooled we want to hide so invert it
+            navMeshAgents[i].enabled = !ispooled;
         }
 
     }

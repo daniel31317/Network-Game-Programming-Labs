@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AdaptivePerformance;
 using UnityEngine.Pool;
 
 public class NetworkObjectPoolingManager : NetworkBehaviour
@@ -17,22 +18,29 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
         }
     }
 
-
-    [SerializeField] private GameObject pooledNetworkObjectsHolderPrefab;
-    public static List<NetworkObjectPool> objectPools = new List<NetworkObjectPool>();
-    private static GameObject pooledObjectsHolder;
+    private List<ObjectPool> objectPools = new List<ObjectPool>();
+    private GameObject pooledObjectsHolder;
 
 
 
     public override void OnNetworkSpawn()
     {
-        objectPools = new List<NetworkObjectPool>();
+        objectPools = new List<ObjectPool>();
 
         if (IsServer)
         {
-            pooledObjectsHolder = Instantiate(pooledNetworkObjectsHolderPrefab);
-            pooledObjectsHolder.GetComponent<NetworkObject>().Spawn();
+            pooledObjectsHolder = new GameObject("Pooled Network Objects");
         }
+    }
+
+
+    public override void OnNetworkDespawn()
+    {
+        if (!IsServer)
+            return;
+
+        DespawnPooledObjects();
+
     }
 
 
@@ -42,12 +50,12 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
             return null;
 
         //search the available pools for a pool with the same name as the object
-        NetworkObjectPool pool = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name);
+        ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name);
 
         //if no existing pool for the object was found then create a new pool for that object and add that pool to the list of know pools
         if (pool == null)
         {
-            pool = new NetworkObjectPool(objectToSpawn.name, pooledObjectsHolder, pooledNetworkObjectsHolderPrefab);
+            pool = new ObjectPool(objectToSpawn.name, pooledObjectsHolder);
 
             objectPools.Add(pool);
         }
@@ -80,7 +88,7 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
             //if there is a parent object set spawned object to be its child
             if (parentObject != null)
             {
-                StartCoroutine(SetNetworkObjectParent(netObj, parentObject));
+                spawnedObject.transform.SetParent(parentObject.transform);
             }
 
         }
@@ -107,26 +115,6 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
     }
 
 
-    public IEnumerator SetNetworkObjectParent(NetworkObject spawnedObject, GameObject parentObject)
-    {
-        if (!IsServer)
-            yield break;
-
-
-        if (!parentObject.TryGetComponent(out NetworkObject parentNo))
-            yield break;
-
-
-        while(!spawnedObject.IsSpawned || !parentNo.IsSpawned)
-        {
-            yield return null;
-        }
-
-        spawnedObject.TrySetParent(parentNo);
-            
-    }
-
-
 
     //returns an object to its respective pool
     public void ReturnNetworkObjectToPool(GameObject objectToPool)
@@ -138,7 +126,7 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
         string poolName = objectToPool.name.Substring(0, objectToPool.name.Length - 7);
 
         //find the respective pool for that object
-        NetworkObjectPool pool = objectPools.Find(p => p.ObjectPoolName == poolName);
+        ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == poolName);
 
         //if no pool was found then there is no pool for that object so we log a warning
         if (pool == null)
@@ -156,35 +144,30 @@ public class NetworkObjectPoolingManager : NetworkBehaviour
             }
 
             pool.inactiveObjects.Add(objectToPool);
+
+            objectToPool.transform.position = new Vector3(1000, 1000, 1000);
         }
 
 
     }
 
-}
 
 
-public class NetworkObjectPool
-{
-    //list of inactive objects
-    public List<GameObject> inactiveObjects = new List<GameObject>();
-
-    //name of the object pool (will be the same as the gameobject that is spawned)
-    public string ObjectPoolName;
-
-    public GameObject holder;
-
-    public NetworkObjectPool(string poolName, GameObject poolsHolder, GameObject holderPrefab)
+    public void DespawnPooledObjects()
     {
-        ObjectPoolName = poolName;
-
-        if (NetworkManager.Singleton.IsServer)
+        for(int i = 0; i < objectPools.Count; i++)
         {
-            holder = UnityEngine.Object.Instantiate(holderPrefab);
-            holder.name = "Pooled " + poolName + "s";
-            NetworkObject netObj = holder.GetComponent<NetworkObject>();
-            netObj.Spawn();
-            NetworkObjectPoolingManager.instance.StartCoroutine(NetworkObjectPoolingManager.instance.SetNetworkObjectParent(netObj, poolsHolder));
+            ObjectPool pool = objectPools[i];
+
+            NetworkObject[] pooledNetObjs = pool.holder.GetComponentsInChildren<NetworkObject>();
+
+            for(int j = 0; j < pooledNetObjs.Length; j++)
+            {
+                if (pooledNetObjs[j].IsSpawned)
+                {
+                    pooledNetObjs[j].Despawn();
+                }
+            }
         }
     }
 
