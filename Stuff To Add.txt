@@ -1,6 +1,6 @@
 Main Priorities:
+Make as much as possible network object pooled
 Objects not within distance not spawned (Interest Management)
-Object pooling
 Audio
 Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
