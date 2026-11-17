@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -7,13 +8,11 @@ public class ObjectPoolingManager : MonoBehaviour
     /*
 
 
-
-    NOTE: THIS CODE IS FROM MY IP2 GROUP PROJECT.
+    NOTE: THIS OBJECTPOOLINGMANAGER CLASS IS FROM MY IP2 GROUP PROJECT.
     THIS CODE WAS DONE BY ME IN IP2 SO IT IS MY OWN WORK
     IT JUST SAVES ME HAVING TO REDO IT FROM SCRATCH
     AND I KNOW IT WORKS. HOPEFULLY THIS IS OK, I WOULDVE ENDED
     UP WITH THE SAME SYSTEM REGARDLESS
-
 
 
     */

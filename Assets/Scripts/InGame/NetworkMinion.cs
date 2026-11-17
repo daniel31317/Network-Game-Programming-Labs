@@ -8,7 +8,7 @@ using UnityEngine.UI;
 using static Definitions;
 using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
-public class NetworkMinion : NetworkBehaviour
+public class NetworkMinion : PooledNetworkObject
 {
     [Header("Health")]
     [SerializeField] private NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100.0f);
@@ -52,6 +52,7 @@ public class NetworkMinion : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        base.OnNetworkSpawn();
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MinionTeam.OnValueChanged += SetHealthBarColour;
 
@@ -76,8 +77,30 @@ public class NetworkMinion : NetworkBehaviour
         MinionTeam.OnValueChanged -= SetHealthBarColour;
     }
 
+    protected override void OnIsPooledValueChange(bool prevVal, bool newVal)
+    {
+        base.OnIsPooledValueChange(prevVal, newVal);
+
+        if (!IsServer)
+            return;
+
+        if(newVal == false)
+        {
+            nextAttackTime = Time.time + timeBetweenAttacks;
+
+            CurrentHealth.Value = MaxHealth.Value;
+
+            isAlive = true;
+        }
+    }
+
     private void Update()
     {
+        //if this object is pooled then dont update it
+
+        if (IsPooled.Value)
+            return;
+
         //nav mesh makes it rotate -90 on the x axis so dont do that
         transform.rotation = Quaternion.Euler(Vector3.zero);
 
@@ -219,7 +242,7 @@ public class NetworkMinion : NetworkBehaviour
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObject.Despawn();
+            NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(gameObject);
             return true;
         }
         return false;
@@ -238,7 +261,7 @@ public class NetworkMinion : NetworkBehaviour
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObject.Despawn();
+            NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(gameObject);
 
             return true;
         }
