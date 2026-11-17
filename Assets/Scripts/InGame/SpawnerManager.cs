@@ -299,6 +299,8 @@ public class SpawnerManager : NetworkBehaviour
         }
     }
 
+
+
     public Team GetTeam(ulong clientId)
     {
         for(int i = 0; i < playerTeamInfos.Count; i++)

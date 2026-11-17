@@ -70,13 +70,10 @@ public class NetworkGameManager : MonoBehaviour
         {
             ClientId = clientid;
             SessionId = sessionid;
-            IsRejoining = false;
         }
 
         public ulong ClientId;
         public string SessionId;
-        public bool IsRejoining;
-
     }
 
     private List<ConnectedPlayersInfo> connectedPlayerInfo = new List<ConnectedPlayersInfo>();

@@ -12,6 +12,8 @@ public class LobbyPlayerState : NetworkBehaviour
     public NetworkVariable<Character> CharacterSelected = new NetworkVariable<Character>(Character.RANDOM);
     public NetworkVariable<bool> IsReady = new NetworkVariable<bool>(false);
 
+    private string sessionId;
+
     private bool hasRebuiltCards = false;
   
 
@@ -27,6 +29,8 @@ public class LobbyPlayerState : NetworkBehaviour
             {
                 CurrentTeam.Value = Team.BLUE;
             }
+
+            sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
         }
 
 
@@ -125,5 +129,11 @@ public class LobbyPlayerState : NetworkBehaviour
         {
             LobbyManager.instance.RebuildLobbyCards();
         }
+    }
+
+
+    public string GetSessionId()
+    {
+        return sessionId;
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -42,6 +43,23 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         {
             rb2d.constraints = RigidbodyConstraints2D.FreezeAll;
         }
+
+
+
+        LobbyPlayerState[] lobbyPlayers = FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
+
+        for(int i = 0; i < lobbyPlayers.Length; i++)
+        {
+            if(lobbyPlayers[i].TryGetComponent<NetworkObject>(out NetworkObject lpno))
+            {
+                if (lpno.OwnerClientId == clientId)
+                {
+                    lpno.DontDestroyWithOwner = true;
+                    lpno.RemoveOwnership();
+                }
+            }
+        }
+
 
         NetworkManager.Singleton.DisconnectClient(clientId);
     }
@@ -86,6 +104,25 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
                     break;
 
+                }
+            }
+
+
+
+
+
+            LobbyPlayerState[] lobbyPlayers = FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
+
+            for (int i = 0; i < lobbyPlayers.Length; i++)
+            {
+                if (lobbyPlayers[i].GetSessionId() == clientSessionId)
+                {
+                    if (lobbyPlayers[i].TryGetComponent<NetworkObject>(out NetworkObject lpno))
+                    {
+                        lpno.DontDestroyWithOwner = false;
+                        lpno.NetworkShow(clientid);
+                        lpno.ChangeOwnership(clientid);
+                    }
                 }
             }
         }
