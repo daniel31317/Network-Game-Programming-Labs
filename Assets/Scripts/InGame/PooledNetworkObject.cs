@@ -55,7 +55,7 @@ public class PooledNetworkObject : NetworkBehaviour
         for (int i = 0; i < col2d.Length; i++)
         {
             //if pooled we want to hide so invert it
-            canvases[i].enabled = !ispooled;
+            col2d[i].enabled = !ispooled;
         }
 
 
