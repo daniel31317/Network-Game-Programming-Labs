@@ -17,6 +17,7 @@ Teams 1v1/2v2
 Items/Shop/Money System
 Scoreboard
 End screen scoreboard
+Character Ability and Gun Customisation (so I don't have to make complete character)
 Melee/Parry System
 Line of sight black overlay 
 Bullet Damage Drop Off
