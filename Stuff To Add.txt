@@ -1,5 +1,5 @@
 Main Priorities:
-Make as much as possible network object pooled
+Fix Projectile Bullets Mina
 Objects not within distance not spawned (Interest Management)
 Audio
 Server pause
