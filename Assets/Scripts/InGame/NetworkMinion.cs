@@ -246,7 +246,7 @@ public class NetworkMinion : PooledNetworkObject
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(gameObject);
+            ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
             return true;
         }
         return false;
@@ -265,7 +265,7 @@ public class NetworkMinion : PooledNetworkObject
             isAlive = false;
             MinionWaveManager.instance.RemoveObjectFromTargetList(MinionTeam.Value, gameObject);
             StopAllCoroutines();
-            NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(gameObject);
+            ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
 
             return true;
         }

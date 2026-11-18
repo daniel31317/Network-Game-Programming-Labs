@@ -26,6 +26,9 @@ public class AbrahamsFourAbility : Ability
 
     protected override bool DespawnAbility()
     {
+        if (!IsServer)
+            return false;
+
         if(!HasUsedAbility.Value)
         {
             AbrahamsCharacter character = (AbrahamsCharacter)shooter;
@@ -33,11 +36,14 @@ public class AbrahamsFourAbility : Ability
             if (character != null)
             {
                 character.SetUsedAbilityOwnerRpc(true);
-                UpdateAbilityLifetimeServerRpc(0.5f);
 
                 return false;
             }
         }
+
+
+        //return the follow transform to object pool here so we dont telport the abiltyi too early
+        ObjectPoolingManager.ReturnObjectToPool(positionFollowTransform.gameObject, true);
 
         return true;
     }
@@ -47,6 +53,8 @@ public class AbrahamsFourAbility : Ability
     public void SetHasUsedAbilityServerRpc(bool hasUsed)
     {
         this.HasUsedAbility.Value = hasUsed;
+
+        abilityDespawnTime = Time.time + 0.4;
     }
 
 

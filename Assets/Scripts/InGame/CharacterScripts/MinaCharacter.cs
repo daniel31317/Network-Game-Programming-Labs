@@ -22,7 +22,7 @@ public class MinaCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position + abilityPositionOffset;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles + abilityRotOffset;
 
-        GameObject abilityone = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot),true);
 
 
         if (abilityone.TryGetComponent<MinaOneAbility>(out MinaOneAbility abilityScript))
@@ -68,7 +68,7 @@ public class MinaCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position + abilityPositionOffset;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles + abilityRotOffset;
 
-        GameObject abilityfour = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
 
         if (abilityfour.TryGetComponent<MinaFourAbility>(out MinaFourAbility abilityScript))

@@ -8,11 +8,12 @@ public class ObjectPoolingManager : MonoBehaviour
     /*
 
 
-    NOTE: THIS OBJECTPOOLINGMANAGER CLASS IS FROM MY IP2 GROUP PROJECT.
+    NOTE: THE BASE OBJECTPOOLINGMANAGER CLASS IS FROM MY IP2 GROUP PROJECT.
     THIS CODE WAS DONE BY ME IN IP2 SO IT IS MY OWN WORK
     IT JUST SAVES ME HAVING TO REDO IT FROM SCRATCH
     AND I KNOW IT WORKS. HOPEFULLY THIS IS OK, I WOULDVE ENDED
-    UP WITH THE SAME SYSTEM REGARDLESS
+    UP WITH THE SAME SYSTEM REGARDLESS AND IVE STILL MODIFIED IT TO
+    WORK WITH NETWORK GAME OBJECTS
 
 
     */
@@ -34,7 +35,7 @@ public class ObjectPoolingManager : MonoBehaviour
     }
 
     //instantiates an object into a pool
-    public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation)
+    public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation, bool isNetworkObject = false)
     {
         //search the available pools for a pool with the same name as the object
         ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name);
@@ -68,6 +69,14 @@ public class ObjectPoolingManager : MonoBehaviour
 
             spawnedObject = Instantiate(objectToSpawn, spawnPosition, spawnRotation);
 
+            //if it is a network object spawn it in
+            if(isNetworkObject)
+            {
+                NetworkObject netObj = spawnedObject.GetComponent<NetworkObject>();
+
+                netObj.Spawn(destroyWithScene: true);
+            }
+
             //if there is a parent object set spawned object to be its child
             if (parentObject != null)
             {
@@ -80,7 +89,19 @@ public class ObjectPoolingManager : MonoBehaviour
         {
             spawnedObject.transform.position = spawnPosition;
             spawnedObject.transform.rotation = spawnRotation;
-            spawnedObject.SetActive(true);
+
+            if(isNetworkObject)
+            {
+                if (spawnedObject.TryGetComponent(out PooledNetworkObject pno))
+                {
+                    pno.SetIsPooledState(false);
+                }
+            }
+            else
+            {
+                spawnedObject.SetActive(true);
+            }
+
             pool.inactiveObjects.Remove(spawnedObject);
         }
 
@@ -91,7 +112,7 @@ public class ObjectPoolingManager : MonoBehaviour
 
 
     //returns an object to its respective pool
-    public static void ReturnObjectToPool(GameObject objectToPool)
+    public static void ReturnObjectToPool(GameObject objectToPool, bool isNetworkObject = false)
     {
         //due to all pooled objects having (Clone) at the end we remove it 
         string poolName = objectToPool.name.Substring(0, objectToPool.name.Length - 7);
@@ -107,8 +128,23 @@ public class ObjectPoolingManager : MonoBehaviour
         else
         //add it back to the pool
         {
-            objectToPool.SetActive(false);
+            if(isNetworkObject)
+            {
+                if (objectToPool.TryGetComponent(out PooledNetworkObject pno))
+                {
+                    pno.SetIsPooledState(true);
+                }
+
+                Debug.Log($"Pooled {objectToPool.name}");
+            }
+            else
+            {
+                objectToPool.SetActive(false);
+            }
+            
             pool.inactiveObjects.Add(objectToPool);
+
+            objectToPool.transform.position = new Vector3(1000, 1000, 1000);
         }
 
 

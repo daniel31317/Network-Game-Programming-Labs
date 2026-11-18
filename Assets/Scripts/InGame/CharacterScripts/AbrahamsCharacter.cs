@@ -32,7 +32,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
-        GameObject abilityone = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot), true);
 
         if (abilityone.TryGetComponent<AbrahamsOneAbility>(out AbrahamsOneAbility abilityScript))
         {
@@ -55,7 +55,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
-        GameObject abilityone = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot), true);
 
 
         if (abilityone.TryGetComponent<AbrahamsTwoAbility>(out AbrahamsTwoAbility abilityScript))
@@ -122,10 +122,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
-        GameObject abilityfour = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
 
-        GameObject followTransform = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(TransformFollowMouseWorldPosPrefab, newPos, Quaternion.Euler(newRot));
+        GameObject followTransform = ObjectPoolingManager.InstantiatePooledObject(TransformFollowMouseWorldPosPrefab, newPos, Quaternion.Euler(newRot), true);
 
         SetNetworkObjectsOwnerRpc(followTransform.GetComponent<NetworkObject>(), abilityfour.GetComponent<NetworkObject>());
 
@@ -207,12 +207,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             afour.SetHasUsedAbilityServerRpc(true);
             afour.StopFollowingTransforms();
 
-            afour.UpdateAbilityLifetimeServerRpc(0.4f);
-
             StartLerpPositionCoroutineOwnerRpc(followTransformObject.transform.position, 0.3f);
             UpdateIfPlayerCanMoveServerRpc(false);
 
-            NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(followTransformObject.gameObject);
             followObjectDespawned = true;
 
         }

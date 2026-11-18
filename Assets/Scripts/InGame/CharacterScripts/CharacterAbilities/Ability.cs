@@ -237,7 +237,7 @@ public class Ability : PooledNetworkObject
         {
             if(DespawnAbility())
             {
-                NetworkObjectPoolingManager.instance.ReturnNetworkObjectToPool(gameObject);
+                ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
             }
         }
     }

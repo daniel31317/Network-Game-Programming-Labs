@@ -156,7 +156,7 @@ public class SevenCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
-        GameObject abilityone = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot), true);
 
         if (abilityone.TryGetComponent<SevenOneAbility>(out SevenOneAbility abilityScript))
         {
@@ -178,7 +178,7 @@ public class SevenCharacter : NetworkPlayerCharacter
         Vector3 newPos = transform.position;
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
-        GameObject abilityfour = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot));
+        GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
         if (abilityfour.TryGetComponent<SevenFourAbility>(out SevenFourAbility abilityScript))
         {

@@ -81,7 +81,7 @@ public class MinionWaveManager : NetworkBehaviour
 
         for (int i = 0; i < blueMinionSpawns.Count; i++)
         {
-            GameObject minion = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(minionPrefab, blueMinionSpawns[i].position, Quaternion.identity);
+            GameObject minion = ObjectPoolingManager.InstantiatePooledObject(minionPrefab, blueMinionSpawns[i].position, Quaternion.identity, true);
 
             NetworkMinion nm = minion.GetComponent<NetworkMinion>();
 
@@ -101,7 +101,7 @@ public class MinionWaveManager : NetworkBehaviour
 
         for(int i = 0; i < redMinionSpawns.Count; i++)
         {
-            GameObject minion = NetworkObjectPoolingManager.instance.InstantiatePooledNetworkObject(minionPrefab, redMinionSpawns[i].position, Quaternion.identity);
+            GameObject minion = ObjectPoolingManager.InstantiatePooledObject(minionPrefab, redMinionSpawns[i].position, Quaternion.identity, true);
 
             NetworkMinion nm = minion.GetComponent<NetworkMinion>();
 

@@ -10721,7 +10721,6 @@ GameObject:
   - component: {fileID: 1191357853}
   - component: {fileID: 1191357854}
   - component: {fileID: 1191357855}
-  - component: {fileID: 1191357856}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -10902,20 +10901,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e89bb64b57c258f4c84440e93fecea1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
---- !u!114 &1191357856
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1191357847}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fdb99aeed22dff1498d952d591c4d0e3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  ShowTopMostFoldoutHeaderGroup: 1
-  pooledNetworkObjectsHolderPrefab: {fileID: 2550176962151058132, guid: e0d27c789d42f8141ad9a5bf70b0fd66, type: 3}
 --- !u!1 &1201273204
 GameObject:
   m_ObjectHideFlags: 0

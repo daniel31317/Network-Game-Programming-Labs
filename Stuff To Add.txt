@@ -1,6 +1,6 @@
 Main Priorities:
-Fix Projectile Bullets Mina
 Objects not within distance not spawned (Interest Management)
+Fix Projectile Bullets Mina
 Audio
 Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
