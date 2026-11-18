@@ -121,6 +121,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected float ziplineDirection = 1.0f;
     protected bool movementInverted = false;
     protected NavMeshAgent navMeshAgent;
+    protected ZoneIndex lastZoneIndex;
 
 
     [Header("Ability Cooldowns")]
@@ -194,6 +195,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         playerHitscanGun = GetComponent<HitscanGun>();
 
         navMeshAgent = GetComponent<NavMeshAgent>();
+
+        NetworkObject.CheckObjectVisibility = HideForEveryoneExceptOwner;
+
     }
 
 
@@ -243,6 +247,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             //so you can still damage targets if they disconnect
             serverOwnerClientId = OwnerClientId;
+
+            lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+            InterestManager.instance.SetInitialPlayerNetworkObjectZone(NetworkObject, OwnerClientId, lastZoneIndex);
+
         }
 
 
@@ -306,6 +315,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
 
+        NetworkObject.CheckObjectVisibility = null;
+
         //IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
 
@@ -357,6 +368,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void OnIsAliveValueChanged(bool previousValue, bool newValue)
     {
         //UpdatePlayerVisual();
+    }
+
+
+    private bool HideForEveryoneExceptOwner(ulong clientId)
+    {
+        return clientId == OwnerClientId;
     }
 
     #endregion
@@ -442,12 +459,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void ServerUpdate()
     {
-        if (!IsServer)
+        if (!IsServer || IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
             return;
 
-        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+       
+
+        ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+        if (currentZone != lastZoneIndex)
         {
-            return;
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
         }
 
 
@@ -456,6 +477,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             CurrentAmmo.Value = MaxAmmo.Value;
             SetPlayerState(PlayerStateFlags.IsReloading, false);
         }
+
+
+        lastZoneIndex = currentZone; 
     }
     protected virtual void ServerFixedUpdate()
     {

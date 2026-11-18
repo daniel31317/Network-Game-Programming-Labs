@@ -47,7 +47,10 @@ public class NetworkTower : NetworkBehaviour
 
 
     private bool infoBound = false;
-
+    private void Awake()
+    {
+        NetworkObject.CheckObjectVisibility = IsVisbleToClient;
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -58,7 +61,10 @@ public class NetworkTower : NetworkBehaviour
         if (IsServer)
         {
             CurrentHealth.Value = MaxHealth.Value;
+            InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, ZoneIndex.WorldPosToZoneIndex(transform.position));
         }
+
+
 
         UpdateHealthBarDisplay();
     }
@@ -68,6 +74,12 @@ public class NetworkTower : NetworkBehaviour
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
+        NetworkObject.CheckObjectVisibility = null;
+    }
+
+    private bool IsVisbleToClient(ulong clientId)
+    {
+        return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
     private void Start()

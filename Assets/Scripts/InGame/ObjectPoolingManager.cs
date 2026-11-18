@@ -134,8 +134,6 @@ public class ObjectPoolingManager : MonoBehaviour
                 {
                     pno.SetIsPooledState(true);
                 }
-
-                Debug.Log($"Pooled {objectToPool.name}");
             }
             else
             {

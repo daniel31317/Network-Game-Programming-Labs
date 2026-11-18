@@ -1,7 +1,9 @@
 Main Priorities:
 Objects not within distance not spawned (Interest Management)
-Fix Projectile Bullets Mina
+Network Object Visibility 
+Local graphics and ui visibility
 
+Fix Projectile Bullets Mina
 Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
 Audio
@@ -30,13 +32,11 @@ if host leaves client becomes host (not sure but would defo be good)
 
 Notes:
 Good networking practice
-Bullets hitting spectators potential issue
 Change as many variables not to be server
 Find shooter object of projectile before hit
 Look for repetition of code like damaging different things and reduce it
 nav2d mesh https://github.com/h8man/NavMeshPlus
 Fix bugs
-Fix host disconnecting not disconnecting fellas
-
+Reserve memory for lists
 
 
