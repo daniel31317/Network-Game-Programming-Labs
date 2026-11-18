@@ -1,24 +1,26 @@
 Main Priorities:
 Objects not within distance not spawned (Interest Management)
 Fix Projectile Bullets Mina
-Audio
+
 Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
-Online Multiplayer (unity relay)
+Audio
 Voice chat
+Online Multiplayer (unity relay)
 
 
 
 Nice Extra Additions:
 Teams 1v1/2v2
-Items/Shop
+Items/Shop/Money System
+Scoreboard
+End screen scoreboard
 Melee/Parry System
 Line of sight black overlay 
 Bullet Damage Drop Off
 Camps
 Tower Backdoor protection
 Keybind Settings
-Stat page
 Server Time
 Different speeds when moving in different directions
 Post match stats
