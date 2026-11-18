@@ -373,7 +373,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private bool HideForEveryoneExceptOwner(ulong clientId)
     {
-        return clientId == OwnerClientId;
+        return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
     #endregion

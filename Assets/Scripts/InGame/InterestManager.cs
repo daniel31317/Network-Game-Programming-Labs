@@ -55,16 +55,12 @@ public class InterestManager : NetworkBehaviour
         if (interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
             netObjsInZone.Add(networkObject);
-
-            Debug.Log($"Added: {networkObject.name} to existing ZoneIndex {initialZone}");
         }
         //if not add it and reserve space
         else
         {
             interestZones[initialZone] = new List<NetworkObject>(100);
             interestZones[initialZone].Add(networkObject);
-
-            Debug.Log($"Added: {networkObject.name} to new ZoneIndex {initialZone}");
         }
 
         //hide network objects from all clients initially
@@ -85,15 +81,11 @@ public class InterestManager : NetworkBehaviour
         if (interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
             netObjsInZone.Add(networkObject);
-
-            Debug.Log($"Added: {networkObject.name} to existing ZoneIndex {initialZone}");
         }
         else
         {
             interestZones[initialZone] = new List<NetworkObject>(100);
             interestZones[initialZone].Add(networkObject);
-
-            Debug.Log($"Added: {networkObject.name} to new ZoneIndex {initialZone}");
         }
 
 
@@ -171,6 +163,7 @@ public class InterestManager : NetworkBehaviour
             interestZones[newZone].Add(networkObject);
         }
 
+        Debug.Log($"Player Moved from {oldZone} to {newZone}");
 
         //we dont want to hide any network objects on the server client
         if (clientId == NetworkManager.ServerClientId)
@@ -228,7 +221,6 @@ public class InterestManager : NetworkBehaviour
                 if (!interestZones.TryGetValue(newZone, out List<NetworkObject> objList))
                 {
                     interestZones[newZone] = new List<NetworkObject>(100);
-                    Debug.Log($"Create new ZoneIndex {newZone}");
                 }
 
                 newActiveZones.Add(newZone);
@@ -246,6 +238,7 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < hideTheseObjects.Count; i++)
             {
+                Debug.Log($"Hideing {hideTheseObjects[i]}, IsNetworkVisible {hideTheseObjects[i].IsNetworkVisibleTo(clientId)}");
                 if (hideTheseObjects[i].IsNetworkVisibleTo(clientId) && hideTheseObjects[i].OwnerClientId != clientId)
                 {
                     hideTheseObjects[i].NetworkHide(clientId);
@@ -261,6 +254,7 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < showTheseObjects.Count; i++)
             {
+                Debug.Log($"Showing {showTheseObjects[i]}, IsNetworkVisible {showTheseObjects[i].IsNetworkVisibleTo(clientId)}");
                 if (!showTheseObjects[i].IsNetworkVisibleTo(clientId))
                 {
                     showTheseObjects[i].NetworkShow(clientId);
