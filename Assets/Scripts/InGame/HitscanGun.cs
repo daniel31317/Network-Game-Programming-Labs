@@ -143,7 +143,7 @@ public class HitscanGun : NetworkBehaviour
 
         Team npcTeam = Team.SPECTATOR; 
         
-        if(shooterObj.TryGetComponent<NetworkMinion>(out NetworkMinion nm))
+        if(shooterObj.TryGetComponent(out NetworkMinion nm))
         {
             npcTeam = nm.GetTeam();
         }

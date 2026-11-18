@@ -196,7 +196,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         navMeshAgent = GetComponent<NavMeshAgent>();
 
-        NetworkObject.CheckObjectVisibility = HideForEveryoneExceptOwner;
+        NetworkObject.CheckObjectVisibility = IsVisbleToClient;
 
     }
 
@@ -371,7 +371,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    private bool HideForEveryoneExceptOwner(ulong clientId)
+    private bool IsVisbleToClient(ulong clientId)
     {
         return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
@@ -469,6 +469,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (currentZone != lastZoneIndex)
         {
             InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
+
+            lastZoneIndex = currentZone;
         }
 
 
@@ -479,7 +481,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        lastZoneIndex = currentZone; 
     }
     protected virtual void ServerFixedUpdate()
     {

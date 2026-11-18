@@ -29,12 +29,13 @@ public class NetworkMinion : PooledNetworkObject
     [SerializeField] private NetworkVariable<Team> MinionTeam = new NetworkVariable<Team>();
     [SerializeField] private Transform minionVisual;
     private Vector2 currentTargetPos;
-    private NetworkObject netObj;
     private bool isAlive = true;
     private NavMeshAgent navMeshAgent;
     private HitscanGun gun;
     private LayerMask enemyTeamLayer;
     private bool CanShoot = false;
+    protected ZoneIndex lastZoneIndex;
+
 
     [Header("Bullet Trail")]
     [SerializeField] private GameObject BulletTrailPrefab;
@@ -55,6 +56,7 @@ public class NetworkMinion : PooledNetworkObject
         base.OnNetworkSpawn();
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MinionTeam.OnValueChanged += SetHealthBarColour;
+        NetworkObject.CheckObjectVisibility = IsVisbleToClient;
 
         if (!IsServer)
         {
@@ -63,10 +65,12 @@ public class NetworkMinion : PooledNetworkObject
         }
             
 
-        netObj = GetComponent<NetworkObject>();
-
         //set them to spectator by default so that the team OnValueChanged is hit and actually updates ui
         SetMinionTeam(Team.SPECTATOR);
+
+        lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+        InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, lastZoneIndex);
 
         nextAttackTime = Time.time + timeBetweenAttacks;
 
@@ -79,6 +83,12 @@ public class NetworkMinion : PooledNetworkObject
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MinionTeam.OnValueChanged -= SetHealthBarColour;
+        NetworkObject.CheckObjectVisibility = null;
+    }
+
+    private bool IsVisbleToClient(ulong clientId)
+    {
+        return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
     protected override void OnIsPooledValueChange(bool prevVal, bool newVal)
@@ -113,6 +123,15 @@ public class NetworkMinion : PooledNetworkObject
             return;
         }
 
+        ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+        if (currentZone != lastZoneIndex)
+        {
+            InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
+
+            lastZoneIndex = currentZone;
+        }
+
         Vector2 direction = currentTargetPos - (Vector2)transform.position;
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
@@ -127,7 +146,7 @@ public class NetworkMinion : PooledNetworkObject
 
         if(Time.time >= nextAttackTime)
         {
-            gun.NPCShoot(firePoint.position, firePoint.rotation * Vector2.up, damage, netObj, enemyTeamLayer);
+            gun.NPCShoot(firePoint.position, firePoint.rotation * Vector2.up, damage, NetworkObject, enemyTeamLayer);
             nextAttackTime = Time.time + timeBetweenAttacks;
 
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);

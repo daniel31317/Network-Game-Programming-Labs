@@ -51,26 +51,13 @@ public class InterestManager : NetworkBehaviour
 
     public void SetInitialNetworkObjectZone(NetworkObject networkObject, ZoneIndex initialZone)
     {
-        //get if the current initial zone exists
-        if (interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
-        {
-            netObjsInZone.Add(networkObject);
-        }
-        //if not add it and reserve space
-        else
+        //get if the current initial zone exists and if not make a new list
+        if (!interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
             interestZones[initialZone] = new List<NetworkObject>(100);
-            interestZones[initialZone].Add(networkObject);
         }
 
-        //hide network objects from all clients initially
-        foreach(ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
-        {
-            if (clientid == NetworkManager.ServerClientId || !networkObject.IsNetworkVisibleTo(clientid))
-                continue;
-
-            networkObject.NetworkHide(clientid);
-        }
+        interestZones[initialZone].Add(networkObject);
     }
 
 
@@ -78,35 +65,20 @@ public class InterestManager : NetworkBehaviour
     {
         
         //same as above
-        if (interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
-        {
-            netObjsInZone.Add(networkObject);
-        }
-        else
+        if (!interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
             interestZones[initialZone] = new List<NetworkObject>(100);
-            interestZones[initialZone].Add(networkObject);
         }
+
+        interestZones[initialZone].Add(networkObject);
 
 
         //if we are server then return since we dont want to hide network objects on server
         if (clientId == NetworkManager.ServerClientId)
             return;
 
-
         //get zones around player
         playerActiveZones[clientId] = GetActiveZonesAroundPlayer(initialZone);
-
-        //hide player from all other players except themselves
-        foreach (ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
-        {
-            if (clientid == clientId || !networkObject.IsNetworkVisibleTo(clientid))
-                continue;
-
-            networkObject.NetworkHide(clientid);
-        }
-
-
     }
 
 
@@ -125,15 +97,33 @@ public class InterestManager : NetworkBehaviour
 
 
         //add to new zone
-        if (interestZones.TryGetValue(newZone, out List<NetworkObject> netObjsInNewZone))
-        {
-            netObjsInNewZone.Add(networkObject);
-        }
-        else
+        if (!interestZones.TryGetValue(newZone, out List<NetworkObject> netObjsInNewZone))
         {
             interestZones[newZone] = new List<NetworkObject>(100);
-            interestZones[newZone].Add(networkObject);
         }
+
+        interestZones[newZone].Add(networkObject);
+
+        foreach (ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (clientid == NetworkManager.ServerClientId)
+                continue;
+
+
+            bool canSeeOBjectZone = playerActiveZones[clientid].Contains(newZone);
+            bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
+
+            //if the new zone is within a players active zones 
+            if (canSeeOBjectZone && !isObjectVisible)
+            {
+                networkObject.NetworkShow(clientid);
+            }
+            else if(!canSeeOBjectZone && isObjectVisible && networkObject.OwnerClientId != clientid)
+            {
+                networkObject.NetworkHide(clientid);
+            }
+        }
+
     }
 
 
@@ -153,15 +143,12 @@ public class InterestManager : NetworkBehaviour
 
 
         //add to new zone
-        if (interestZones.TryGetValue(newZone, out List<NetworkObject> netObjsInNewZone))
-        {
-            netObjsInNewZone.Add(networkObject);
-        }
-        else
+        if (!interestZones.TryGetValue(newZone, out List<NetworkObject> netObjsInNewZone))
         {
             interestZones[newZone] = new List<NetworkObject>(100);
-            interestZones[newZone].Add(networkObject);
         }
+
+        interestZones[newZone].Add(networkObject);
 
         Debug.Log($"Player Moved from {oldZone} to {newZone}");
 
