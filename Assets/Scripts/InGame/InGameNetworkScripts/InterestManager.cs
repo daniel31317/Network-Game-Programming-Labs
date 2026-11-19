@@ -164,6 +164,32 @@ public class InterestManager : NetworkBehaviour
 
         interestZones[newZone].Add(networkObject);
 
+        //show moving player to clients
+        foreach (ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (clientid == NetworkManager.ServerClientId)
+                continue;
+
+            if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+                continue;
+
+            bool canSeeOBjectZone = playerActiveZones[clientid].Contains(newZone);
+            bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
+
+            //if the new zone is within a players active zones 
+            if (canSeeOBjectZone && !isObjectVisible)
+            {
+                networkObject.NetworkShow(clientid);
+            }
+            else if (!canSeeOBjectZone && isObjectVisible && networkObject.OwnerClientId != clientid)
+            {
+                networkObject.NetworkHide(clientid);
+            }
+        }
+
+
+
+
         //we dont want to hide any network objects on the server client
         if (clientId == NetworkManager.ServerClientId)
             return;

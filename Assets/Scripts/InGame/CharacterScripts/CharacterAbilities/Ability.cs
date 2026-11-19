@@ -15,6 +15,8 @@ public class Ability : PooledNetworkObject
     [SerializeField] protected int abilityDamage = 100;
     [SerializeField] protected float abilityRange = 5f;
 
+    protected ZoneIndex lastZoneIndex;
+
     protected double abilityDespawnTime;
 
     protected Transform positionFollowTransform = null;
@@ -29,10 +31,15 @@ public class Ability : PooledNetworkObject
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
+        NetworkObject.CheckObjectVisibility = IsVisbleToClient;
 
         if (IsServer)
         {
             abilityDespawnTime = Time.time + abilityLifetime;
+
+            lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+            InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, lastZoneIndex);
         }
 
         serverCollider = GetComponent<Collider2D>();
@@ -41,6 +48,14 @@ public class Ability : PooledNetworkObject
         {
             serverCollider.enabled = IsServer;
         }
+
+        SetFollowPositions(followNetworkObjectId.Value);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        NetworkObject.CheckObjectVisibility = null;
     }
 
 
@@ -55,7 +70,10 @@ public class Ability : PooledNetworkObject
         abilityDespawnTime = Time.time + abilityLifetime;
     }
 
-
+    private bool IsVisbleToClient(ulong clientId)
+    {
+        return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
+    }
 
 
 
@@ -173,8 +191,12 @@ public class Ability : PooledNetworkObject
 
     protected virtual void Update()
     {
-        if (IsPooled.Value)
+        if (IsPooled.Value && IsServer)
+        {
+            UpdateZoneIndex();
             return;
+        }
+            
 
 
         if (positionFollowTransform != null)
@@ -199,6 +221,8 @@ public class Ability : PooledNetworkObject
         if (!IsServer)
             return;
 
+        UpdateZoneIndex();
+
         bool shooterDisconnected = shooter.IsPlayerStateActive(NetworkPlayerCharacter.PlayerStateFlags.IsDisconnected);
 
         if ((Time.time >= abilityDespawnTime && DespawnAbility()) || shooterDisconnected)
@@ -207,6 +231,19 @@ public class Ability : PooledNetworkObject
         }
     }
 
+
+
+    protected void UpdateZoneIndex()
+    {
+        ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+        if (currentZone != lastZoneIndex)
+        {
+            InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
+
+            lastZoneIndex = currentZone;
+        }
+    }
 
     protected virtual void FixedUpdate()
     {
@@ -265,12 +302,20 @@ public class Ability : PooledNetworkObject
         followNetworkObjectId.Value = NetworkObjectId;
         followingSomething.Value = true;
         SetFollowPositionsEveryoneRpc(NetworkObjectId);
+        Debug.Log("Sent follow everyone rpc");
     }
 
 
     [Rpc(SendTo.Everyone)]
     private void SetFollowPositionsEveryoneRpc(ulong NetworkObjectId)
     {
+        SetFollowPositions(NetworkObjectId);
+    }
+
+
+    private void SetFollowPositions(ulong NetworkObjectId)
+    {
+        Debug.Log("Recieved follow everyone rpc");
         if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(NetworkObjectId, out NetworkObject playerNetObj))
         {
             positionFollowTransform = playerNetObj.transform;
@@ -293,6 +338,11 @@ public class Ability : PooledNetworkObject
             }
         }
     }
+
+
+
+
+
 
     public virtual void DontFollowAnything()
     {
