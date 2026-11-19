@@ -158,10 +158,12 @@ public class ObjectPoolingManager : NetworkBehaviour
         //find the respective pool for that object
         ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == poolName);
 
-        //if no pool was found then there is no pool for that object so we log a warning
+        //typically we would log an error but because a client can join mid shooting we just make a new pool here
         if (pool == null)
         {
-            Debug.LogWarning("Trying to return a non pooled object (" + objectToPool.name + ")");
+            pool = new ObjectPool(objectToPool.name, pooledObjectsHolder);
+
+            objectPools.Add(pool);
         }
         else
         //add it back to the pool

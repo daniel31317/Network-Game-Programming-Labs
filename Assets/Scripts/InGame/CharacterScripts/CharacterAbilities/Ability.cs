@@ -199,12 +199,11 @@ public class Ability : PooledNetworkObject
         if (!IsServer)
             return;
 
-        if (Time.time >= abilityDespawnTime)
+        bool shooterDisconnected = shooter.IsPlayerStateActive(NetworkPlayerCharacter.PlayerStateFlags.IsDisconnected);
+
+        if ((Time.time >= abilityDespawnTime && DespawnAbility()) || shooterDisconnected)
         {
-            if(DespawnAbility())
-            {
-                ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
-            }
+            ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
         }
     }
 

@@ -17,7 +17,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     //https://giannisakritidis.com/blog/Enum-Flags-In-Unity/
     //using bitmasking to store multiple booleans within one byte
     [System.Flags]
-    protected enum PlayerStateFlags : byte
+    public enum PlayerStateFlags : byte
     {
         IsAlive = 1, //0000 0001
         CanMove = 1 << 1, //0000 0010
@@ -31,7 +31,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     //moved these functions up here so they with similar stuff
-    protected bool IsPlayerStateActive(PlayerStateFlags flag)
+    public bool IsPlayerStateActive(PlayerStateFlags flag)
     {
         //check if both the playerstate is 1 and the flag (which is always 1)
         //if both are 1 the flag that state must be active (true)
@@ -40,7 +40,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return (PlayerStates.Value & flag) == flag;
     }
 
-    protected void SetPlayerState(PlayerStateFlags flag, bool isActive)
+    public void SetPlayerState(PlayerStateFlags flag, bool isActive)
     {
         if (!IsServer)
             return;
@@ -267,6 +267,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 t = PlayerTeam.Value;
                 RequestChangeInDisconnectedStateServerRpc(false);
+                ForceUpdateMinionUIOnReconnect();
+                ForceUpdateTowerUIOnReconnect();
             }
 
                         
@@ -375,19 +377,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     #region Update Functions
     protected virtual void Update()
     {
-        if(IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
-        {
-            transform.rotation = Quaternion.Euler(Vector3.zero); //so it doesnt mess up the rotation when using the nav mesh
-            return;
-        }
-
-
         //reload server only saves checking rpc
-        if (IsServer )
+        if (IsServer)
         {
             ServerUpdate();
         }
 
+        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            transform.rotation = Quaternion.Euler(Vector3.zero); //so it doesnt mess up the rotation when using the nav mesh
+            return;
+        }
 
 
         if (!IsOwner)
@@ -430,15 +430,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void FixedUpdate()
     {
+        if (IsServer)
+        {
+            ServerFixedUpdate();
+        }
+
         if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
             return;
         }
 
-        if (IsServer)
-        {
-            ServerFixedUpdate();
-        }
 
         if (!IsOwner || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsTyping)
         {
@@ -452,7 +453,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void ServerUpdate()
     {
-        if (!IsServer || IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        if (!IsServer)
             return;
 
        
@@ -1271,6 +1272,37 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (remainingAmmoTxt != null)
         {
             remainingAmmoTxt.text = currentAmmoLocal.ToString();
+        }
+    }
+
+
+    private void ForceUpdateTowerUIOnReconnect()
+    {
+        if (!IsOwner)
+            return;
+
+
+        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < towers.Length; i++)
+        {
+            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
+        }
+    }
+
+
+
+    //only really useful for players that reconnect and rejoin 
+    private void ForceUpdateMinionUIOnReconnect()
+    {
+        if (!IsOwner)
+            return;
+
+        NetworkMinion[] minions = FindObjectsByType<NetworkMinion>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < minions.Length; i++)
+        {
+            minions[i].SetHealthBarColour(PlayerTeam.Value);
         }
     }
 

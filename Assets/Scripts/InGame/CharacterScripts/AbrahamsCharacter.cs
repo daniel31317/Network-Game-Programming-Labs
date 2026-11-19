@@ -91,18 +91,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
 
-    protected override void ServerUpdate()
-    {
-        base.ServerUpdate();
 
-        if (!IsServer)
-            return;
-
-        if (Time.time >= chargeEndTimeServer && usingTwoAbility.Value)
-        {
-            usingTwoAbility.Value = false;
-        }
-    }
 
 
     protected override void UseAbilityFour()
@@ -215,6 +204,27 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         }
     }
+
+    protected override void ServerUpdate()
+    {
+        base.ServerUpdate();
+
+        if (!IsServer)
+            return;
+
+        if ((Time.time >= chargeEndTimeServer && usingTwoAbility.Value) || IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            usingTwoAbility.Value = false;
+        }
+
+        if (usingFourAbility.Value && IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            usingFourAbility.Value = false;
+        }
+    }
+
+
+
 
     [Rpc(SendTo.Server)]
     private void UpdateFollowObjectPositionServerRpc(Vector3 newWorldPosition)

@@ -11,7 +11,6 @@ public class AbrahamsFourAbility : Ability
 
     private NetworkVariable<bool> HasUsedAbility = new NetworkVariable<bool>(false);
 
-    private bool hasAppliedDamage = false;
 
     public override void InitialiseAbility(ulong clientId)
     {
@@ -19,7 +18,6 @@ public class AbrahamsFourAbility : Ability
             return;
 
         base.InitialiseAbility(clientId);
-        hasAppliedDamage = false;
     }
 
 
@@ -33,7 +31,6 @@ public class AbrahamsFourAbility : Ability
             ApplyDamageToCollider(coll);
         }
 
-        hasAppliedDamage = true;
     }
 
 
@@ -42,7 +39,7 @@ public class AbrahamsFourAbility : Ability
         if (!IsServer)
             return false;
 
-        if(!HasUsedAbility.Value)
+        if (!HasUsedAbility.Value)
         {
             AbrahamsCharacter character = (AbrahamsCharacter)shooter;
 
@@ -55,7 +52,7 @@ public class AbrahamsFourAbility : Ability
         }
 
         //dont despawn until we ahve attemted to apply damage even if nothing was hit still wait to despawn
-        return hasAppliedDamage;
+        return true;
     }
 
 

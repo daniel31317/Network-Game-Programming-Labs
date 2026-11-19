@@ -52,6 +52,9 @@ public class InterestManager : NetworkBehaviour
 
     public void SetInitialNetworkObjectZone(NetworkObject networkObject, ZoneIndex initialZone)
     {
+        if (!IsServer)
+            return;
+
         //get if the current initial zone exists and if not make a new list
         if (!interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
@@ -64,7 +67,9 @@ public class InterestManager : NetworkBehaviour
 
     public void SetInitialPlayerNetworkObjectZone(NetworkObject networkObject, ulong clientId, ZoneIndex initialZone)
     {
-        
+        if (!IsServer)
+            return;
+
         //same as above
         if (!interestZones.TryGetValue(initialZone, out List<NetworkObject> netObjsInZone))
         {
@@ -85,8 +90,11 @@ public class InterestManager : NetworkBehaviour
 
     public void UpdateNetworkObjectZoneIndex(NetworkObject networkObject, ZoneIndex oldZone, ZoneIndex newZone)
     {
+        if (!IsServer)
+            return;
+
         //remnove object from old zone
-        if(interestZones.TryGetValue(oldZone, out List<NetworkObject> netObjsInOldZone))
+        if (interestZones.TryGetValue(oldZone, out List<NetworkObject> netObjsInOldZone))
         {
             //https://www.vertexfragment.com/ramblings/list-removal-performance/
             int lastIndex = netObjsInOldZone.Count - 1;
@@ -110,6 +118,8 @@ public class InterestManager : NetworkBehaviour
             if (clientid == NetworkManager.ServerClientId)
                 continue;
 
+            if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+                continue;
 
             bool canSeeOBjectZone = playerActiveZones[clientid].Contains(newZone);
             bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
@@ -131,6 +141,9 @@ public class InterestManager : NetworkBehaviour
 
     public void UpdatePlayerNetworkObjectZoneIndex(NetworkObject networkObject, ulong clientId, ZoneIndex oldZone, ZoneIndex newZone)
     {
+        if (!IsServer)
+            return;
+
         //remnove object from old zone
         if (interestZones.TryGetValue(oldZone, out List<NetworkObject> netObjsInOldZone))
         {
@@ -188,6 +201,9 @@ public class InterestManager : NetworkBehaviour
 
     public List<ZoneIndex> GetActiveZonesAroundPlayer(ZoneIndex initialZone)
     {
+        if (!IsServer)
+            return new List<ZoneIndex>();
+
         List<ZoneIndex> newActiveZones = new List<ZoneIndex>((int)(zoneAroundPlayerSize.x * zoneAroundPlayerSize.y));
         newActiveZones.Add(initialZone);
 
@@ -246,6 +262,25 @@ public class InterestManager : NetworkBehaviour
             }
         }
     }
+
+
+    public void HandlePlayerReconnecting(ulong oldClientId, ulong newClientId)
+    {
+        if (!IsServer)
+            return;
+
+        //swap active zones to new client id and remove the old one from the dictionary
+        playerActiveZones[newClientId] = playerActiveZones[oldClientId];
+
+        playerActiveZones.Remove(oldClientId);
+
+
+    }
+
+
+
+
+
 
 
 

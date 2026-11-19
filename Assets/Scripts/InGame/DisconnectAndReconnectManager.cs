@@ -88,6 +88,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
                     SpawnerManager.instance.UpdatePlayerInfoTeamList(clientid, oldClientId);
 
+                    InterestManager.instance.HandlePlayerReconnecting(oldClientId, clientid);
+
                     GameObject playerObj = players[i].gameObject;
 
                     if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
