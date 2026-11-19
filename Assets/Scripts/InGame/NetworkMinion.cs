@@ -55,8 +55,20 @@ public class NetworkMinion : PooledNetworkObject
     {
         base.OnNetworkSpawn();
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
-        MinionTeam.OnValueChanged += SetHealthBarColour;
         NetworkObject.CheckObjectVisibility = IsVisbleToClient;
+
+
+        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
+        if (localPlayerNetObj != null)
+        {
+            if (localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
+            {
+                Team playerTeam = npc.GetPlayerTeam();
+                SetHealthBarColour(playerTeam);
+            }
+        }
+
+
 
         if (!IsServer)
         {
@@ -83,7 +95,6 @@ public class NetworkMinion : PooledNetworkObject
     {
         base.OnNetworkDespawn();
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
-        MinionTeam.OnValueChanged -= SetHealthBarColour;
         NetworkObject.CheckObjectVisibility = null;
     }
 
@@ -326,18 +337,26 @@ public class NetworkMinion : PooledNetworkObject
     }
 
 
-    public void SetHealthBarColour(Team prevTeam, Team newTeam)
+    public void SetHealthBarColour(Team playerTeam)
     {
-        Team team = Team.SPECTATOR;
-        if (SpawnerManager.instance != null)
-        {
-            //get the team of the current player not the owner
-            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
-        }
-
         Color red = new Color32(255, 30, 30, 255);
 
-        if (team == MinionTeam.Value)
+        Team minionTeam = MinionTeam.Value;
+
+        //this is mainly for when a minion is spawned in and its team value hasnt been fully updated (it being spectator)
+        if (minionTeam == Team.SPECTATOR)
+        {
+            if(transform.position.y < 0)
+            {
+                minionTeam = Team.BLUE;
+            }
+            else
+            {
+                minionTeam = Team.RED;
+            }
+        }
+
+        if (playerTeam == minionTeam)
         {
             HealthBarVisual.color = Color.white;
             HealthText.color = red;
@@ -348,9 +367,9 @@ public class NetworkMinion : PooledNetworkObject
             HealthText.color = Color.white;
         }
 
-        if(team == Team.RED)
+        if(playerTeam == Team.RED)
         {
-            RotateUIForRedTeam();
+            healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
     }
 
@@ -381,10 +400,5 @@ public class NetworkMinion : PooledNetworkObject
     public float GetMissinghealth()
     {
         return MaxHealth.Value - CurrentHealth.Value;
-    }
-
-    public void RotateUIForRedTeam()
-    {
-        healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
     }
 }

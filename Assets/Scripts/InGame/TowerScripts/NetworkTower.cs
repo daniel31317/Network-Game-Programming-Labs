@@ -66,6 +66,16 @@ public class NetworkTower : NetworkBehaviour
         }
 
         UpdateHealthBarDisplay();
+
+        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
+        if (localPlayerNetObj != null)
+        {
+            if(localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
+            {
+                Team playerTeam = npc.GetPlayerTeam();
+                SetHealthBarAndPlayerNameColour(playerTeam);
+            }
+        }
     }
 
 
@@ -302,6 +312,11 @@ public class NetworkTower : NetworkBehaviour
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
         }
+
+        if(playerTeam == Team.RED)
+        {
+            healthCanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
+        }
     }
 
 
@@ -316,13 +331,6 @@ public class NetworkTower : NetworkBehaviour
     {
         return MaxHealth.Value - CurrentHealth.Value;
     }
-
-    public void RotateUIForRedTeam()
-    {
-        healthCanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
-    }
-
-
 
     public void SetTeam(Team newTeam)
     {

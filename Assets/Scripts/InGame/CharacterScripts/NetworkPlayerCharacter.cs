@@ -201,10 +201,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    protected virtual void Start()
-    {
-        UpdateTowerUI();
-    }
 
     private void OnEnable()
     {
@@ -301,8 +297,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         UpdateHealthBarDisplay();
 
         SetTeamUiColoursAndLayers();
-
-        ForceUpdateMinionUI();
     }
 
     public override void OnNetworkDespawn()
@@ -335,7 +329,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private void OnPlayerTeamChanged(Team previousTeam, Team newTeam)
     {
         SetTeamUiColoursAndLayers();
-        UpdateTowerUI();
     }
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
@@ -1253,37 +1246,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
-    private void UpdateTowerUI()
-    {
-        if (!IsOwner)
-            return;
-
-
-        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
-
-        for (int i = 0; i < towers.Length; i++)
-        {
-            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
-
-            if (PlayerTeam.Value == Team.RED)
-            {
-                towers[i].RotateUIForRedTeam();
-            }
-        }
-    }
-
-
-
-    //only really useful for players that reconnect and rejoin 
-    private void ForceUpdateMinionUI()
-    {
-        NetworkMinion[] minions = FindObjectsByType<NetworkMinion>(FindObjectsSortMode.None);
-
-        for(int i = 0; i < minions.Length; i++)
-        {
-            minions[i].SetHealthBarColour(Team.SPECTATOR, Team.SPECTATOR);
-        }
-    }
 
 
     private void UpdateHealthBarDisplay()
