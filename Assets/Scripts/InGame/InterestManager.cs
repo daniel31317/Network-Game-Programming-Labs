@@ -39,6 +39,7 @@ public class InterestManager : NetworkBehaviour
 
         if (playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
         {
+            Debug.Log($"Object name: {networkObject.name} is currently in {currentZone}, Is this shown to client: {clientId}, {activeZones.Contains(currentZone)}");
             return activeZones.Contains(currentZone);
         }
 
@@ -261,7 +262,7 @@ public struct ZoneIndex : IEquatable<ZoneIndex>
 
     public int x;
     public int y;
-    public const float zoneSize = 5.0f;
+    public const float zoneSize = 5.5f;
 
     public static ZoneIndex WorldPosToZoneIndex(Vector3 worldPosition)
     {

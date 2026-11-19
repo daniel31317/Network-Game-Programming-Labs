@@ -81,6 +81,7 @@ public class NetworkMinion : PooledNetworkObject
 
     public override void OnNetworkDespawn()
     {
+        base.OnNetworkDespawn();
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MinionTeam.OnValueChanged -= SetHealthBarColour;
         NetworkObject.CheckObjectVisibility = null;
@@ -91,14 +92,15 @@ public class NetworkMinion : PooledNetworkObject
         return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
-    protected override void OnIsPooledValueChange(bool prevVal, bool newVal)
+    protected override void UpdateVisuals(bool ispooled)
     {
-        base.OnIsPooledValueChange(prevVal, newVal);
+        base.UpdateVisuals(ispooled);
+
 
         if (!IsServer)
             return;
 
-        if(newVal == false)
+        if (ispooled == false)
         {
             nextAttackTime = Time.time + timeBetweenAttacks;
 
@@ -112,8 +114,12 @@ public class NetworkMinion : PooledNetworkObject
     {
         //if this object is pooled then dont update it
 
-        if (IsPooled.Value)
+        if (IsPooled.Value && IsServer)
+        {
+            UpdateZoneIndex();
             return;
+        }
+            
 
         //nav mesh makes it rotate -90 on the x axis so dont do that
         transform.rotation = Quaternion.Euler(Vector3.zero);
@@ -123,14 +129,7 @@ public class NetworkMinion : PooledNetworkObject
             return;
         }
 
-        ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
-
-        if (currentZone != lastZoneIndex)
-        {
-            InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
-
-            lastZoneIndex = currentZone;
-        }
+        UpdateZoneIndex();
 
         Vector2 direction = currentTargetPos - (Vector2)transform.position;
 
@@ -152,6 +151,18 @@ public class NetworkMinion : PooledNetworkObject
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
             //everyone
             SpawnBulletTrailNotEveryoneRpc(hit.point);
+        }
+    }
+
+    private void UpdateZoneIndex()
+    {
+        ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+
+        if (currentZone != lastZoneIndex)
+        {
+            InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
+
+            lastZoneIndex = currentZone;
         }
     }
 

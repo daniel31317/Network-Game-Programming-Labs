@@ -43,22 +43,6 @@ public class Ability : PooledNetworkObject
         }
     }
 
-    protected override void OnIsPooledValueChange(bool prevVal, bool newVal)
-    {
-        base.OnIsPooledValueChange(prevVal, newVal);
-
-        //since the visuals are client controlled we teleprot it away
-        if(newVal)
-        {
-            transform.position = new Vector3(1000, 1000, 1000);
-        }
-        //reset abiltiy time if pulled out of pool
-        else if(IsServer)
-        {       
-            abilityDespawnTime = Time.time + abilityLifetime;
-        }
-    }
-
 
     public virtual void InitialiseAbility(ulong clientId)
     {
@@ -68,6 +52,7 @@ public class Ability : PooledNetworkObject
         shooterClientId.Value = clientId;
         shooter = FindShooter();
         UseAbility();
+        abilityDespawnTime = Time.time + abilityLifetime;
     }
 
 

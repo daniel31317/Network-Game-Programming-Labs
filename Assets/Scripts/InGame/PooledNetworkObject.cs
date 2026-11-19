@@ -25,7 +25,7 @@ public class PooledNetworkObject : NetworkBehaviour
     }
 
 
-    protected virtual void OnIsPooledValueChange(bool prevVal, bool newVal)
+    protected void OnIsPooledValueChange(bool prevVal, bool newVal)
     {
         UpdateVisuals(newVal);
     }
