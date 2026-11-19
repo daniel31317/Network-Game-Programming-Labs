@@ -141,16 +141,30 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Owner)]
     private void SetNetworkObjectsOwnerRpc(NetworkObjectReference followTransformNetworkObjectRef, NetworkObjectReference abilityFourNetworkObjectRef)
     {
-        if(followTransformNetworkObjectRef.TryGet(out NetworkObject follow))
+        StartCoroutine(SetNetworkFollowObjectsOnceVisible(followTransformNetworkObjectRef, abilityFourNetworkObjectRef));
+    }
+
+
+
+    private IEnumerator SetNetworkFollowObjectsOnceVisible(NetworkObjectReference followTransformNetworkObjectRef, NetworkObjectReference abilityFourNetworkObjectRef)
+    {
+        NetworkObject follow;
+        NetworkObject ability;
+
+        while (!followTransformNetworkObjectRef.TryGet(out follow))
         {
-            followTransformObject = follow;
+            yield return null;
         }
 
-        if(abilityFourNetworkObjectRef.TryGet(out NetworkObject ability))
+        while (!abilityFourNetworkObjectRef.TryGet(out ability))
         {
-            abilityFourObject = ability;
+            yield return null;
         }
+
+        followTransformObject = follow;
+        abilityFourObject = ability;
     }
+
 
 
     protected override void Update()
