@@ -160,7 +160,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         if (abilityone.TryGetComponent<SevenOneAbility>(out SevenOneAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetStartPositionAndRotation(newPos, newRot);
         }
     }
@@ -182,7 +182,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         if (abilityfour.TryGetComponent<SevenFourAbility>(out SevenFourAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }

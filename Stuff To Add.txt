@@ -1,7 +1,6 @@
 Main Priorities:
 Objects not within distance not spawned (Interest Management)
 Network Object Visibility 
-Local graphics and ui visibility
 
 Fix Projectile Bullets Mina
 Server pause

@@ -11,6 +11,17 @@ public class AbrahamsFourAbility : Ability
 
     private NetworkVariable<bool> HasUsedAbility = new NetworkVariable<bool>(false);
 
+    private bool hasAppliedDamage = false;
+
+    public override void InitialiseAbility(ulong clientId)
+    {
+        if (!IsServer)
+            return;
+
+        base.InitialiseAbility(clientId);
+        hasAppliedDamage = false;
+    }
+
 
     [Rpc(SendTo.Server)]
     public void ApplyAbilityDamageInRadiusServerRpc()
@@ -21,6 +32,8 @@ public class AbrahamsFourAbility : Ability
         {
             ApplyDamageToCollider(coll);
         }
+
+        hasAppliedDamage = true;
     }
 
 
@@ -41,20 +54,19 @@ public class AbrahamsFourAbility : Ability
             }
         }
 
-
-        //return the follow transform to object pool here so we dont telport the abiltyi too early
-        ObjectPoolingManager.ReturnObjectToPool(positionFollowTransform.gameObject, true);
-
-        return true;
+        //dont despawn until we ahve attemted to apply damage even if nothing was hit still wait to despawn
+        return hasAppliedDamage;
     }
 
 
     [Rpc(SendTo.Server)]
     public void SetHasUsedAbilityServerRpc(bool hasUsed)
     {
-        this.HasUsedAbility.Value = hasUsed;
+        HasUsedAbility.Value = hasUsed;
 
-        abilityDespawnTime = Time.time + 0.4;
+        abilityDespawnTime = Time.time + 0.6;
+
+        Debug.Log($"Used Ability, New End Time {abilityDespawnTime}, Has Used Ability {HasUsedAbility.Value}, Position {transform.position}");
     }
 
 

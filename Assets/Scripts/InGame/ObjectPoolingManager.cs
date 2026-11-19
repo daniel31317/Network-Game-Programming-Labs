@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class ObjectPoolingManager : MonoBehaviour
+public class ObjectPoolingManager : NetworkBehaviour
 {
     /*
 
@@ -35,8 +36,17 @@ public class ObjectPoolingManager : MonoBehaviour
     }
 
     //instantiates an object into a pool
-    public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation, bool isNetworkObject = false)
+    public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation,
+        bool isNetworkObject = false, bool changeOwnerShip = false, ulong ownerClientId = NetworkManager.ServerClientId)
     {
+        if (isNetworkObject && !NetworkManager.Singleton.IsServer)
+        {
+            Debug.Log($"Trying to spawn a network object when not server {objectToSpawn.name}");
+            return null;
+        }
+
+
+
         //search the available pools for a pool with the same name as the object
         ObjectPool pool = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name);
 
@@ -72,9 +82,15 @@ public class ObjectPoolingManager : MonoBehaviour
             //if it is a network object spawn it in
             if(isNetworkObject)
             {
-                NetworkObject netObj = spawnedObject.GetComponent<NetworkObject>();
+                if(spawnedObject.TryGetComponent(out NetworkObject netObj))
+                {
+                    netObj.Spawn(destroyWithScene: true);
 
-                netObj.Spawn(destroyWithScene: true);
+                    if (changeOwnerShip)
+                    {
+                        netObj.ChangeOwnership(ownerClientId);
+                    }
+                }
             }
 
             //if there is a parent object set spawned object to be its child
@@ -96,6 +112,21 @@ public class ObjectPoolingManager : MonoBehaviour
                 {
                     pno.SetIsPooledState(false);
                 }
+
+                if (spawnedObject.TryGetComponent(out NetworkTransform nt))
+                {
+                    nt.Teleport(spawnPosition, spawnRotation, objectToSpawn.transform.localScale);
+                }
+
+                if (changeOwnerShip)
+                {
+                    if (spawnedObject.TryGetComponent(out NetworkObject netObj))
+                    {
+                        netObj.ChangeOwnership(ownerClientId);
+                    }
+                    
+                }
+
             }
             else
             {
@@ -114,6 +145,13 @@ public class ObjectPoolingManager : MonoBehaviour
     //returns an object to its respective pool
     public static void ReturnObjectToPool(GameObject objectToPool, bool isNetworkObject = false)
     {
+
+        if (isNetworkObject && !NetworkManager.Singleton.IsServer)
+        {
+            Debug.Log($"Trying to return a network object when not server {objectToPool.name}");
+            return;
+        }
+
         //due to all pooled objects having (Clone) at the end we remove it 
         string poolName = objectToPool.name.Substring(0, objectToPool.name.Length - 7);
 
@@ -133,6 +171,11 @@ public class ObjectPoolingManager : MonoBehaviour
                 if (objectToPool.TryGetComponent(out PooledNetworkObject pno))
                 {
                     pno.SetIsPooledState(true);
+                }
+
+                if (objectToPool.TryGetComponent(out NetworkObject no))
+                {
+                    no.RemoveOwnership();
                 }
             }
             else

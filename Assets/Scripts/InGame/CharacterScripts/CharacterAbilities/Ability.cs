@@ -60,13 +60,19 @@ public class Ability : PooledNetworkObject
     }
 
 
-    [Rpc(SendTo.Server)]
-    public virtual void InitialiseAbilityServerRpc(ulong clientId)
+    public virtual void InitialiseAbility(ulong clientId)
     {
+        if (!IsServer)
+            return; 
+
         shooterClientId.Value = clientId;
         shooter = FindShooter();
         UseAbility();
     }
+
+
+
+
 
     protected virtual void OnTriggerEnter2D(Collider2D collision)
     {
@@ -185,31 +191,6 @@ public class Ability : PooledNetworkObject
         if (IsPooled.Value)
             return;
 
-        if(followingSomething.Value && (positionFollowTransform == null || rotationFollowTransform == null) && followNetworkObjectId.Value != 0)
-        {
-            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(followNetworkObjectId.Value, out NetworkObject playerNetObj))
-            {
-                positionFollowTransform = playerNetObj.transform;
-
-                if (usesPlayerVisualForFollowRotation.Value)
-                {
-                    if (NetworkManager.Singleton.ConnectedClients.TryGetValue(shooterClientId.Value, out NetworkClient client))
-                    {
-                        NetworkPlayerCharacter p = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-
-                        if (p != null)
-                        {
-                            rotationFollowTransform = p.GetPlayerVisualTransform();
-                        }
-                    }
-                }
-                else
-                {
-                    rotationFollowTransform = playerNetObj.transform;
-                }
-            }
-        }
-
 
         if (positionFollowTransform != null)
         {
@@ -299,6 +280,34 @@ public class Ability : PooledNetworkObject
 
         followNetworkObjectId.Value = NetworkObjectId;
         followingSomething.Value = true;
+        SetFollowPositionsEveryoneRpc(NetworkObjectId);
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    private void SetFollowPositionsEveryoneRpc(ulong NetworkObjectId)
+    {
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(NetworkObjectId, out NetworkObject playerNetObj))
+        {
+            positionFollowTransform = playerNetObj.transform;
+
+            if (usesPlayerVisualForFollowRotation.Value)
+            {
+                if (NetworkManager.Singleton.ConnectedClients.TryGetValue(shooterClientId.Value, out NetworkClient client))
+                {
+                    NetworkPlayerCharacter p = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
+
+                    if (p != null)
+                    {
+                        rotationFollowTransform = p.GetPlayerVisualTransform();
+                    }
+                }
+            }
+            else
+            {
+                rotationFollowTransform = playerNetObj.transform;
+            }
+        }
     }
 
     public virtual void DontFollowAnything()

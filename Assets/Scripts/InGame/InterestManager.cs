@@ -150,8 +150,6 @@ public class InterestManager : NetworkBehaviour
 
         interestZones[newZone].Add(networkObject);
 
-        Debug.Log($"Player Moved from {oldZone} to {newZone}");
-
         //we dont want to hide any network objects on the server client
         if (clientId == NetworkManager.ServerClientId)
             return;
@@ -225,7 +223,6 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < hideTheseObjects.Count; i++)
             {
-                Debug.Log($"Hideing {hideTheseObjects[i]}, IsNetworkVisible {hideTheseObjects[i].IsNetworkVisibleTo(clientId)}");
                 if (hideTheseObjects[i].IsNetworkVisibleTo(clientId) && hideTheseObjects[i].OwnerClientId != clientId)
                 {
                     hideTheseObjects[i].NetworkHide(clientId);
@@ -241,7 +238,6 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < showTheseObjects.Count; i++)
             {
-                Debug.Log($"Showing {showTheseObjects[i]}, IsNetworkVisible {showTheseObjects[i].IsNetworkVisibleTo(clientId)}");
                 if (!showTheseObjects[i].IsNetworkVisibleTo(clientId))
                 {
                     showTheseObjects[i].NetworkShow(clientId);

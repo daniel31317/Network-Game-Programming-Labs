@@ -36,7 +36,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         if (abilityone.TryGetComponent<AbrahamsOneAbility>(out AbrahamsOneAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
@@ -60,7 +60,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         if (abilityone.TryGetComponent<AbrahamsTwoAbility>(out AbrahamsTwoAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
             chargeDuration = abilityScript.GetAbilityLifetime();
@@ -125,13 +125,14 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
 
-        GameObject followTransform = ObjectPoolingManager.InstantiatePooledObject(TransformFollowMouseWorldPosPrefab, newPos, Quaternion.Euler(newRot), true);
+        GameObject followTransform = ObjectPoolingManager.InstantiatePooledObject(TransformFollowMouseWorldPosPrefab, newPos, Quaternion.Euler(newRot), true, true, OwnerClientId);
+
 
         SetNetworkObjectsOwnerRpc(followTransform.GetComponent<NetworkObject>(), abilityfour.GetComponent<NetworkObject>());
 
         if (abilityfour.TryGetComponent<AbrahamsFourAbility>(out AbrahamsFourAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(followTransform.GetComponent<NetworkObject>().NetworkObjectId);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
@@ -225,7 +226,20 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     }
 
 
-    [Rpc(SendTo.Owner)]
+    [Rpc(SendTo.Server)]
+    private void ReturnFollowTransformNetworkObjectToPoolServerRpc(NetworkObjectReference netObjRef)
+    {
+        //return the follow transform to object pool here so we dont telport the abiltyi too early
+
+        if (netObjRef.TryGet(out NetworkObject netObj))
+        {
+            ObjectPoolingManager.ReturnObjectToPool(netObj.gameObject, true);
+        }
+    }
+
+
+
+        [Rpc(SendTo.Owner)]
     public void SetUsedAbilityOwnerRpc(bool val)
     {
         usedAbilityFour = val;
@@ -244,6 +258,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         if (abilityFourObject != null && abilityFourObject.IsSpawned)
         {
             abilityFourObject.GetComponent<AbrahamsFourAbility>().ApplyAbilityDamageInRadiusServerRpc();
+            ReturnFollowTransformNetworkObjectToPoolServerRpc(followTransformObject.GetComponent<NetworkObject>());
         }
     }  
 

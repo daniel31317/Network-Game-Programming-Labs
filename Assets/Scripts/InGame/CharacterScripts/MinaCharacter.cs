@@ -27,7 +27,7 @@ public class MinaCharacter : NetworkPlayerCharacter
 
         if (abilityone.TryGetComponent<MinaOneAbility>(out MinaOneAbility abilityScript))
         {
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId, true);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
@@ -75,7 +75,7 @@ public class MinaCharacter : NetworkPlayerCharacter
         {
             //we have to do this line before
             abilityScript.AddAmountOfProjectiles(amountOfThreeAbilitiesApplied);
-            abilityScript.InitialiseAbilityServerRpc(OwnerClientId);
+            abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId, true);
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
