@@ -30,6 +30,11 @@ public class TowerProjectile : NetworkBehaviour
 
     void Update()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (!shouldFire.Value || pointA == null || pointB == null)
         {
             sr.enabled = false;
@@ -68,6 +73,11 @@ public class TowerProjectile : NetworkBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (!IsServer)
             return;
 

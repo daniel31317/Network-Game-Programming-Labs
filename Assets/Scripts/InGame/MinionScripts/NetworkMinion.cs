@@ -63,8 +63,7 @@ public class NetworkMinion : PooledNetworkObject
         {
             if (localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
             {
-                Team playerTeam = npc.GetPlayerTeam();
-                SetHealthBarColour(playerTeam);
+                SetHealthBarColour(npc.GetPlayerTeam());
             }
         }
 
@@ -76,9 +75,6 @@ public class NetworkMinion : PooledNetworkObject
             return;
         }
             
-
-        //set them to spectator by default so that the team OnValueChanged is hit and actually updates ui
-        SetMinionTeam(Team.SPECTATOR);
 
         lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
@@ -135,6 +131,10 @@ public class NetworkMinion : PooledNetworkObject
         //nav mesh makes it rotate -90 on the x axis so dont do that
         transform.rotation = Quaternion.Euler(Vector3.zero);
 
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
         if (!IsServer)
         {
             return;
@@ -187,6 +187,20 @@ public class NetworkMinion : PooledNetworkObject
     }
 
 
+    public void ToggleNavMeshOnPause(bool isPaused)
+    {
+        if (!IsServer || IsPooled.Value)
+            return;
+
+        navMeshAgent.enabled = !isPaused;
+
+        if (!isPaused)
+        {
+            navMeshAgent.destination = UpdateCurrentTargetPos();
+        }
+    }
+
+
 
     //https://www.youtube.com/watch?v=cI3E7_f74MA
     private IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
@@ -198,6 +212,11 @@ public class NetworkMinion : PooledNetworkObject
 
         while (time < maxTrailLerpTime)
         {
+            if (PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+            }
+
             trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
             time += Time.deltaTime / trail.time;
 
@@ -219,13 +238,38 @@ public class NetworkMinion : PooledNetworkObject
 
         while (IsSpawned && IsServer)
         {
-            navMeshAgent.destination = UpdateCurrentTargetPos();
+            if (PauseManager.instance.GetPausedStatus() || IsPooled.Value)
+            {
+                yield return null;
+            }
+
+
+            if(navMeshAgent.enabled)
+            {
+                navMeshAgent.destination = UpdateCurrentTargetPos();
+            }
+
 
             CanShoot = true;
 
-            yield return new WaitForSeconds(delayBetweenChecks);
+            yield return WaitForNotPausedTime(delayBetweenChecks);
         }
     }
+
+
+    private IEnumerator WaitForNotPausedTime(float duration)
+    {
+        float totalTime = 0f;
+        while (totalTime < duration)
+        {
+            if (!PauseManager.instance.GetPausedStatus())
+            {
+                totalTime += Time.deltaTime;
+            }
+            yield return null;
+        }
+    }
+
 
     private Vector3 UpdateCurrentTargetPos()
     {
@@ -334,6 +378,20 @@ public class NetworkMinion : PooledNetworkObject
             enemyTeamLayer = LayerMask.GetMask("RedTeam");
             BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
         }
+
+        //update health bars for server since with the way pooled objects are instantited 
+        //this means OnNetworkSpawn calls the set health bar before minion wave manager
+        //sets the actual team so set it here
+        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
+        if (localPlayerNetObj != null)
+        {
+            if (localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
+            {
+                SetHealthBarColour(npc.GetPlayerTeam());
+            }
+        }
+
+
     }
 
 

@@ -110,6 +110,11 @@ public class Ability : PooledNetworkObject
     }
     protected virtual void OnTriggerStay2D(Collider2D collision)
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (!IsServer)
             return;
 
@@ -215,6 +220,13 @@ public class Ability : PooledNetworkObject
 
     protected virtual void Update()
     {
+        //add time to the despawn time so it keep tracking correctly
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            abilityDespawnTime += Time.deltaTime;
+            return;
+        }
+
         if (IsPooled.Value && IsServer)
         {
             UpdateZoneIndex();

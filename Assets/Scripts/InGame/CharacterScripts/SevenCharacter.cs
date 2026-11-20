@@ -31,60 +31,6 @@ public class SevenCharacter : NetworkPlayerCharacter
             StartCoroutine(StartBurstFireCoroutine());
         }
     }
-    /*
-     *  protected virtual void HandleShootingInput()
-    {
-        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
-        {
-            UpdateReloadUI();
-            return;
-        }
-
-
-        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
-        {
-            reloadEndTimeLocal = Time.time + reloadDuration;
-
-            RequestStartReloadServerRpc();
-
-            return;
-        }
-
-        if (controls.Player.FireWeapon.IsPressed())
-        {
-
-            if (Time.time < nextFireTimeLocal)
-                return;
-
-
-            nextFireTimeLocal = Time.time + FireInterval;
-
-            if (!IsServer)
-            {
-                unconfirmedClientShots++;
-                currentAmmoLocal--;
-                UpdateAmmoUI();
-
-                if (currentAmmoLocal <= 0)
-                {
-                    reloadEndTimeLocal = Time.time + reloadDuration;
-
-                    RequestStartReloadServerRpc();
-                }
-            }
-
-            TrailRenderer trail = Instantiate(BulletTrailRenderer, firePoint.position, firePoint.rotation);
-            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
-
-            //local (no delay)
-            StartCoroutine(SpawnTrail(trail, hit.point));
-            //everyone else
-            SpawnBulletTrailNotOwnerRpc(hit.point);
-
-            RequestFireServerRpc(firePoint.position, firePoint.rotation);
-        }
-    }
-     * */
 
 
     private IEnumerator StartBurstFireCoroutine()
@@ -94,6 +40,11 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         while(bulletsToFire > 0)
         {
+            if (PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+            }
+
             if (currentAmmoLocal <= 0)
             {
                 nextFireTimeLocal = Time.time + FireInterval;

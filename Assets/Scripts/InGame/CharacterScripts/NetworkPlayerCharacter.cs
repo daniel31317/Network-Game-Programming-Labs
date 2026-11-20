@@ -395,6 +395,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            HandlePauseInput();
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+
         moveInput = controls.Player.Move.ReadValue<Vector2>();
         aimInput = controls.Player.Aim.ReadValue<Vector2>();
 
@@ -426,10 +434,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         HandleShootingInput();
 
         HandleZiplineInput();
+
+        HandlePauseInput();
     }
 
     protected virtual void FixedUpdate()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (IsServer)
         {
             ServerFixedUpdate();
@@ -715,6 +730,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         while (elapsedTime < duration)
         {
+            if (PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+                continue;
+            }
+
             elapsedTime += Time.deltaTime;
             float t = Mathf.Clamp01(elapsedTime / duration);
             transform.position = Vector3.Lerp(startPosition, targetPosition, t);
@@ -735,6 +756,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         while (elapsedTime < duration)
         {
+            if (PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+            }
+
             elapsedTime += Time.deltaTime;
             float t = Mathf.Clamp01(elapsedTime / duration);
             transform.position = Vector3.Lerp(startPosition, targetPosition, t);
@@ -754,7 +780,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(isDisconnected)
         {
-            navMeshAgent.enabled = true;
+            navMeshAgent.enabled = !PauseManager.instance.GetPausedStatus();
             navMeshAgent.SetDestination(RespawnLocation);
 
             if(IsPlayerStateActive(PlayerStateFlags.IsZiplining))
@@ -767,6 +793,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             navMeshAgent.enabled = false;
             Vector3 pos = new Vector3(transform.position.x, transform.position.y, 0);
             TeleportPlayerOwnerRpc(pos);
+        }
+    }
+
+    public void ToggleNavMeshOnPause(bool isPaused)
+    {
+        if (!IsServer || !IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+            return;
+
+        navMeshAgent.enabled = !isPaused;
+
+        if(!isPaused)
+        {
+            navMeshAgent.destination = RespawnLocation;
         }
     }
 
@@ -905,6 +944,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         while (time < maxTrailLerpTime)
         {
+            if (PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+            }
+
             trail.transform.position = Vector3.Lerp(startPos, hitPoint, time);
             time += Time.deltaTime / trail.time;
 
@@ -1483,6 +1527,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         return sessionId;
     }
+
+
+    private void HandlePauseInput()
+    {
+        if(controls.Player.Pause.WasPressedThisFrame())
+        {
+            PauseManager.instance.RequestPauseToggleServerRpc();
+        }
+    }
+
+
+
     #endregion
 
 

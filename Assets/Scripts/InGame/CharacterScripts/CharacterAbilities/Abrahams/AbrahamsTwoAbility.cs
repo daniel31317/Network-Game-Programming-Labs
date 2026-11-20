@@ -72,6 +72,11 @@ public class AbrahamsTwoAbility : Ability
 
     protected override void FixedUpdate()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+
+        }
         if (!IsServer)
             return;
 

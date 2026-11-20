@@ -11,6 +11,11 @@ public class PredictedProjectile : MonoBehaviour
     }
     private void Update()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         transform.position +=
         transform.up * speed * Time.deltaTime;
         if (Time.time >= despawnTime)

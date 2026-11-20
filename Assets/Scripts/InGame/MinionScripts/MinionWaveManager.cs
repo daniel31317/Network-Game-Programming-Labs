@@ -64,8 +64,27 @@ public class MinionWaveManager : NetworkBehaviour
 
         while (shouldSpawnWaves)
         {
+            if(PauseManager.instance.GetPausedStatus())
+            {
+                yield return null;
+            }
             SpawnMinionWave();
-            yield return new WaitForSeconds(timeBetweenWaves);
+            //use this instead of normal wait for seconds since this means it will spawn wave during pause
+            yield return WaitForNotPausedTime(timeBetweenWaves);
+        }
+    }
+
+
+    private IEnumerator WaitForNotPausedTime(float duration)
+    {
+        float totalTime = 0f;
+        while (totalTime < duration)
+        {
+            if (!PauseManager.instance.GetPausedStatus())
+            {
+                totalTime += Time.deltaTime;
+            }
+            yield return null;
         }
     }
 

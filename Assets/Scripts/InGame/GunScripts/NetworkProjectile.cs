@@ -44,6 +44,11 @@ public class NetworkProjectile : NetworkBehaviour
 
     private void Update()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (!IsServer)
             return;
 
@@ -55,6 +60,11 @@ public class NetworkProjectile : NetworkBehaviour
 
     private void FixedUpdate()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (!IsServer) return;
 
 

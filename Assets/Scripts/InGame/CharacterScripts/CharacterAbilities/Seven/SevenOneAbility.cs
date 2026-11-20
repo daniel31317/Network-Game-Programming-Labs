@@ -11,6 +11,11 @@ public class SevenOneAbility : Ability
 
     protected override void Update()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+
+        }
         base.Update();
 
         if (!IsServer)
@@ -30,6 +35,21 @@ public class SevenOneAbility : Ability
 
     protected override void OnTriggerStay2D(Collider2D collision)
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
+
+        if (!IsServer)
+            return;
+
+        ApplyDamageToColliderOverTime(collision);
+        
+    }
+
+    protected override void OnTriggerEnter2D(Collider2D collision)
+    {
         if (!IsServer)
             return;
 
@@ -37,10 +57,7 @@ public class SevenOneAbility : Ability
         {
             enemiesInAbility.Add(collision);
         }
-    }
 
-    protected override void OnTriggerEnter2D(Collider2D collision)
-    {
         return;
     }
 

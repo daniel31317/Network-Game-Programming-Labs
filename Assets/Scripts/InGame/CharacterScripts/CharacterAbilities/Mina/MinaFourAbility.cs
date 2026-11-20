@@ -29,6 +29,11 @@ public class MinaFourAbility : Ability
 
     protected override void Update()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+
+        }
         base.Update();
 
         if (!IsServer)

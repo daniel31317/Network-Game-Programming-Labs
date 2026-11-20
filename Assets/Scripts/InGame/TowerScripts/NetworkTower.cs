@@ -138,7 +138,12 @@ public class NetworkTower : NetworkBehaviour
 
     private void Update()
     {
-        if(!infoBound)
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
+        if (!infoBound)
         {
             BindInfoForOwner();
         }

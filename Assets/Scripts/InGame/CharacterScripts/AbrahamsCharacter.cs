@@ -174,6 +174,11 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         if (!IsOwner)
             return;
 
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         if (followTransformObject == null)
             return;
 
@@ -221,6 +226,11 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void ServerUpdate()
     {
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         base.ServerUpdate();
 
         if (!IsServer)
