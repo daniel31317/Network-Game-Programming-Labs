@@ -39,5 +39,7 @@ nav2d mesh https://github.com/h8man/NavMeshPlus
 Fix bugs
 Reserve memory for lists
 remove regions in npc
+seven ball slows on friendlies
+
 
 

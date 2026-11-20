@@ -162,6 +162,7 @@ public class SevenCharacter : NetworkPlayerCharacter
         {
             abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetStartPositionAndRotation(newPos, newRot);
+            abilityScript.DontFollowAnything();
         }
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Unity.Netcode;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -6,20 +7,26 @@ using UnityEngine;
 public class Ability : PooledNetworkObject
 {
     [SerializeField] protected NetworkVariable<ulong> followNetworkObjectId = new NetworkVariable<ulong>();
-    [SerializeField] protected NetworkVariable<ulong> shooterClientId = new NetworkVariable<ulong>();
     [SerializeField] protected NetworkVariable<bool> usesPlayerVisualForFollowRotation = new NetworkVariable<bool>(false);
+    [SerializeField] protected NetworkVariable<ulong> shooterClientId = new NetworkVariable<ulong>();
     [SerializeField] protected NetworkVariable<bool> followingSomething = new NetworkVariable<bool>(false);
+    [SerializeField] protected NetworkVariable<Vector2> serverPosition = new NetworkVariable<Vector2>(Vector2.zero);
     protected NetworkPlayerCharacter shooter;
 
     [SerializeField] protected float abilityLifetime = 1f;
     [SerializeField] protected int abilityDamage = 100;
     [SerializeField] protected float abilityRange = 5f;
 
+
+    [Header("Interest Management")]
     protected ZoneIndex lastZoneIndex;
+    [SerializeField] protected bool hasExtraZoneIndexSize = false;
+    [SerializeField] protected Vector2Int zoneSize = Vector2Int.zero;
 
     protected double abilityDespawnTime;
 
     protected Transform positionFollowTransform = null;
+    protected bool positionFollowTransformWasNullLastFrame = true;
     protected Transform rotationFollowTransform = null;
 
     private NetworkVariable<Vector3> positionOffset = new NetworkVariable<Vector3>(Vector3.zero);
@@ -39,7 +46,17 @@ public class Ability : PooledNetworkObject
 
             lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
-            InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, lastZoneIndex);
+            if(hasExtraZoneIndexSize)
+            {
+                InterestManager.instance.SetInitialNetworkObjectWithExtraRangeZone(NetworkObject, lastZoneIndex, zoneSize);
+            }
+            else
+            {
+                InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, lastZoneIndex);
+            }
+
+            serverPosition.Value = (Vector2)transform.position;
+
         }
 
         serverCollider = GetComponent<Collider2D>();
@@ -49,7 +66,9 @@ public class Ability : PooledNetworkObject
             serverCollider.enabled = IsServer;
         }
 
-        SetFollowPositions(followNetworkObjectId.Value);
+        Debug.Log("Network Spawned Ability");
+
+        StartCoroutine(SetFollowPositionsCoroutine(followNetworkObjectId.Value, usesPlayerVisualForFollowRotation.Value));
     }
 
     public override void OnNetworkDespawn()
@@ -72,6 +91,11 @@ public class Ability : PooledNetworkObject
 
     private bool IsVisbleToClient(ulong clientId)
     {
+        if(hasExtraZoneIndexSize)
+        {
+            return InterestManager.instance.IsObjectVisibleToClientWithExtraRange(NetworkObject, clientId, zoneSize);
+        }
+
         return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
@@ -196,7 +220,7 @@ public class Ability : PooledNetworkObject
             UpdateZoneIndex();
             return;
         }
-            
+
 
 
         if (positionFollowTransform != null)
@@ -209,17 +233,46 @@ public class Ability : PooledNetworkObject
             }
 
             transform.position = positionFollowTransform.position + offset;
+
+            positionFollowTransformWasNullLastFrame = false;
         }
+        else if(followingSomething.Value && hasExtraZoneIndexSize)
+        {
+            Debug.Log("Using Server Position");
+            transform.position = new Vector3(serverPosition.Value.x, serverPosition.Value.y, transform.position.z);
+        }
+
+
+        if(!positionFollowTransformWasNullLastFrame && positionFollowTransform == null)
+        {
+            StartCoroutine(SetFollowPositionsCoroutine(followNetworkObjectId.Value, usesPlayerVisualForFollowRotation.Value));
+
+            positionFollowTransformWasNullLastFrame = true;
+
+
+        }
+
 
 
         if (rotationFollowTransform != null)
         {
+            Debug.Log($"Base Rotation {rotationFollowTransform.localRotation.eulerAngles}, Offset {rotationOffset.Value}");
             transform.rotation = Quaternion.Euler(rotationFollowTransform.localRotation.eulerAngles + rotationOffset.Value);
         }
 
 
+
+
+
+
         if (!IsServer)
             return;
+
+        if(hasExtraZoneIndexSize)
+        {
+            serverPosition.Value = (Vector2)transform.position;
+        }
+       
 
         UpdateZoneIndex();
 
@@ -229,6 +282,8 @@ public class Ability : PooledNetworkObject
         {
             ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
         }
+
+
     }
 
 
@@ -236,10 +291,18 @@ public class Ability : PooledNetworkObject
     protected void UpdateZoneIndex()
     {
         ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
-
+        
         if (currentZone != lastZoneIndex)
         {
-            InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
+            if (hasExtraZoneIndexSize)
+            {
+                InterestManager.instance.UpdateNetworkObjectZoneIndexWithExtraRange(NetworkObject, lastZoneIndex, currentZone, zoneSize);
+            }
+            else
+            {
+                InterestManager.instance.UpdateNetworkObjectZoneIndex(NetworkObject, lastZoneIndex, currentZone);
+            }
+   
 
             lastZoneIndex = currentZone;
         }
@@ -288,77 +351,71 @@ public class Ability : PooledNetworkObject
         transform.rotation = Quaternion.Euler(rot);
     }
 
-    [Rpc(SendTo.Server)]
-    public void UpdateAbilityLifetimeServerRpc(float newLifetime)
-    {
-        abilityDespawnTime = Time.time + newLifetime;
-    }
-
-    public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId)
+    public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId, bool usesPLayerVisual = false)
     {
         if(!IsServer) 
             return;
 
         followNetworkObjectId.Value = NetworkObjectId;
         followingSomething.Value = true;
-        SetFollowPositionsEveryoneRpc(NetworkObjectId);
-        Debug.Log("Sent follow everyone rpc");
+        usesPlayerVisualForFollowRotation.Value = usesPLayerVisual;
+        SetFollowPositionsEveryoneRpc(NetworkObjectId, usesPLayerVisual);
+    }
+
+    public void DontFollowAnything()
+    {
+        if (!IsServer)
+            return;
+
+        followingSomething.Value = false;
     }
 
 
     [Rpc(SendTo.Everyone)]
-    private void SetFollowPositionsEveryoneRpc(ulong NetworkObjectId)
+    private void SetFollowPositionsEveryoneRpc(ulong NetworkObjectId, bool usesRotation)
     {
-        SetFollowPositions(NetworkObjectId);
+        StartCoroutine(SetFollowPositionsCoroutine(NetworkObjectId, usesRotation));
     }
 
 
-    private void SetFollowPositions(ulong NetworkObjectId)
+
+    //delay until netowrk object id gets a network object
+    //this is mainly for bigger objects that get interested managed early and dont know who the player is 
+    //but serves the same purpose for small objects
+    private IEnumerator SetFollowPositionsCoroutine(ulong NetworkObjectId, bool usesRotation)
     {
-        Debug.Log("Recieved follow everyone rpc");
-        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(NetworkObjectId, out NetworkObject playerNetObj))
+        Debug.Log("Coroutine started");
+        NetworkObject playerNetObj;
+
+        while(!NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(NetworkObjectId, out playerNetObj))
         {
-            positionFollowTransform = playerNetObj.transform;
+            if (IsPooled.Value)
+                yield break;
 
-            if (usesPlayerVisualForFollowRotation.Value)
-            {
-                if (NetworkManager.Singleton.ConnectedClients.TryGetValue(shooterClientId.Value, out NetworkClient client))
-                {
-                    NetworkPlayerCharacter p = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
 
-                    if (p != null)
-                    {
-                        rotationFollowTransform = p.GetPlayerVisualTransform();
-                    }
-                }
-            }
-            else
-            {
-                rotationFollowTransform = playerNetObj.transform;
-            }
+            yield return null;
         }
+
+        Debug.Log("Follow transform set");
+        positionFollowTransform = playerNetObj.transform;
+
+        if (usesRotation)
+        {
+            NetworkPlayerCharacter p = playerNetObj.GetComponent<NetworkPlayerCharacter>();
+
+            if (p != null)
+            {
+                rotationFollowTransform = p.GetPlayerVisualTransform();
+            }
+            
+        }
+        else
+        {
+            rotationFollowTransform = playerNetObj.transform;
+        }
+
     }
 
-
-
-
-
-
-    public virtual void DontFollowAnything()
-    {
-
-    }
-
-
-    public virtual void SetFollowNetworkObjectId(ulong NetworkObjectId, bool usesPLayerVisual)
-    {
-        if(!IsServer) 
-            return;
-
-        followNetworkObjectId.Value = NetworkObjectId;
-        usesPlayerVisualForFollowRotation.Value = usesPLayerVisual;
-        followingSomething.Value = true;
-    }
 
     public virtual void SetFollowOffsets(Vector3 posOffset, Vector3 rotOffset)
     {

@@ -13,8 +13,7 @@ public class InterestManager : NetworkBehaviour
     private Dictionary<ZoneIndex, List<NetworkObject>> interestZones = new Dictionary<ZoneIndex, List<NetworkObject>>(1000);
     private Dictionary<ulong, List<ZoneIndex>> playerActiveZones = new Dictionary<ulong, List<ZoneIndex>>(1000);
 
-    private Vector2 zoneAroundPlayerSize = new Vector2(5, 5);
-    private Vector2Int squaresToZoneEnd;
+    private Vector2Int zoneAroundPlayerSize = new Vector2Int(5, 5);
 
     private void Awake()
     {
@@ -23,7 +22,6 @@ public class InterestManager : NetworkBehaviour
             instance = this;
         }
 
-        squaresToZoneEnd = new Vector2Int((int)(zoneAroundPlayerSize.x - 1) / 2, (int)(zoneAroundPlayerSize.y - 1) / 2);
     }
 
 
@@ -47,6 +45,23 @@ public class InterestManager : NetworkBehaviour
     }
 
 
+    public bool IsObjectVisibleToClientWithExtraRange(NetworkObject networkObject, ulong clientId, Vector2Int zoneSize)
+    {
+        //if we are the server or the client owns it return that we should show
+        if (clientId == NetworkManager.ServerClientId || clientId == networkObject.OwnerClientId)
+            return true;
+
+        List<ZoneIndex> currentZones = GetZonesInAreaFromCentre(ZoneIndex.WorldPosToZoneIndex(networkObject.transform.position), zoneSize);
+
+        if (playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
+        {
+            ZoneIndex closestZone = GetClosestZoneToOtherZone(currentZones, activeZones[0]);
+            return activeZones.Contains(closestZone);
+        }
+
+        return false;
+    }
+
 
 
 
@@ -62,6 +77,26 @@ public class InterestManager : NetworkBehaviour
         }
 
         interestZones[initialZone].Add(networkObject);
+    }
+
+
+    public void SetInitialNetworkObjectWithExtraRangeZone(NetworkObject networkObject, ZoneIndex initialZone, Vector2Int zoneSize)
+    {
+        if (!IsServer)
+            return;
+
+        List<ZoneIndex> zonesInitiallyIn = GetZonesInAreaFromCentre(initialZone, zoneSize);
+
+        for(int i = 0; i < zonesInitiallyIn.Count; i++)
+        {
+            //get if the current initial zone exists and if not make a new list
+            if (!interestZones.TryGetValue(zonesInitiallyIn[i], out List<NetworkObject> netObjsInZone))
+            {
+                interestZones[zonesInitiallyIn[i]] = new List<NetworkObject>(100);
+            }
+
+            interestZones[zonesInitiallyIn[i]].Add(networkObject);
+        }
     }
 
 
@@ -84,7 +119,7 @@ public class InterestManager : NetworkBehaviour
             return;
 
         //get zones around player
-        playerActiveZones[clientId] = GetActiveZonesAroundPlayer(initialZone);
+        playerActiveZones[clientId] = GetZonesInAreaFromCentre(initialZone, zoneAroundPlayerSize);
     }
 
 
@@ -130,6 +165,79 @@ public class InterestManager : NetworkBehaviour
                 networkObject.NetworkShow(clientid);
             }
             else if(!canSeeOBjectZone && isObjectVisible && networkObject.OwnerClientId != clientid)
+            {
+                networkObject.NetworkHide(clientid);
+            }
+        }
+
+    }
+
+
+    public void UpdateNetworkObjectZoneIndexWithExtraRange(NetworkObject networkObject, ZoneIndex oldZone, ZoneIndex newZone, Vector2Int zoneSize)
+    {
+        if (!IsServer)
+            return;
+
+
+        List<ZoneIndex> oldZones = GetZonesInAreaFromCentre(oldZone, zoneSize);
+        List<ZoneIndex> newZones = GetZonesInAreaFromCentre(newZone, zoneSize);
+
+        //https://stackoverflow.com/questions/12795882/quickest-way-to-compare-two-generic-lists-for-differences
+
+        //this like the question will return items that show up ion the first list but not the second meaning they should be removed
+        List<ZoneIndex> removeTheseZones = oldZones.Except(newZones).ToList();
+        //this again like the question but its zone indexes that are new and not in the previous one
+        List<ZoneIndex> addTheseZones = newZones.Except(oldZones).ToList();
+
+
+
+        for(int i = 0; i < removeTheseZones.Count; i++)
+        {
+            //remnove object from old zone
+            if (interestZones.TryGetValue(removeTheseZones[i], out List<NetworkObject> netObjsInOldZone))
+            {
+                //https://www.vertexfragment.com/ramblings/list-removal-performance/
+                int lastIndex = netObjsInOldZone.Count - 1;
+                int index = netObjsInOldZone.IndexOf(networkObject);
+                //duplicate the last object to the current object (overwriting it) and then remove it
+                netObjsInOldZone[index] = netObjsInOldZone[lastIndex];
+                netObjsInOldZone.RemoveAt(lastIndex);
+            }
+        }
+
+
+        for (int i = 0; i < addTheseZones.Count; i++)
+        {
+            //add to new zone
+            if (!interestZones.TryGetValue(addTheseZones[i], out List<NetworkObject> netObjsInNewZone))
+            {
+                interestZones[addTheseZones[i]] = new List<NetworkObject>(100);
+            }
+
+            interestZones[addTheseZones[i]].Add(networkObject);
+        }
+
+
+        foreach (ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (clientid == NetworkManager.ServerClientId)
+                continue;
+
+            if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+                continue;
+
+
+            //since the centre of active zones is added to it first it is the players active zone
+            ZoneIndex closestZoneToPlayer = GetClosestZoneToOtherZone(newZones, activeZones[0]);
+            bool canSeeOBjectZone = playerActiveZones[clientid].Contains(closestZoneToPlayer);
+            bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
+
+            //if the new zone is within a players active zones 
+            if (canSeeOBjectZone && !isObjectVisible)
+            {
+                networkObject.NetworkShow(clientid);
+            }
+            else if (!canSeeOBjectZone && isObjectVisible && networkObject.OwnerClientId != clientid)
             {
                 networkObject.NetworkHide(clientid);
             }
@@ -196,7 +304,7 @@ public class InterestManager : NetworkBehaviour
 
         if (playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> currentActiveZones))
         {
-            List<ZoneIndex> newActiveZones = GetActiveZonesAroundPlayer(newZone);
+            List<ZoneIndex> newActiveZones = GetZonesInAreaFromCentre(newZone, zoneAroundPlayerSize);
 
             playerActiveZones[clientId] = newActiveZones;
 
@@ -204,8 +312,10 @@ public class InterestManager : NetworkBehaviour
 
             //this like the question will return items that show up ion the first list but not the second meaning they should be hidden
             List<ZoneIndex> hideTheseZones = currentActiveZones.Except(newActiveZones).ToList();
+
+
             //this again like the question but its zone indexes that are new and not in the previous one
-            List<ZoneIndex> showTheseZones = newActiveZones.Except(currentActiveZones).ToList();
+            //List<ZoneIndex> showTheseZones = newActiveZones.Except(currentActiveZones).ToList();
 
 
             
@@ -215,23 +325,57 @@ public class InterestManager : NetworkBehaviour
                 HideZoneToClient(hideTheseZones[i], clientId);
             }
 
-            for (int i = 0; i < showTheseZones.Count; i++)
+
+            //not the most optimal thing i know but it was a simple solution
+            //to keeping bigger objects that require more than one zone
+            //still visible on the client when they were moving away
+            //from another player using it
+            //i think its better to do this than instead searching every single 
+            //active zone and checking for duplicates in hidethese zones 
+            //there probably is a better solution but it is only an increase from
+            //5 zones being shown to 25 also it does mean any potential other bugs
+            //from things being not shown correctly might be fixed here 
+            for (int i = 0; i < newActiveZones.Count; i++)
             {
-                ShowZoneToClient(showTheseZones[i], clientId);
+                ShowZoneToClient(newActiveZones[i], clientId);
             }
             
         }
     }
 
+    public ZoneIndex GetClosestZoneToOtherZone(List<ZoneIndex> zonesToLookAt, ZoneIndex otherZone)
+    {
+        if (!IsServer)
+            return otherZone;
+
+        ZoneIndex closestZone = new ZoneIndex(int.MaxValue, int.MaxValue);
+        int closestDistance = int.MaxValue;
+
+        for(int i = 0; i < zonesToLookAt.Count; i++)
+        {
+            int distance = otherZone.GetMaxAxisDistanceToZone(zonesToLookAt[i]);
+
+            if(distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestZone = zonesToLookAt[i];
+            }
+        }
 
 
-    public List<ZoneIndex> GetActiveZonesAroundPlayer(ZoneIndex initialZone)
+        return closestZone;
+
+    }
+
+    public List<ZoneIndex> GetZonesInAreaFromCentre(ZoneIndex centreZone, Vector2Int zoneSize)
     {
         if (!IsServer)
             return new List<ZoneIndex>();
 
-        List<ZoneIndex> newActiveZones = new List<ZoneIndex>((int)(zoneAroundPlayerSize.x * zoneAroundPlayerSize.y));
-        newActiveZones.Add(initialZone);
+        List<ZoneIndex> newActiveZones = new List<ZoneIndex>((int)(zoneSize.x * zoneSize.y));
+        newActiveZones.Add(centreZone);
+
+        Vector2Int squaresToZoneEnd = new Vector2Int((int)(zoneSize.x - 1) / 2, (int)(zoneSize.y - 1) / 2);
 
 
         //loop thorugh all sqaures around player
@@ -243,7 +387,7 @@ public class InterestManager : NetworkBehaviour
                 if (i == 0 && j == 0)
                     continue;
 
-                ZoneIndex newZone = new ZoneIndex(i + initialZone.x, j + initialZone.y);
+                ZoneIndex newZone = new ZoneIndex(i + centreZone.x, j + centreZone.y);
 
                 //if zone doesnt exists initialise it
                 if (!interestZones.TryGetValue(newZone, out List<NetworkObject> objList))
@@ -328,6 +472,18 @@ public struct ZoneIndex : IEquatable<ZoneIndex>
     public static ZoneIndex WorldPosToZoneIndex(Vector3 worldPosition)
     {
         return new ZoneIndex(Mathf.FloorToInt(worldPosition.x / zoneSize), Mathf.FloorToInt(worldPosition.y / zoneSize));
+    }
+
+    public Vector2Int GetDistanceToZone(ZoneIndex zonePosition)
+    {
+        return new Vector2Int(Mathf.Abs(zonePosition.x - x), Mathf.Abs(zonePosition.y - y));
+    }
+
+
+    public int GetMaxAxisDistanceToZone(ZoneIndex zonePosition)
+    {
+        Vector2Int distanceToZone = GetDistanceToZone(zonePosition);
+        return Math.Max(distanceToZone.x, distanceToZone.y);
     }
 
     public bool Equals(ZoneIndex other)
