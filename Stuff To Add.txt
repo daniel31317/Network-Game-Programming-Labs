@@ -1,5 +1,4 @@
 Main Priorities:
-Server pause
 server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
 Fix Projectile Bullets Mina
 Audio
