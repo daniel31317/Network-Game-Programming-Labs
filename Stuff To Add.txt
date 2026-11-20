@@ -27,7 +27,7 @@ Ready count on buttons both readying up and returning to lobby
 if host leaves client becomes host (not sure but would defo be good)
 
 
-Notes:
+Notes and Bugs:
 Good networking practice
 Change as many variables not to be server
 Find shooter object of projectile before hit
@@ -37,6 +37,7 @@ Fix bugs
 Reserve memory for lists
 remove regions in npc
 seven ball slows on friendlies
+seven ball going through walls
 
 
 
