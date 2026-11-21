@@ -1,6 +1,7 @@
 using NUnit.Framework;
-using UnityEngine;
 using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
 
 public class Spectator : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class Spectator : MonoBehaviour
 
     private bool freeCam = true;
     private int targetIndex = 0;
+
 
 
     private void Awake()

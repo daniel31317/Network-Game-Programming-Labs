@@ -24,6 +24,9 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var clientLeaving))
             return;
 
+        if (clientLeaving.PlayerObject == null)
+            return;
+
         GameObject playerObj = clientLeaving.PlayerObject.gameObject;
 
         if(playerObj == null)
@@ -79,6 +82,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             //since normal find objects of type all was giving error
             NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
 
+            bool foundPlayer = false;
+
 
             for (int i = 0; i < players.Length; i++)
             {
@@ -105,6 +110,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         rb2d.constraints = RigidbodyConstraints2D.FreezeRotation;
                     }
 
+                    foundPlayer = true;
+
                     StartCoroutine(SetClientPlayerObject(clientid, no));
 
                     break;
@@ -130,6 +137,15 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     }
                 }
             }
+
+
+
+            if(!foundPlayer)
+            {
+                SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientid, RpcTargetUse.Temp));
+            }
+
+
         }
     }
 

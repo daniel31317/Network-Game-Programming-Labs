@@ -103,6 +103,11 @@ public class NetworkGameManager : MonoBehaviour
 
     public void StartClient()
     {
+        if (NetworkManager.Singleton.IsListening)
+        {
+            return;
+        }
+
         NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
 
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
@@ -169,6 +174,7 @@ public class NetworkGameManager : MonoBehaviour
             if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
             {
                 DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
+                NetworkManager.Singleton.Shutdown();
                 SceneManager.LoadScene("MainMenu");
                 return;
             }

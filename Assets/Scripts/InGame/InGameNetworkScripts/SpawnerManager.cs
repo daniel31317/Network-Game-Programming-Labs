@@ -93,9 +93,9 @@ public class SpawnerManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        SpawnPlayers();
         SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
+        SpawnPlayers();
         MinionWaveManager.instance.StartSpawningWaves();
     }
 
@@ -116,6 +116,9 @@ public class SpawnerManager : NetworkBehaviour
             {
                 //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@1.8/api/Unity.Netcode.RpcTarget.html#:~:text=T-,Single(ulong%2C%20RpcTargetUse),-Send%20to%20a
                 CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
+                //since towers dont move spectators dont recieve show commands so show them
+                InterestManager.instance.ShowTowerToSpectators(towers, clientId);
                 continue;
             }
                 
@@ -156,6 +159,9 @@ public class SpawnerManager : NetworkBehaviour
     {
         if (!IsServer)
             return;
+
+
+        List<NetworkObject> returnObjects = new List<NetworkObject>();
 
         //blue tower
         GameObject blueTower = Instantiate(towerPrefab, new Vector3(0, blueTowerSpawnY, 0), Quaternion.identity);

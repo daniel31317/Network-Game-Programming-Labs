@@ -35,13 +35,13 @@ public class InterestManager : NetworkBehaviour
 
         ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(networkObject.transform.position);
 
-        if (playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
+        //spectator if not found
+        if (!playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
         {
-            Debug.Log($"Object name: {networkObject.name} is currently in {currentZone}, Is this shown to client: {clientId}, {activeZones.Contains(currentZone)}");
-            return activeZones.Contains(currentZone);
+            return true;       
         }
 
-        return false;
+        return activeZones.Contains(currentZone);
     }
 
 
@@ -53,13 +53,16 @@ public class InterestManager : NetworkBehaviour
 
         List<ZoneIndex> currentZones = GetZonesInAreaFromCentre(ZoneIndex.WorldPosToZoneIndex(networkObject.transform.position), zoneSize);
 
-        if (playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
+
+        //must be spectator
+        if (!playerActiveZones.TryGetValue(clientId, out List<ZoneIndex> activeZones))
         {
-            ZoneIndex closestZone = GetClosestZoneToOtherZone(currentZones, activeZones[0]);
-            return activeZones.Contains(closestZone);
+            return true;
         }
 
-        return false;
+
+        ZoneIndex closestZone = GetClosestZoneToOtherZone(currentZones, activeZones[0]);
+        return activeZones.Contains(closestZone);
     }
 
 
@@ -153,8 +156,16 @@ public class InterestManager : NetworkBehaviour
             if (clientid == NetworkManager.ServerClientId)
                 continue;
 
+            //must be spectator
             if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+            {
+                if (!networkObject.IsNetworkVisibleTo(clientid))
+                {
+                    networkObject.NetworkShow(clientid);
+                }
                 continue;
+            }
+
 
             bool canSeeOBjectZone = playerActiveZones[clientid].Contains(newZone);
             bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
@@ -223,8 +234,16 @@ public class InterestManager : NetworkBehaviour
             if (clientid == NetworkManager.ServerClientId)
                 continue;
 
+            //must be spectator
             if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+            {
+                if (!networkObject.IsNetworkVisibleTo(clientid))
+                {
+                    networkObject.NetworkShow(clientid);
+                }
                 continue;
+            }
+
 
 
             //since the centre of active zones is added to it first it is the players active zone
@@ -278,8 +297,16 @@ public class InterestManager : NetworkBehaviour
             if (clientid == NetworkManager.ServerClientId)
                 continue;
 
+            //must be spectator
             if (!playerActiveZones.TryGetValue(clientid, out List<ZoneIndex> activeZones))
+            {
+                if (!networkObject.IsNetworkVisibleTo(clientid))
+                {
+                    networkObject.NetworkShow(clientid);
+                }
                 continue;
+            }
+
 
             bool canSeeOBjectZone = playerActiveZones[clientid].Contains(newZone);
             bool isObjectVisible = networkObject.IsNetworkVisibleTo(clientid);
@@ -443,12 +470,23 @@ public class InterestManager : NetworkBehaviour
         playerActiveZones[newClientId] = playerActiveZones[oldClientId];
 
         playerActiveZones.Remove(oldClientId);
-
-
     }
 
 
+    public void ShowTowerToSpectators(NetworkTower[] towers, ulong clientId)
+    {
+        if (!IsServer)
+            return;
 
+
+        for(int i = 0; i < towers.Length; i++)
+        {
+            if (!towers[i].NetworkObject.IsNetworkVisibleTo(clientId))
+            {
+                towers[i].NetworkObject.NetworkShow(clientId);
+            }
+        }
+    }
 
 
 
