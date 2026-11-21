@@ -11002,6 +11002,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
   gameOverUI: {fileID: 1601312403}
+  readyUpButton: {fileID: 535155166}
   gameOverText: {fileID: 1641750657}
 --- !u!114 &1191357855
 MonoBehaviour:

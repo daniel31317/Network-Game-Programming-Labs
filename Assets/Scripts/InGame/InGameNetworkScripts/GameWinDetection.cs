@@ -23,6 +23,7 @@ public class GameWinDetection : NetworkBehaviour
     private List<GameObject> blueTowers = new List<GameObject>();
 
     [SerializeField] private GameObject gameOverUI;
+    [SerializeField] private GameObject readyUpButton;
     [SerializeField] private TMP_Text gameOverText;
 
 
@@ -65,6 +66,8 @@ public class GameWinDetection : NetworkBehaviour
                 ShowWinningUIEveryoneRpc(Team.BLUE);
             }
         }
+
+        HandleHidingReadyUpButtonForSpectators();
     }
 
 
@@ -88,6 +91,45 @@ public class GameWinDetection : NetworkBehaviour
     }
 
 
+    private void HandleHidingReadyUpButtonForSpectators()
+    {
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var networkClient))
+            {
+                NetworkObject playerNetObj = networkClient.PlayerObject;
+
+                if (playerNetObj == null)
+                {
+                    HideReadyUpButtonForSpectatorsOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                    continue;
+                }
+
+
+                
+
+                if (playerNetObj.gameObject.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
+                {
+                    if (lps.GetPlayerTeam() == Team.SPECTATOR)
+                    { 
+                        HideReadyUpButtonForSpectatorsOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                    }
+                }
+
+            }
+
+        }
+    }
+
+
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void HideReadyUpButtonForSpectatorsOwnerRpc(RpcParams rpcParams)
+    {
+        readyUpButton.SetActive(false);
+    }
+
+
 
     public void CheckAllReady()
     {
@@ -103,16 +145,18 @@ public class GameWinDetection : NetworkBehaviour
             {
                 NetworkObject playerNetObj = networkClient.PlayerObject;
 
+                if(playerNetObj == null)
+                {
+                    continue;
+                }
+
                 if (playerNetObj.gameObject.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
                 {
-                    if (npc.GetPlayerTeam() == Team.BLUE || npc.GetPlayerTeam() == Team.RED)
-                    {
-                        amountNeededToBeReady++;
+                    amountNeededToBeReady++;
 
-                        if (npc.GetReturnToLobbyState())
-                        {
-                            count++;
-                        }
+                    if (npc.GetReturnToLobbyState())
+                    {
+                        count++;
                     }
                 }
 
