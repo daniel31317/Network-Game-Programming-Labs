@@ -298,7 +298,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         UpdateHealthBarDisplay();
 
-        SetTeamUiColoursAndLayers();
+        StartCoroutine(SetTeamUiColoursAndLayers());
     }
 
     public override void OnNetworkDespawn()
@@ -330,7 +330,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void OnPlayerTeamChanged(Team previousTeam, Team newTeam)
     {
-        SetTeamUiColoursAndLayers();
+        StartCoroutine(SetTeamUiColoursAndLayers());
     }
 
     private void OnAmmoValueChanged(int previousValue, int newValue)
@@ -1231,9 +1231,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerTeam.Value = newTeam;
     }
 
-    private void SetTeamUiColoursAndLayers()
+    private IEnumerator SetTeamUiColoursAndLayers()
     {
-        Team playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+        
+        while(SpawnerManager.instance == null || !SpawnerManager.instance.HasPlayerInfoTeamSynced())
+        {
+            yield return null;
+        }
+
+
+        Team playerTeam = Team.SPECTATOR;
+
+        playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+        
 
         if (IsServer)
         {
@@ -1259,18 +1269,17 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             PlayerNameText.color = Color.white;
             HealthBarVisual.color = Color.white;
             HealthText.color = red;
-            return;
+            yield break;
         }
 
         Team team = Team.SPECTATOR;
 
         //this should exist since this function is only called during on netowrk spawn which should be whislt playerspawnermanager
         //i still kicking about but check just in case
-        if (SpawnerManager.instance != null)
-        {
-            //get the team of the current player not the owner
-            team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
-        }
+
+        //get the team of the current player not the owner
+        team = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+
 
         if (team == Team.RED)
         {

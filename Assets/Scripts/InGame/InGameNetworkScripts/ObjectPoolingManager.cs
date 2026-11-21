@@ -207,8 +207,12 @@ public class ObjectPool
 
     public ObjectPool(string poolName, GameObject poolsHolder)
     {
+        //if client manages to leave mid call try and prevent error
+        if (poolsHolder == null)
+            return;
+
         ObjectPoolName = poolName;
-        holder = new GameObject("Pooled " + poolName + "s");
+        holder = new GameObject("Pooled " + poolName + "s");  
         holder.transform.SetParent(poolsHolder.transform);
     }
 

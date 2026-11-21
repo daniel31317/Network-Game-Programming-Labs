@@ -321,6 +321,18 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
+    public bool HasPlayerInfoTeamSynced()
+    {
+        if (playerTeamInfos.Count == 0)
+        {
+            return false;
+        }
+
+        return true;
+
+    }
+
+
     public void UpdatePlayerInfoTeamList(ulong clientId, ulong oldClientId)
     {
         if (!IsServer)
