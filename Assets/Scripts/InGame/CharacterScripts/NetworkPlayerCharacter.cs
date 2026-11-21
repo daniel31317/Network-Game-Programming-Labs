@@ -1252,6 +1252,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         Color red = new Color32(255, 30, 30, 255);
+        Color blue = new Color32(30, 30, 255, 255);
 
         if (IsOwner)
         {
@@ -1289,6 +1290,26 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             HealthBarVisual.color = red;
             HealthText.color = Color.white;
         }
+
+
+
+        if(team == Team.SPECTATOR)
+        {
+            if(playerTeam == Team.BLUE)
+            {
+                PlayerNameText.color = blue;
+                HealthBarVisual.color = blue;
+                HealthText.color = Color.white;
+            }
+            else if(playerTeam == Team.RED)
+            {
+                PlayerNameText.color = red;
+                HealthBarVisual.color = red;
+                HealthText.color = Color.white;
+            }
+        }
+
+
     }
 
 

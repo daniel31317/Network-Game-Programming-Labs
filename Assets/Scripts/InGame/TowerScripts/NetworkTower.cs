@@ -58,6 +58,8 @@ public class NetworkTower : NetworkBehaviour
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
         MaxHealth.OnValueChanged += OnHealthValueChanged;
 
+        TowerTeam.OnValueChanged += OnTowerTeamChange;
+
         if (IsServer)
         {
             Debug.Log("Ran Tower Set Zone Index");
@@ -67,15 +69,7 @@ public class NetworkTower : NetworkBehaviour
 
         UpdateHealthBarDisplay();
 
-        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
-        if (localPlayerNetObj != null)
-        {
-            if(localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
-            {
-                Team playerTeam = npc.GetPlayerTeam();
-                SetHealthBarAndPlayerNameColour(playerTeam);
-            }
-        }
+        FindCorrectUIColours();
     }
 
 
@@ -83,6 +77,7 @@ public class NetworkTower : NetworkBehaviour
     {
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
         MaxHealth.OnValueChanged -= OnHealthValueChanged;
+        TowerTeam.OnValueChanged -= OnTowerTeamChange;
         NetworkObject.CheckObjectVisibility = null;
     }
 
@@ -301,9 +296,28 @@ public class NetworkTower : NetworkBehaviour
     }
 
 
+
+
+
+    private void OnTowerTeamChange(Team oldTeam, Team newTeam)
+    {
+        FindCorrectUIColours();
+    }
+
+
+    private void FindCorrectUIColours()
+    {
+        if (SpawnerManager.instance != null)
+        {
+            Team playerTeam = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+            SetHealthBarAndPlayerNameColour(playerTeam);
+        }
+    }
+
     public void SetHealthBarAndPlayerNameColour(Team playerTeam)
     {
         Color red = new Color32(255, 30, 30, 255);
+        Color blue = new Color32(30, 30, 255, 255);
 
         if (playerTeam == TowerTeam.Value)
         {
@@ -322,6 +336,25 @@ public class NetworkTower : NetworkBehaviour
         {
             healthCanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
+
+
+        if(playerTeam == Team.SPECTATOR)
+        {
+            if(TowerTeam.Value == Team.RED)
+            {
+                TowerNameText.color = red;
+                HealthBarVisual.color = red;
+                HealthText.color = Color.white;
+            }
+            else
+            {
+                TowerNameText.color = blue;
+                HealthBarVisual.color = blue;
+                HealthText.color = Color.white;
+            }
+        }
+
+
     }
 
 

@@ -55,17 +55,11 @@ public class NetworkMinion : PooledNetworkObject
     {
         base.OnNetworkSpawn();
         CurrentHealth.OnValueChanged += OnHealthValueChanged;
+        MinionTeam.OnValueChanged += OnMinionTeamValueChanged;
         NetworkObject.CheckObjectVisibility = IsVisbleToClient;
 
 
-        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
-        if (localPlayerNetObj != null)
-        {
-            if (localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
-            {
-                SetHealthBarColour(npc.GetPlayerTeam());
-            }
-        }
+        FindCorrectUIColours();
 
 
 
@@ -91,6 +85,7 @@ public class NetworkMinion : PooledNetworkObject
     {
         base.OnNetworkDespawn();
         CurrentHealth.OnValueChanged -= OnHealthValueChanged;
+        MinionTeam.OnValueChanged -= OnMinionTeamValueChanged;
         NetworkObject.CheckObjectVisibility = null;
     }
 
@@ -307,6 +302,11 @@ public class NetworkMinion : PooledNetworkObject
         UpdateHealthBarDisplay();
     }
 
+    private void OnMinionTeamValueChanged(Team oldVal, Team newVal)
+    {
+        FindCorrectUIColours();
+    }
+
     private void UpdateHealthBarDisplay()
     {
         int health = Mathf.CeilToInt(CurrentHealth.Value);
@@ -382,24 +382,30 @@ public class NetworkMinion : PooledNetworkObject
         //update health bars for server since with the way pooled objects are instantited 
         //this means OnNetworkSpawn calls the set health bar before minion wave manager
         //sets the actual team so set it here
-        NetworkObject localPlayerNetObj = NetworkManager.Singleton.LocalClient.PlayerObject;
-        if (localPlayerNetObj != null)
-        {
-            if (localPlayerNetObj.TryGetComponent(out NetworkPlayerCharacter npc))
-            {
-                SetHealthBarColour(npc.GetPlayerTeam());
-            }
-        }
+        FindCorrectUIColours();
 
 
     }
+
+    private void FindCorrectUIColours()
+    {
+        if (SpawnerManager.instance != null)
+        {
+            Team playerTeam = SpawnerManager.instance.GetTeam(NetworkManager.Singleton.LocalClientId);
+            SetHealthBarColour(playerTeam);
+        }
+    }
+
 
 
     public void SetHealthBarColour(Team playerTeam)
     {
         Color red = new Color32(255, 30, 30, 255);
+        Color blue = new Color32(30, 30, 255, 255);
 
         Team minionTeam = MinionTeam.Value;
+
+        SpriteRenderer minionVisualRenderer = minionVisual.GetComponent<SpriteRenderer>();
 
         //this is mainly for when a minion is spawned in and its team value hasnt been fully updated (it being spectator)
         if (minionTeam == Team.SPECTATOR)
@@ -413,6 +419,16 @@ public class NetworkMinion : PooledNetworkObject
                 minionTeam = Team.RED;
             }
         }
+
+        if(minionTeam == Team.BLUE)
+        {
+            minionVisualRenderer.color = blue;
+        }
+        else if(minionTeam == Team.RED)
+        {
+            minionVisualRenderer.color = red;
+        }
+
 
         if (playerTeam == minionTeam)
         {
@@ -428,6 +444,20 @@ public class NetworkMinion : PooledNetworkObject
         if(playerTeam == Team.RED)
         {
             healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
+        }
+
+        if (playerTeam == Team.SPECTATOR)
+        {
+            if (minionTeam == Team.RED)
+            {
+                HealthBarVisual.color = red;
+                HealthText.color = Color.white;
+            }
+            else
+            {
+                HealthBarVisual.color = blue;
+                HealthText.color = Color.white;
+            }
         }
     }
 
