@@ -82,7 +82,7 @@ public class SpawnerManager : NetworkBehaviour
             return;
         }
 
-        IsCharacterSelectVisibleEveryoneRpc(true);
+        HandleShowingCharacterSelect();
 
         BuildPlayerTeamInfo();
     }
@@ -111,6 +111,8 @@ public class SpawnerManager : NetworkBehaviour
 
             Character characterSelected = GetSelectedCharacter(clientId);
 
+            IsCharacterSelectVisibleOwnerRpc(false, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+
             //if spectator
             if (spawnPoint == Vector3.zero)
             {
@@ -135,7 +137,7 @@ public class SpawnerManager : NetworkBehaviour
             }
         }
 
-        IsCharacterSelectVisibleEveryoneRpc(false);
+        
     }
 
 
@@ -238,8 +240,8 @@ public class SpawnerManager : NetworkBehaviour
 
 
 
-    [Rpc(SendTo.Everyone)]
-    private void IsCharacterSelectVisibleEveryoneRpc(bool isVisible)
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void IsCharacterSelectVisibleOwnerRpc(bool isVisible, RpcParams rpcParams)
     {
         characterSelectObj.SetActive(isVisible);
     }
@@ -282,6 +284,33 @@ public class SpawnerManager : NetworkBehaviour
             case Team.SPECTATOR:
                 return Vector3.zero;
             default: return Vector3.zero;
+        }
+    }
+
+    private void HandleShowingCharacterSelect()
+    {
+        if (!IsServer)
+            return;
+
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
+            {
+                LobbyPlayerState lps = netClient.PlayerObject.GetComponent<LobbyPlayerState>();
+
+                if (lps != null)
+                {
+                    if (lps.GetPlayerTeam() == Team.SPECTATOR)
+                    {
+                        IsCharacterSelectVisibleOwnerRpc(false, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                    }
+                    else
+                    {
+                        IsCharacterSelectVisibleOwnerRpc(true, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                    }
+                }
+            }
         }
     }
 
