@@ -3,6 +3,7 @@ using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class ChatManager : NetworkBehaviour
 {
@@ -15,6 +16,8 @@ public class ChatManager : NetworkBehaviour
 
     [SerializeField] private float scrollSpeed = 5000f;
 
+    private bool isTyping = false;
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
@@ -24,17 +27,19 @@ public class ChatManager : NetworkBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
-            if (!ChatInputField.isFocused)
+            if (!isTyping)
             {
+                ChatInputField.interactable = true;
                 ChatInputField.ActivateInputField();
-                return;
+                isTyping = true;
             }
             else
             {
-                if (string.IsNullOrEmpty(ChatInputField.text))
-                {
-                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-                }
+                ChatInputField.text = "";
+                ChatInputField.DeactivateInputField();
+                EventSystem.current.SetSelectedGameObject(null);
+                ChatInputField.interactable = false;
+                isTyping = false;
             }
         }
 
@@ -198,7 +203,7 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
         NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-        netpc.UpdateTypingStatus(true);
+        netpc.UpdateTypingStatus(false);
     }
 
 }
