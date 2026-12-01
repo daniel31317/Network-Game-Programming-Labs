@@ -1,9 +1,13 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.Analytics;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class ChatManager : NetworkBehaviour
 {
@@ -22,6 +26,29 @@ public class ChatManager : NetworkBehaviour
     {
         base.OnNetworkSpawn();
     }
+
+    private enum CommandType
+    {
+        BAN,
+        UNBAN,
+        KICK,
+        KILL,
+        TP,
+        NOT_VALID
+    }
+
+    private struct CommandStrings
+    {
+        public string command;
+        public string target;
+    }
+
+    private struct CommandDetails
+    {
+        public CommandType type;
+        public ulong targetClientId;
+    }
+
 
     private void Update()
     {
@@ -54,29 +81,29 @@ public class ChatManager : NetworkBehaviour
 
         float upperLimit = 0f;
 
-        for (int i = 0 ; i < chatHistory.Count; i++)
+        for (int i = 0; i < chatHistory.Count; i++)
         {
             upperLimit += chatHistory[i].GetComponent<ChatMessage>().GetBackground().sizeDelta.y;
         }
 
-        if(upperLimit >= 250f)
+        if (upperLimit >= 250f)
         {
             upperLimit -= 250f;
         }
-        
+
         upperLimit = -upperLimit;
 
         if (chatParent.localPosition.y > 0)
         {
             chatParent.localPosition = Vector3.zero;
-        }     
+        }
         else if (chatParent.localPosition.y < upperLimit)
         {
             chatParent.localPosition = new Vector3(0, upperLimit, 0);
         }
-        
 
-     
+
+
 
 
     }
@@ -97,7 +124,6 @@ public class ChatManager : NetworkBehaviour
 
         if (!hitEnter)
         {
-            ChatInputField.text = "";
             return;
         }
 
@@ -109,19 +135,188 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
 
-        NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-    
-        FixedString64Bytes name = netpc.GetPlayerName();
+        if (!IsCommandMessage())
+        {
+            NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
 
-        SendChatMessageServerRpc(ChatInputField.text, name, Color.white);
+            FixedString64Bytes name = netpc.GetPlayerName();
 
-        ChatInputField.text = "";
+            SendChatMessageServerRpc(ChatInputField.text, name, Color.white);
 
-        ChatInputField.DeactivateInputField();
+            ChatInputField.text = "";
+
+            ChatInputField.DeactivateInputField();
+        }
+        else
+        {
+            if (!IsServer)
+            {
+                MessageFromServer("Server: Only Host can send commands", Color.white);
+                return;
+            }
+ 
+            CommandStrings strings = GetCommandMessage();
+
+            CommandDetails details = GetCommandDetials(strings);
+
+            if (details.type == CommandType.NOT_VALID)
+            {
+                MessageFromServer("Server: Invalid Command - " + strings.command, Color.white);
+                return;
+            }
+
+            HandleValidCommand(details);
+        }
+    }
 
 
-        
+    private bool IsCommandMessage()
+    {
+        return ChatInputField.text[0] == '/';
+    }
 
+    private CommandStrings GetCommandMessage()
+    {
+        CommandStrings c = new CommandStrings();
+
+        int lengthOfCommand = ChatInputField.text.Length;
+
+        if(lengthOfCommand <= 1)
+            return c;
+
+        bool gettingCommand = true;
+
+        for(int i = 1; i < lengthOfCommand; i++)
+        {
+            if (gettingCommand)
+            {
+                if (ChatInputField.text[i] == ' ')
+                {
+                    gettingCommand = false;
+                    continue;
+                }
+                c.command += ChatInputField.text[i];
+            }
+            else
+            {
+                c.target += ChatInputField.text[i];
+            }
+            
+        }
+
+        return c;
+    }
+
+
+    private CommandDetails GetCommandDetials(CommandStrings commandString)
+    {
+        CommandDetails details = new CommandDetails();
+
+        details.type = CommandType.NOT_VALID;
+
+        string command = commandString.command;
+
+        if (string.Equals(command, "ban", StringComparison.OrdinalIgnoreCase))
+        {
+            details.type = CommandType.BAN;
+        }
+        else if (string.Equals(command, "unban", StringComparison.OrdinalIgnoreCase))
+        {
+            details.type = CommandType.UNBAN;
+        }
+        else if (string.Equals(command, "kick", StringComparison.OrdinalIgnoreCase))
+        {
+            details.type = CommandType.KICK;
+        }
+        else if (string.Equals(command, "kill", StringComparison.OrdinalIgnoreCase))
+        {
+            details.type = CommandType.KICK;
+        }
+        else if (string.Equals(command, "teleport", StringComparison.OrdinalIgnoreCase))
+        {
+            details.type = CommandType.KICK;
+        }
+        else
+        {
+            return details;
+        }
+
+
+        if (string.Equals(commandString.target, "everyone", StringComparison.OrdinalIgnoreCase))
+        {
+            details.targetClientId = 0;
+
+            return details;
+        }
+
+
+        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
+            {
+                NetworkPlayerCharacter npc = netClient.PlayerObject.GetComponent<NetworkPlayerCharacter>();
+
+                if (npc != null)
+                {
+                    //compare player names regardless of upper or lower case
+                    if (string.Equals(npc.GetPlayerName().ToString(), commandString.target, StringComparison.OrdinalIgnoreCase))
+                    {
+                        details.targetClientId = clientId;
+                        break;
+                    }
+                }
+
+                LobbyPlayerState lps = netClient.PlayerObject.GetComponent<LobbyPlayerState>();
+
+                if (lps != null)
+                {
+                    if (string.Equals(lps.PlayerName.Value.ToString(), commandString.target, StringComparison.OrdinalIgnoreCase))
+                    {
+                        details.targetClientId = clientId;
+                        break;
+                    }
+                }
+            }    
+            
+        }
+
+
+        return details;
+    }
+
+
+    private void HandleValidCommand(CommandDetails details)
+    {
+        if (!IsServer)
+            return;
+
+        switch(details.type)
+        {
+            case CommandType.BAN:
+                break;
+            case CommandType.UNBAN:
+                break;
+            case CommandType.KICK:
+
+                //cant kick host
+                if(details.targetClientId == 0)
+                {
+                    return;
+                }
+
+                //kick client
+                if(DisconnectAndReconnectManager.instance != null)
+                {
+                    DisconnectAndReconnectManager.instance.DisconnectPlayer(details.targetClientId);
+                }
+
+                break;
+            case CommandType.KILL:
+                break;
+            case CommandType.TP:
+                break;
+        }
     }
 
 
@@ -132,6 +327,34 @@ public class ChatManager : NetworkBehaviour
 
         RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);   
     }
+
+
+    private void MessageFromServer(string formattedMsg, Color32 txtColour)
+    {
+        GameObject chatMsgObj = Instantiate(ChatMsgPrefab);
+
+        chatMsgObj.transform.SetParent(chatParent);
+        chatMsgObj.transform.localScale = Vector3.one;
+
+        ChatMessage msg = chatMsgObj.GetComponent<ChatMessage>();
+
+        TMP_Text myTextMeshPro = msg.GetChatText();
+
+        myTextMeshPro.text = formattedMsg;
+
+        myTextMeshPro.color = (Color)txtColour;
+
+        myTextMeshPro.ForceMeshUpdate(forceTextReparsing: true);
+
+        int totalLines = myTextMeshPro.textInfo.lineCount;
+
+        msg.GetBackground().sizeDelta = new Vector2(msg.GetBackground().sizeDelta.x, (totalLines + 1) * 25);
+
+        chatHistory.Add(chatMsgObj);
+
+        UpdateChatPositions(totalLines);
+    }
+
 
 
     [Rpc(SendTo.Everyone)]

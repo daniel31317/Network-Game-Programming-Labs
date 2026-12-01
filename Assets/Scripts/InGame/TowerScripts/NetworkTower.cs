@@ -62,7 +62,6 @@ public class NetworkTower : NetworkBehaviour
 
         if (IsServer)
         {
-            Debug.Log("Ran Tower Set Zone Index");
             CurrentHealth.Value = MaxHealth.Value;
             InterestManager.instance.SetInitialNetworkObjectZone(NetworkObject, ZoneIndex.WorldPosToZoneIndex(transform.position));
         }

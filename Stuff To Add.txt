@@ -1,6 +1,7 @@
 Main Priorities:
-server command chats : banning/unbanning, killing everyone, making game return to lobby, teleport, switch teams (maybe)
+server command chats : banning/unbanning, killing everyone, teleport
 Fix Projectile Bullets Mina
+Return to lobby
 Audio
 Voice chat
 Online Multiplayer (unity relay)

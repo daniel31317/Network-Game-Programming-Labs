@@ -525,6 +525,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleZiplineInput()
     {
+        if (IsTyping)
+            return;
+
         if (controls.Player.Zipline.WasPressedThisFrame())
         {
             if (!CanZipline())
@@ -1085,6 +1088,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAbilityInputs()
     {
+        if (IsTyping)
+            return;
+
         if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
         {
             RequestUseAbilityOneServerRpc();
@@ -1561,7 +1567,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandlePauseInput()
     {
-        if(controls.Player.Pause.WasPressedThisFrame())
+        if (IsTyping)
+            return;
+
+        if (controls.Player.Pause.WasPressedThisFrame())
         {
             PauseManager.instance.RequestPauseToggleServerRpc();
         }

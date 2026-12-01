@@ -16,7 +16,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         }
     }
 
-    private void DisconnectPlayer(ulong clientId)
+    public void DisconnectPlayer(ulong clientId)
     {
         if (!IsServer)
             return;
