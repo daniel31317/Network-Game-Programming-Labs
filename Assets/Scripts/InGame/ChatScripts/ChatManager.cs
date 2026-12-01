@@ -230,7 +230,7 @@ public class ChatManager : NetworkBehaviour
         }
         else if (string.Equals(command, "kill", StringComparison.OrdinalIgnoreCase))
         {
-            details.type = CommandType.KICK;
+            details.type = CommandType.KILL;
         }
         else if (string.Equals(command, "teleport", StringComparison.OrdinalIgnoreCase))
         {
@@ -244,7 +244,7 @@ public class ChatManager : NetworkBehaviour
 
         if (string.Equals(commandString.target, "everyone", StringComparison.OrdinalIgnoreCase))
         {
-            details.targetClientId = 0;
+            details.targetClientId = ulong.MaxValue;
 
             return details;
         }
@@ -252,7 +252,6 @@ public class ChatManager : NetworkBehaviour
 
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
-
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
             {
                 NetworkPlayerCharacter npc = netClient.PlayerObject.GetComponent<NetworkPlayerCharacter>();
@@ -312,8 +311,40 @@ public class ChatManager : NetworkBehaviour
                 }
 
                 break;
+
+
             case CommandType.KILL:
-                break;
+
+                //kill everyone
+                if (details.targetClientId == ulong.MaxValue)
+                {
+                    foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+                    {
+                        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
+                            continue;
+
+                        if (!netClient.PlayerObject.TryGetComponent(out NetworkPlayerCharacter npc1))
+                            continue;
+
+                        npc1.TakeDamage(100000, NetworkObject);
+                    }
+
+                    return;
+                }
+                
+
+                //kill client
+                if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(details.targetClientId, out NetworkClient client))
+                    return;
+
+                if (!client.PlayerObject.TryGetComponent(out NetworkPlayerCharacter npc))
+                    return;
+
+                //kill player
+                npc.TakeDamage(100000, NetworkObject);
+
+                
+                    break;
             case CommandType.TP:
                 break;
         }
