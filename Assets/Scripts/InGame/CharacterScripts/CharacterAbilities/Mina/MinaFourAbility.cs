@@ -104,17 +104,18 @@ public class MinaFourAbility : Ability
         projectileData.SetHoming(10, 500);
         //this ability also appply the 3 ability
         projectileData.ApplyDebuff(typeof(MinaThreeAbility));
-        SpawnClientProjectileRpc(spawnPosition, spawnRotation);
+        SpawnClientProjectileRpc(spawnPosition, spawnRotation, shooterClientId.Value);
         amountFired++;
     }
 
 
     [Rpc(SendTo.NotServer)]
-    private void SpawnClientProjectileRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    private void SpawnClientProjectileRpc(Vector3 spawnPosition, Quaternion spawnRotation, ulong shooterClientId)
     {
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(clientProjectilePrefab, spawnPosition, spawnRotation);
         PredictedProjectile projectileData = projectile.GetComponent<PredictedProjectile>();
         projectileData.SetHoming(10, 500);
+        projectileData.SetShooter(shooterClientId);
 
     }
 

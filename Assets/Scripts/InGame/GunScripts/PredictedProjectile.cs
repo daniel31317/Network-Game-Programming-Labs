@@ -19,37 +19,12 @@ public class PredictedProjectile : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         despawnTime = Time.time + lifetime;
-
-        shooter = null;
-
-        NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
-
-        foreach (NetworkPlayerCharacter p in players)
-        {
-            if (p.OwnerClientId == NetworkManager.Singleton.LocalClientId)
-            {
-                shooter = p;
-            }
-
-        }
     }
 
     private void OnEnable()
     {
         despawnTime = Time.time + lifetime;
 
-        shooter = null;
-
-        NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
-
-        foreach (NetworkPlayerCharacter p in players)
-        {
-            if (p.OwnerClientId == NetworkManager.Singleton.LocalClientId)
-            {
-                shooter = p;
-            }
-
-        }
     }
 
     private void Update()
@@ -182,7 +157,19 @@ public class PredictedProjectile : MonoBehaviour
         this.homingRotationSpeed = homingRotationSpeed;
     }
 
+    public void SetShooter(ulong shooterClientId)
+    {
+        NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
 
+        foreach (NetworkPlayerCharacter p in players)
+        {
+            if (p.OwnerClientId == shooterClientId)
+            {
+                shooter = p;
+            }
+
+        }
+    }
 
 
 }

@@ -1,9 +1,9 @@
 using System;
-using System.Diagnostics;
+
 using Unity.Netcode;
 using UnityEngine;
 
-public class NetworkProjectile : NetworkBehaviour
+public class NetworkProjectile : PooledNetworkObject
 {
 
     [SerializeField] private float speed = 10f;
@@ -46,6 +46,11 @@ public class NetworkProjectile : NetworkBehaviour
     {
         if (!IsServer)
             return;
+
+        if (IsPooled.Value)
+        {
+            return;
+        }
 
         if (PauseManager.instance.GetPausedStatus())
         {
