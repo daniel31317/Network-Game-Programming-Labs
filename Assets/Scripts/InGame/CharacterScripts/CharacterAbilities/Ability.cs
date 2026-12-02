@@ -268,7 +268,6 @@ public class Ability : PooledNetworkObject
 
         if (rotationFollowTransform != null)
         {
-            Debug.Log($"Base Rotation {rotationFollowTransform.localRotation.eulerAngles}, Offset {rotationOffset.Value}");
             transform.rotation = Quaternion.Euler(rotationFollowTransform.localRotation.eulerAngles + rotationOffset.Value);
         }
 

@@ -5,7 +5,7 @@ using static UnityEditor.PlayerSettings;
 public class MinaFourAbility : Ability
 {
 
-    [SerializeField] private NetworkObject projectilePrefab;
+    [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private int numberOfProjectiles;
     private float nextProjectileTime;
     private float projectileDelay;
@@ -51,8 +51,8 @@ public class MinaFourAbility : Ability
         if (PauseManager.instance.GetPausedStatus())
         {
             return;
-
         }
+
         base.Update();
 
         if (!IsServer)
@@ -97,8 +97,7 @@ public class MinaFourAbility : Ability
 
     private void SpawnProjectile(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
-        projectile.Spawn();
+        GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(shooterClientId.Value, abilityDamage);
         projectileData.SetHoming(10, 500);

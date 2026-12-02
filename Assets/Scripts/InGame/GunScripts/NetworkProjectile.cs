@@ -21,21 +21,19 @@ public class NetworkProjectile : NetworkBehaviour
     private float homingRotationSpeed = 0f;
 
     private Rigidbody2D rb;
-    public override void OnNetworkSpawn()
-    {
-        if (!IsServer)
-            return;
-        despawnTime = Time.time + lifetime;
-    }
 
 
     public void Initialise(ulong clientId, int bulletDamage)
     {
         if (!IsServer)
             return;
+
+        despawnTime = Time.time + lifetime;
         shooterClientId = clientId;
         shooter = FindShooter();
         damage = bulletDamage;
+        isHoming = false;
+        debuffType = null;
     }
 
     private void Awake()
@@ -46,20 +44,21 @@ public class NetworkProjectile : NetworkBehaviour
 
     private void Update()
     {
-        if (PauseManager.instance.GetPausedStatus())
-        {
-            return;
-        }
-
         if (!IsServer)
             return;
+
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            despawnTime += Time.deltaTime;
+            return;
+        }
 
         if (Time.time >= despawnTime) 
         {
             if (!NetworkObject.IsSpawned)
                 return;
 
-            NetworkObject.Despawn(); 
+            ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
         }
     }
 
@@ -75,11 +74,11 @@ public class NetworkProjectile : NetworkBehaviour
 
         if (isHoming)
         {
-            Transform targetTransform = GetClosestEnemyPlayerTransform();
+            Transform homingTarget = GetClosestEnemyPlayerTransform();
 
-            if (targetTransform != null)
+            if (homingTarget != null)
             {
-                Vector2 direction = (Vector2)(targetTransform.position - transform.position);
+                Vector2 direction = (Vector2)(homingTarget.position - transform.position);
                 direction.Normalize();
                 float rotateAmount = Vector3.Cross(direction, transform.up).z;
                 rb.angularVelocity = -rotateAmount * homingRotationSpeed;
@@ -134,7 +133,7 @@ public class NetworkProjectile : NetworkBehaviour
                     if (!NetworkObject.IsSpawned)
                         return;
 
-                    NetworkObject.Despawn();
+                    ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
                 }
             }
         }
@@ -162,7 +161,7 @@ public class NetworkProjectile : NetworkBehaviour
                 if (!NetworkObject.IsSpawned)
                     return;
 
-                NetworkObject.Despawn();
+                ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
             }
 
         }
@@ -191,7 +190,7 @@ public class NetworkProjectile : NetworkBehaviour
                 if (!NetworkObject.IsSpawned)
                     return;
 
-                NetworkObject.Despawn();
+                ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
             }
 
         }
@@ -280,6 +279,9 @@ public class NetworkProjectile : NetworkBehaviour
 
     public void SetHoming(float homingDistance, float homingRotationSpeed)
     {
+        if (!IsServer)
+            return;
+
         isHoming = true;
         this.homingDistance = homingDistance;
         this.homingRotationSpeed = homingRotationSpeed;

@@ -83,7 +83,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected float FireInterval = 0.2f;
     [SerializeField] protected int BulletDamage = 10;
-    [SerializeField] protected NetworkObject projectilePrefab;
+    [SerializeField] protected GameObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
     protected Transform firePoint;
@@ -1020,15 +1020,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
             return null;
 
-        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
-        projectile.Spawn();
+        GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
         projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
 
-        return projectile;
+        return projectile.GetComponent<NetworkObject>();
     }
 
     protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
@@ -1037,15 +1036,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return null;
 
         nextFireTimeServer = Time.time + (burstInterval * 0.95f);
-        NetworkObject projectile = Instantiate(projectilePrefab, spawnPosition, spawnRotation);
-        projectile.Spawn();
+        GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
         projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
 
-        return projectile;
+        return projectile.GetComponent<NetworkObject>();
     }
 
 
