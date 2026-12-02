@@ -2,12 +2,13 @@ Main Priorities:
 Fix Projectile Bullets Mina
 Audio
 Voice chat
+Remove Unnecessary managers from client
 Online Multiplayer (unity relay)
+InGame Esc Menu
 
 
 
 Nice Extra Additions:
-InGame Esc Menu
 Teams 1v1/2v2
 Items/Shop/Money System
 Scoreboard
