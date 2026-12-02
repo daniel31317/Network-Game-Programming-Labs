@@ -25,6 +25,16 @@ public class GameWinDetection : NetworkBehaviour
     [SerializeField] private GameObject gameOverUI;
     [SerializeField] private GameObject readyUpButton;
     [SerializeField] private TMP_Text gameOverText;
+    [SerializeField] private GameObject returnToLobbyButton;
+
+    public override void OnNetworkSpawn()
+    {
+        if(!IsServer)
+        {
+            //destroy this button for veryone except server
+            Destroy(returnToLobbyButton);
+        }
+    }
 
 
     public void AddTowerToTeam(Team team, GameObject tower)
@@ -167,10 +177,21 @@ public class GameWinDetection : NetworkBehaviour
 
         if (amountNeededToBeReady > 0 && amountNeededToBeReady == count)
         {
-            NetworkManager.Singleton.SceneManager.LoadScene(
-                "Lobby",
-                UnityEngine.SceneManagement.LoadSceneMode.Single);
+            ReturnToLobby();
         }
     }
+
+
+    public void ReturnToLobby()
+    {
+        if (!IsServer)
+            return;
+
+
+        NetworkManager.Singleton.SceneManager.LoadScene(
+                "Lobby",
+                UnityEngine.SceneManagement.LoadSceneMode.Single);
+    }
+
 
 }

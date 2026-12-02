@@ -252,6 +252,10 @@ public class NetworkTower : NetworkBehaviour
             GameWinDetection.instance.RemoveTowerFromTeam(TowerTeam.Value, gameObject);
 
             StopAllCoroutines();
+
+            if (!NetworkObject.IsSpawned)
+                return false;
+
             NetworkObject.Despawn();
             //give money and rewards update
             return true;
@@ -274,6 +278,9 @@ public class NetworkTower : NetworkBehaviour
             GameWinDetection.instance.RemoveTowerFromTeam(TowerTeam.Value, gameObject);
 
             StopAllCoroutines();
+            if (!NetworkObject.IsSpawned)
+                return false;
+
             NetworkObject.Despawn();
 
             return true;

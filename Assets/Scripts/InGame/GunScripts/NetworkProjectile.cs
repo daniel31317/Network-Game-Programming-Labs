@@ -53,7 +53,10 @@ public class NetworkProjectile : NetworkBehaviour
             return;
 
         if (Time.time >= despawnTime) 
-        { 
+        {
+            if (!NetworkObject.IsSpawned)
+                return;
+
             NetworkObject.Despawn(); 
         }
     }
@@ -128,6 +131,9 @@ public class NetworkProjectile : NetworkBehaviour
 
                     ApplyDebuffOnHit(other);
 
+                    if (!NetworkObject.IsSpawned)
+                        return;
+
                     NetworkObject.Despawn();
                 }
             }
@@ -155,6 +161,9 @@ public class NetworkProjectile : NetworkBehaviour
 
 
                 ApplyDebuffOnHit(other);
+
+                if (!NetworkObject.IsSpawned)
+                    return;
 
                 NetworkObject.Despawn();
             }
@@ -184,6 +193,9 @@ public class NetworkProjectile : NetworkBehaviour
 
 
                 ApplyDebuffOnHit(other);
+
+                if (!NetworkObject.IsSpawned)
+                    return;
 
                 NetworkObject.Despawn();
             }
