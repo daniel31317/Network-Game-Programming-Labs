@@ -76,12 +76,10 @@ public class PredictedProjectile : MonoBehaviour
 
         if (target != null)
         {
-            if (target.GetServerOwnerClientId() != shooter.OwnerClientId)
+            if (target.OwnerClientId != shooter.OwnerClientId)
             {
-
                 if (target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {
-
                     ObjectPoolingManager.ReturnObjectToPool(gameObject);
                 }
             }
@@ -128,7 +126,7 @@ public class PredictedProjectile : MonoBehaviour
 
         foreach (NetworkPlayerCharacter p in players)
         {
-            if (p.OwnerClientId == NetworkManager.Singleton.LocalClientId)
+            if (p.OwnerClientId == shooter.OwnerClientId)
                 continue;
 
 
