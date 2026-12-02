@@ -11,6 +11,7 @@ public class NetworkProjectile : NetworkBehaviour
     private int damage = 10;
 
     private ulong shooterClientId;
+    private NetworkPlayerCharacter shooter;
     private float despawnTime;
 
     private Type debuffType = null;
@@ -33,6 +34,7 @@ public class NetworkProjectile : NetworkBehaviour
         if (!IsServer)
             return;
         shooterClientId = clientId;
+        shooter = FindShooter();
         damage = bulletDamage;
     }
 
@@ -73,7 +75,7 @@ public class NetworkProjectile : NetworkBehaviour
 
         if (isHoming)
         {
-            Transform targetTransform = GetClosestPlayerTransform();
+            Transform targetTransform = GetClosestEnemyPlayerTransform();
 
             if (targetTransform != null)
             {
@@ -114,8 +116,6 @@ public class NetworkProjectile : NetworkBehaviour
             if (target.GetServerOwnerClientId() != shooterClientId)
             {
 
-                NetworkPlayerCharacter shooter = FindShooter();
-
                 if(target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {
                     //target is killed
@@ -144,9 +144,6 @@ public class NetworkProjectile : NetworkBehaviour
 
         if (minion != null)
         {
-
-            NetworkPlayerCharacter shooter = FindShooter();
-
             if (minion.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
@@ -176,9 +173,6 @@ public class NetworkProjectile : NetworkBehaviour
 
         if (tower != null)
         {
-
-            NetworkPlayerCharacter shooter = FindShooter();
-
             if(tower.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
@@ -232,7 +226,7 @@ public class NetworkProjectile : NetworkBehaviour
         
     }
 
-    private Transform GetClosestPlayerTransform()
+    private Transform GetClosestEnemyPlayerTransform()
     {
         float closestDistance = homingDistance;
         Transform closestPlayer = null;
@@ -242,19 +236,25 @@ public class NetworkProjectile : NetworkBehaviour
             if (clientId == shooterClientId)
                 continue;
 
+            if (!NetworkManager.Singleton.ConnectedClients[clientId].PlayerObject)
+                continue;
 
-            NetworkClient client = NetworkManager.Singleton.ConnectedClients[clientId];
 
-            if (client.PlayerObject != null)
+            NetworkObject client = NetworkManager.Singleton.ConnectedClients[clientId].PlayerObject;
+
+            if (!client.TryGetComponent(out NetworkPlayerCharacter npc))
+                continue;
+
+            if (npc.GetPlayerTeam() == shooter.GetPlayerTeam())
+                continue;
+
+            Transform playerTransform = client.transform;
+            float distanceToThisTarget = (transform.position - playerTransform.position).sqrMagnitude;
+
+            if(distanceToThisTarget < closestDistance)
             {
-                Transform playerTransform = client.PlayerObject.transform;
-                float distanceToThisTarget = (transform.position - playerTransform.position).sqrMagnitude;
-
-                if(distanceToThisTarget < closestDistance)
-                {
-                    closestPlayer = playerTransform;
-                    closestDistance = distanceToThisTarget;
-                }
+                closestPlayer = playerTransform;
+                closestDistance = distanceToThisTarget;
             }
         }
 

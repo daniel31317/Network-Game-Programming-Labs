@@ -5,7 +5,7 @@ Voice chat
 Remove Unnecessary managers from client
 Online Multiplayer (unity relay)
 InGame Esc Menu
-
+Way of storing player objects for each client id so its easier to find
 
 
 Nice Extra Additions:

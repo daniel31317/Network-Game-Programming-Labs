@@ -9,21 +9,40 @@ public class MinaFourAbility : Ability
     [SerializeField] private int numberOfProjectiles;
     private float nextProjectileTime;
     private float projectileDelay;
+    private int initialProjectileCount;
 
     private int amountFired = 0;
+
+    private void Start()
+    {
+        if (!IsServer)
+            return;
+    }
 
 
     //gets more projectiles with more three abilities applied
     public void AddAmountOfProjectiles(int extraProjectiles)
     {
-        numberOfProjectiles += extraProjectiles;
+        if (!IsServer)
+            return;
+
+        if(initialProjectileCount == 0)
+        {
+            initialProjectileCount = numberOfProjectiles;
+        }
+
+        numberOfProjectiles = initialProjectileCount + extraProjectiles;
         Debug.Log($"Initial Amount: {numberOfProjectiles}");
     }
 
     protected override void UseAbility()
     {
+        if (!IsServer)
+            return;
+
         projectileDelay = abilityLifetime / numberOfProjectiles;
         nextProjectileTime = Time.time + projectileDelay;
+        amountFired = 0;
     }
 
 
@@ -46,8 +65,6 @@ public class MinaFourAbility : Ability
 
         if (serverTime > nextProjectileTime)
         {
-
-
             nextProjectileTime = serverTime + projectileDelay;
 
             float timeElapsed = abilityLifetime - ((float)abilityDespawnTime - serverTime);
