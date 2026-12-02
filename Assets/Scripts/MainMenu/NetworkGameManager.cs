@@ -6,6 +6,7 @@ using System.Xml;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -76,7 +77,21 @@ public class NetworkGameManager : MonoBehaviour
         public string SessionId;
     }
 
+
+    private struct BannedPlayersInfo
+    {
+        public BannedPlayersInfo(string clientName, string sessionid)
+        {
+            ClientName = clientName;
+            SessionId = sessionid;
+        }
+
+        public string ClientName;
+        public string SessionId;
+    }
+
     private List<ConnectedPlayersInfo> connectedPlayerInfo = new List<ConnectedPlayersInfo>();
+    private List<BannedPlayersInfo> bannedPlayerInfo = new List<BannedPlayersInfo>();
 
     public void StartHost()
     {
@@ -91,8 +106,6 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.StartHost();
 
         AssignInitialPlayerName();
-
-        menuCanvas.gameObject.SetActive(false);
 
 
         NetworkManager.Singleton.SceneManager.LoadScene(
@@ -119,8 +132,6 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.StartClient();
 
         AssignInitialPlayerName();
-
-        menuCanvas.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -168,6 +179,10 @@ public class NetworkGameManager : MonoBehaviour
 
                 NetworkManager.Singleton.DisconnectClient(clientId);
             }
+
+            bannedPlayerInfo.Clear();
+            connectedPlayerInfo.Clear();
+
         } //if its player disconnecting from game scene handle it
         else if (SceneManager.GetActiveScene().name == "Game")
         {
@@ -197,7 +212,18 @@ public class NetworkGameManager : MonoBehaviour
         bool isReconnecting = false;
         int removeIndex = -1;
 
-        for(int i = 0; i < connectedPlayerInfo.Count; i++)
+        for (int i = 0; i < bannedPlayerInfo.Count; i++)
+        {
+            if (bannedPlayerInfo[i].SessionId == clientSessionId)
+            {
+                response.Approved = false;
+                return;
+            }
+        }
+
+
+
+        for (int i = 0; i < connectedPlayerInfo.Count; i++)
         {
             if (connectedPlayerInfo[i].SessionId == clientSessionId)
             {
@@ -301,5 +327,19 @@ public class NetworkGameManager : MonoBehaviour
     public string GetSessionIdForClient(ulong clientId)
     {
         return connectedPlayerInfo.Find(c => c.ClientId == clientId).SessionId;
+    }
+
+    public void AddBannedPlayer(string playerName, ulong clientId)
+    {
+        string sessionId = GetSessionIdForClient(clientId);
+
+        BannedPlayersInfo ban = new BannedPlayersInfo(playerName, sessionId);
+
+        bannedPlayerInfo.Add(ban);
+    }
+
+    public void RemoveBannedPlayer(string playerName)
+    {
+        bannedPlayerInfo.RemoveAll(b => string.Equals(b.ClientName, playerName, StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -33,7 +33,6 @@ public class ChatManager : NetworkBehaviour
         UNBAN,
         KICK,
         KILL,
-        TP,
         NOT_VALID
     }
 
@@ -165,7 +164,7 @@ public class ChatManager : NetworkBehaviour
                 return;
             }
 
-            HandleValidCommand(details);
+            HandleValidCommand(details, strings);
         }
     }
 
@@ -223,6 +222,7 @@ public class ChatManager : NetworkBehaviour
         else if (string.Equals(command, "unban", StringComparison.OrdinalIgnoreCase))
         {
             details.type = CommandType.UNBAN;
+            details.targetClientId = ulong.MaxValue;
         }
         else if (string.Equals(command, "kick", StringComparison.OrdinalIgnoreCase))
         {
@@ -285,7 +285,7 @@ public class ChatManager : NetworkBehaviour
     }
 
 
-    private void HandleValidCommand(CommandDetails details)
+    private void HandleValidCommand(CommandDetails details, CommandStrings strings)
     {
         if (!IsServer)
             return;
@@ -293,8 +293,40 @@ public class ChatManager : NetworkBehaviour
         switch(details.type)
         {
             case CommandType.BAN:
+
+                //cant ban host
+                if (details.targetClientId == 0)
+                {
+                    return;
+                }
+
+                if (NetworkGameManager.instance != null)
+                {
+                    NetworkGameManager.instance.AddBannedPlayer(strings.target, details.targetClientId);
+                }
+
+                //kick client
+                if (DisconnectAndReconnectManager.instance != null)
+                {
+                    DisconnectAndReconnectManager.instance.DisconnectPlayer(details.targetClientId);
+                }
+
+
                 break;
             case CommandType.UNBAN:
+
+                //cant unban host
+                if (details.targetClientId == 0)
+                {
+                    return;
+                }
+
+                if(NetworkGameManager.instance != null)
+                {
+                    NetworkGameManager.instance.RemoveBannedPlayer(strings.target);
+                }
+
+
                 break;
             case CommandType.KICK:
 
@@ -345,8 +377,9 @@ public class ChatManager : NetworkBehaviour
 
                 
                     break;
-            case CommandType.TP:
-                break;
+
+            default: return;
+  
         }
     }
 
