@@ -6,6 +6,7 @@ public class MinaFourAbility : Ability
 {
 
     [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] private GameObject clientProjectilePrefab;
     [SerializeField] private int numberOfProjectiles;
     private float nextProjectileTime;
     private float projectileDelay;
@@ -103,7 +104,18 @@ public class MinaFourAbility : Ability
         projectileData.SetHoming(10, 500);
         //this ability also appply the 3 ability
         projectileData.ApplyDebuff(typeof(MinaThreeAbility));
+        SpawnClientProjectileRpc(spawnPosition, spawnRotation);
         amountFired++;
+    }
+
+
+    [Rpc(SendTo.NotServer)]
+    private void SpawnClientProjectileRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(clientProjectilePrefab, spawnPosition, spawnRotation);
+        PredictedProjectile projectileData = projectile.GetComponent<PredictedProjectile>();
+        projectileData.SetHoming(10, 500);
+
     }
 
 

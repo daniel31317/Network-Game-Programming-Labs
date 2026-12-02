@@ -69,7 +69,8 @@ public class NetworkProjectile : NetworkBehaviour
             return;
         }
 
-        if (!IsServer) return;
+        if (!IsServer) 
+            return;
 
 
         if (isHoming)
