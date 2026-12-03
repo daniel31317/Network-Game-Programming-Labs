@@ -1,5 +1,4 @@
 Main Priorities:
-Fix Projectile Bullets Mina
 Audio
 Voice chat
 Remove Unnecessary managers from client
