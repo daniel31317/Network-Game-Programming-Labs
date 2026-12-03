@@ -1,5 +1,4 @@
 Main Priorities:
-Voice chat
 Online Multiplayer (unity relay)
 Seven Character
 
