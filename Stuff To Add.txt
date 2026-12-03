@@ -1,13 +1,14 @@
 Main Priorities:
-Audio
 Voice chat
 Online Multiplayer (unity relay)
 Seven Character
 
-
 Nice Extra Additions:
+One animation to show it works
 Teams 1v1/2v2
 Scoreboard
+Add more audio clips if needed
+Volume Manager
 Items/Shop/Money System
 End screen scoreboard
 Character Ability and Gun Customisation (so I don't have to make complete character)

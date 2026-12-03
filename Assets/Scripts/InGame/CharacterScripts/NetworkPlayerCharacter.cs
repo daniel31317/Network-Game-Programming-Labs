@@ -919,8 +919,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             //local (no delay)
             StartCoroutine(SpawnTrail(trail, hit.point));
+            AudioManager.instance.PLayLocalAudio(AudioManager.SoundType.GUNSHOT);
             //everyone else
             SpawnBulletTrailNotOwnerRpc(hit.point);
+            AudioManager.instance.PlaySoundForNotOwnerRpc(AudioManager.SoundType.GUNSHOT);
 
             RequestFireServerRpc(firePoint.position, firePoint.rotation);
         }
