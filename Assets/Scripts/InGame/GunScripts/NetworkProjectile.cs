@@ -21,6 +21,13 @@ public class NetworkProjectile : PooledNetworkObject
     private float homingRotationSpeed = 0f;
 
     private Rigidbody2D rb;
+    private SpriteRenderer sr;
+
+    public override void OnNetworkSpawn()
+    {
+
+
+    }
 
 
     public void Initialise(ulong clientId, int bulletDamage)
@@ -39,13 +46,18 @@ public class NetworkProjectile : PooledNetworkObject
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
 
     private void Update()
     {
         if (!IsServer)
+        {
+            sr.enabled = false;
             return;
+        }
+
 
         if (IsPooled.Value)
         {
@@ -238,6 +250,9 @@ public class NetworkProjectile : PooledNetworkObject
 
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
+            if (shooter == null)
+                return null;
+
             if (clientId == shooterClientId)
                 continue;
 

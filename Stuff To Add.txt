@@ -1,18 +1,14 @@
 Main Priorities:
 Audio
 Voice chat
-Remove Unnecessary managers from client
 Online Multiplayer (unity relay)
-InGame Esc Menu
-Way of storing player objects for each client id so its easier to find
-Make everyone rpcs not server where ap
-Combine projectiles
+Seven Character
 
 
 Nice Extra Additions:
 Teams 1v1/2v2
-Items/Shop/Money System
 Scoreboard
+Items/Shop/Money System
 End screen scoreboard
 Character Ability and Gun Customisation (so I don't have to make complete character)
 Melee/Parry System
@@ -26,6 +22,10 @@ Different speeds when moving in different directions
 Post match stats
 Ready count on buttons both readying up and returning to lobby
 if host leaves client becomes host (not sure but would defo be good)
+Way of storing player objects for each client id so its easier to find
+Make everyone rpcs not server where ap
+Remove Unnecessary managers from client
+InGame Esc Menu
 
 
 Notes and Bugs:

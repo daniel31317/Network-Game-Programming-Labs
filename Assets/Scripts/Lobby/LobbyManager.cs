@@ -185,7 +185,7 @@ public class LobbyManager : NetworkBehaviour
         {
             if (lobbyPlayerStates[i].TryGetComponent<NetworkObject>(out NetworkObject no))
             {
-                oldTeamsInfo.Add(no.OwnerClientId, lobbyPlayerStates[i].GetPlayerTeam());
+                oldTeamsInfo.TryAdd(no.OwnerClientId, lobbyPlayerStates[i].GetPlayerTeam());
                 no.Despawn();
             }
         }
