@@ -107,9 +107,9 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.ConnectionApprovalCallback = null;
         NetworkManager.Singleton.ConnectionApprovalCallback += ApprovalCheck;
 
-        await InitializeAsync();
-
         AssignInitialPlayerName();
+
+        await InitializeAsync();
 
         lobbyName = lobbyNameInput.text;
 
@@ -156,6 +156,8 @@ public class NetworkGameManager : MonoBehaviour
         byte[] sessionIdPayload = Encoding.UTF8.GetBytes(sessionId);
         NetworkManager.Singleton.NetworkConfig.ConnectionData = sessionIdPayload;
 
+        AssignInitialPlayerName();
+
         await InitializeAsync();
 
         try
@@ -165,8 +167,6 @@ public class NetworkGameManager : MonoBehaviour
             lobbyCode = currentSession.Code;
 
             await VoiceChatManager.instance.LoginToVivoxAsync();
-
-            AssignInitialPlayerName();
 
             VoiceChatManager.instance.SwitchChannelSafe("Lobby");
         }
