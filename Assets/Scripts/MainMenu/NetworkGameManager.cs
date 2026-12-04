@@ -107,6 +107,8 @@ public class NetworkGameManager : MonoBehaviour
 
         AssignInitialPlayerName();
 
+        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+
 
         NetworkManager.Singleton.SceneManager.LoadScene(
                 "Lobby",
@@ -132,6 +134,8 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.StartClient();
 
         AssignInitialPlayerName();
+
+        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
     }
 
     private void OnEnable()
@@ -156,8 +160,10 @@ public class NetworkGameManager : MonoBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
-        if (!NetworkManager.Singleton.IsServer)
+        if (NetworkManager.Singleton.IsServer)
             return;
+
+        VoiceChatManager.instance.DisconnectFromVoiceChatSafe();
     }
 
 

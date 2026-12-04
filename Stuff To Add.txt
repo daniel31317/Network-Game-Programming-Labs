@@ -4,6 +4,7 @@ Online Multiplayer (unity relay)
 Seven Character
 
 Nice Extra Additions:
+mute command
 base network spawn command in everything
 One animation to show it works
 Teams 1v1/2v2

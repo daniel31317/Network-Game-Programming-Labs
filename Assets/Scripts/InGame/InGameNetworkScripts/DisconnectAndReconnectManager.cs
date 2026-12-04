@@ -3,6 +3,7 @@ using Unity.Netcode;
 using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static Definitions;
 
 public class DisconnectAndReconnectManager : NetworkBehaviour
 {
@@ -82,8 +83,6 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             //since normal find objects of type all was giving error
             NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
 
-            bool foundPlayer = false;
-
 
             for (int i = 0; i < players.Length; i++)
             {
@@ -110,15 +109,13 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         rb2d.constraints = RigidbodyConstraints2D.FreezeRotation;
                     }
 
-                    foundPlayer = true;
 
                     StartCoroutine(SetClientPlayerObject(clientid, no));
-
-                    break;
+                    JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientid, RpcTargetUse.Temp));
+                    yield break;
 
                 }
             }
-
 
 
 
@@ -135,18 +132,36 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         lpno.NetworkShow(clientid);
                         lpno.ChangeOwnership(clientid);
                     }
+
+                    JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientid, RpcTargetUse.Temp));
+                    yield break;
                 }
             }
 
 
 
-            if(!foundPlayer)
-            {
-                SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientid, RpcTargetUse.Temp));
-            }
+            //not found a player since havent broken from coroutine
+            SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientid, RpcTargetUse.Temp));
 
 
         }
+    }
+
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void JoinVoiceChatTeamOwnerRpc(Team team, RpcParams param)
+    {
+        switch(team)
+        {
+            case Team.BLUE:
+                VoiceChatManager.instance.SwitchChannelSafe("BlueTeam");
+                break;
+            case Team.RED:
+                VoiceChatManager.instance.SwitchChannelSafe("BlueTeam");
+                break;
+            default: break;
+        }
+
     }
 
 
