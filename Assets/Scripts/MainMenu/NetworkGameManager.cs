@@ -8,7 +8,7 @@ using Unity.Netcode;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
-using Unity.Services.Vivox;
+using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -52,12 +52,11 @@ public class NetworkGameManager : MonoBehaviour
             Debug.Log("First time launch! Generated new ID: " + sessionId);
         }*/
     }
+    private TMP_InputField playerNameInput;
+    private TMP_InputField lobbyCodeInput;
+    private TMP_InputField lobbyNameInput;
 
     private string sessionId;
-
-    [SerializeField] private TMP_InputField playerNameInput;
-    [SerializeField] private TMP_InputField lobbyCodeInput;
-    [SerializeField] private TMP_InputField lobbyNameInput;
 
     [SerializeField] private Canvas menuCanvas;
 
@@ -66,6 +65,8 @@ public class NetworkGameManager : MonoBehaviour
     private bool connectedToServer = false;
 
     private string lobbyCode;
+    private string lobbyName;
+    private ISession currentSession;
 
     private struct ConnectedPlayersInfo
     {
@@ -110,7 +111,7 @@ public class NetworkGameManager : MonoBehaviour
 
         AssignInitialPlayerName();
 
-        string lobbyName = lobbyNameInput.text;
+        lobbyName = lobbyNameInput.text;
 
         if (string.IsNullOrEmpty(lobbyName))
         {
@@ -119,9 +120,9 @@ public class NetworkGameManager : MonoBehaviour
 
         SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName }.WithRelayNetwork();
 
-        ISession session = await MultiplayerService.Instance.CreateSessionAsync(options);
+        currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
 
-        lobbyCode = session.Code;
+        lobbyCode = currentSession.Code;
 
         await VoiceChatManager.instance.LoginToVivoxAsync();
 
@@ -157,15 +158,31 @@ public class NetworkGameManager : MonoBehaviour
 
         await InitializeAsync();
 
-        ISession session = await MultiplayerService.Instance.JoinSessionByCodeAsync(lobbyCodeInput.text);
+        try
+        {
+            currentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(lobbyCodeInput.text.Trim());
 
-        lobbyCode = session.Code;
+            lobbyCode = currentSession.Code;
 
-        await VoiceChatManager.instance.LoginToVivoxAsync();
+            await VoiceChatManager.instance.LoginToVivoxAsync();
 
-        AssignInitialPlayerName();
+            AssignInitialPlayerName();
 
-        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+        }
+        catch(Exception e)
+        {
+            Debug.Log(e);
+
+            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
+
+            if (NetworkManager.Singleton.IsListening)
+            {
+                NetworkManager.Singleton.Shutdown();
+            }
+        }
+
     }
 
 
@@ -214,7 +231,7 @@ public class NetworkGameManager : MonoBehaviour
 
 
 
-    public void StopConnection()
+    public async void StopConnection()
     {
         if (NetworkManager.Singleton == null) 
             return;
@@ -247,9 +264,41 @@ public class NetworkGameManager : MonoBehaviour
             }
         }
 
+        await CleanupSessionAsync(NetworkManager.Singleton.IsServer);
 
-        NetworkManager.Singleton.Shutdown();
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkManager.Singleton.Shutdown();
+        }
+
         SceneManager.LoadScene("MainMenu");
+    }
+
+    private async Task CleanupSessionAsync(bool isHost)
+    {
+        if (currentSession == null)
+            return;
+
+        try
+        {
+            if (isHost)
+            {
+                await currentSession.AsHost().DeleteAsync();
+            }
+            else
+            {
+                await currentSession.LeaveAsync();
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.Log(e);
+        }
+        finally
+        {
+            currentSession = null;
+            lobbyCode = null;
+        }
     }
 
 
@@ -329,8 +378,12 @@ public class NetworkGameManager : MonoBehaviour
             {
                 menuCanvas = mmp.menuCanvas;
                 playerNameInput = mmp.playerNameInput;
-
                 playerNameInput.text = playerName.ToString();
+
+                lobbyCodeInput = mmp.lobbyCodeInput;
+
+                lobbyNameInput = mmp.lobbyNameInput;
+                lobbyNameInput.text = lobbyName;
             }
         }
     }

@@ -216,7 +216,7 @@ MonoBehaviour:
   m_CharacterValidation: 0
   m_RegexValue: 
   m_GlobalPointSize: 14
-  m_CharacterLimit: 0
+  m_CharacterLimit: 6
   m_OnEndEdit:
     m_PersistentCalls:
       m_Calls: []
@@ -1111,9 +1111,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fa7e84bf637c0b498fd3a370e745ba3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  playerNameInput: {fileID: 488147884}
-  lobbyCodeInput: {fileID: 21458898}
-  lobbyNameInput: {fileID: 377323682}
   menuCanvas: {fileID: 1329422062}
 --- !u!1 &777353264
 GameObject:
@@ -1850,6 +1847,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerNameInput: {fileID: 488147884}
+  lobbyCodeInput: {fileID: 21458898}
+  lobbyNameInput: {fileID: 377323682}
   menuCanvas: {fileID: 1329422062}
 --- !u!1 &1309605578
 GameObject:
