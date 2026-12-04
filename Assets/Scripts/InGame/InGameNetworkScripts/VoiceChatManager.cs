@@ -6,28 +6,57 @@ using Unity.Services.Authentication;
 using Unity.Services.Vivox;
 using Unity.Netcode;
 
-public class VoiceChatManager : NetworkBehaviour
+public class VoiceChatManager : MonoBehaviour
 {
 
+    public static VoiceChatManager instance;
+
+    private void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+
     private bool isMuted = false;
-    private bool isDeafened = false;
+    private bool switchingChannel = false;
+
+    private string currentChannel;
+
 
 
     //from https://docs.unity.com/en-us/vivox-unity/vivox-unity-first-steps
-
-    public override async void OnNetworkSpawn()
+    private async void Start()
     {
         await InitializeAsync();
         await LoginToVivoxAsync();
-        await JoinEchoChannelAsync();
+        await SwitchGroupChannelAsync("Lobby");
     }
 
     private async Task InitializeAsync()
     {
-        await UnityServices.InitializeAsync();
-        await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        //if they leave the lobby
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+        {
+            await UnityServices.InitializeAsync();
+        }
 
-        await VivoxService.Instance.InitializeAsync();
+        if (!AuthenticationService.Instance.IsSignedIn)
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        if (!VivoxService.Instance.IsLoggedIn)
+        {
+            await VivoxService.Instance.InitializeAsync();
+        }
     }
 
 
@@ -46,10 +75,57 @@ public class VoiceChatManager : NetworkBehaviour
     }
 
 
-    private async Task JoinEchoChannelAsync()
+    private async Task JoinGroupChannelAsync(string channelToJoin)
     {
-        string channelToJoin = "Lobby";
-        await VivoxService.Instance.JoinEchoChannelAsync(channelToJoin, ChatCapability.AudioOnly);
+        currentChannel = channelToJoin;
+        await VivoxService.Instance.JoinGroupChannelAsync(channelToJoin, ChatCapability.AudioOnly);
+
+        Debug.Log("Joined Group Channel: " + channelToJoin);
+    }
+
+    private async Task SwitchGroupChannelAsync(string channelToSwitchTo)
+    {
+        if (currentChannel == channelToSwitchTo || switchingChannel)
+            return;
+
+        switchingChannel = true;
+
+        try
+        {
+            if(!string.IsNullOrEmpty(currentChannel))
+            {
+                await LeaveEchoChannelAsync(currentChannel);
+            }
+            await JoinGroupChannelAsync(channelToSwitchTo);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        finally
+        {
+            switchingChannel = false;
+        }
+
+
+        currentChannel = channelToSwitchTo;
+    }
+
+    public async void SwitchChannelSafe(string channelToSwitchTo)
+    {
+        try
+        {
+            await SwitchGroupChannelAsync(channelToSwitchTo);
+        }
+        catch(Exception e)
+        {
+            Debug.LogException(e);
+        }
+    }
+
+    private async Task LeaveEchoChannelAsync(string channelToLeave)
+    {
+        await VivoxService.Instance.LeaveChannelAsync(channelToLeave);
     }
 
 
@@ -77,24 +153,32 @@ public class VoiceChatManager : NetworkBehaviour
         }
     }
 
-    private async Task LeaveEchoChannelAsync()
-    {
-        string channelToLeave = "Lobby";
-        await VivoxService.Instance.LeaveChannelAsync(channelToLeave);
-    }
-
     private async Task LogoutOfVivoxAsync()
     {
         await VivoxService.Instance.LogoutAsync();
     }
 
-    public override async void OnNetworkDespawn()
+
+    public async Task DisconnectFromVoiceChatAsync()
     {
-        if (IsOwner)
+        try
         {
-            await LeaveEchoChannelAsync();
-            await LogoutOfVivoxAsync();
+            if (VivoxService.Instance != null && VivoxService.Instance.IsLoggedIn)
+            {
+                await LeaveEchoChannelAsync(currentChannel);
+                await LogoutOfVivoxAsync();
+                Debug.Log("Disconnected from: " + currentChannel);
+            }
         }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+    }
+
+    private async void OnApplicationQuit()
+    {
+        await DisconnectFromVoiceChatAsync();
     }
 
 }

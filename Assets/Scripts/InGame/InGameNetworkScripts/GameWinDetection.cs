@@ -188,10 +188,29 @@ public class GameWinDetection : NetworkBehaviour
             return;
 
 
+        if (IsSpawned && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            SwitchToLobbyVoiceChatEveryoneRpc();
+        }
+        else
+        {
+            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+        }
+
         NetworkManager.Singleton.SceneManager.LoadScene(
                 "Lobby",
                 UnityEngine.SceneManagement.LoadSceneMode.Single);
+
     }
+
+
+
+    [Rpc(SendTo.Everyone)]
+    private void SwitchToLobbyVoiceChatEveryoneRpc()
+    {
+        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+    }
+
 
 
 }

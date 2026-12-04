@@ -2,8 +2,19 @@ using UnityEngine;
 
 public class Disconnect : MonoBehaviour
 {
-    public void DisconnectButtonPressed()
+    public async void DisconnectButtonPressed()
     {
-        NetworkGameManager.instance.StopConnection();
+        if (VoiceChatManager.instance != null)
+        {
+            await VoiceChatManager.instance.DisconnectFromVoiceChatAsync();
+        }
+
+        Destroy(VoiceChatManager.instance.gameObject);
+        Destroy(VoiceChatManager.instance);
+
+        if (NetworkGameManager.instance != null)
+        {
+            NetworkGameManager.instance.StopConnection();
+        }
     }
 }
