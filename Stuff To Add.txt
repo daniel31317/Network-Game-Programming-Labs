@@ -3,6 +3,7 @@ Online Multiplayer (unity relay)
 Seven Character
 
 Nice Extra Additions:
+remove build icon
 Cant have same name
 mute command
 base network spawn command in everything
