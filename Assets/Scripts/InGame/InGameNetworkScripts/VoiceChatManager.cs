@@ -13,7 +13,7 @@ public class VoiceChatManager : MonoBehaviour
 
     public static VoiceChatManager instance;
 
-    private async void Awake()
+    private void Awake()
     {
         if (instance != null && instance != this)
         {
@@ -22,9 +22,6 @@ public class VoiceChatManager : MonoBehaviour
         }
         instance = this;
         DontDestroyOnLoad(gameObject);
-
-        await InitializeAsync();
-        await LoginToVivoxAsync();
     }
 
     private List<string> channelJoinRequests = new List<string>();
@@ -40,29 +37,16 @@ public class VoiceChatManager : MonoBehaviour
 
     //from https://docs.unity.com/en-us/vivox-unity/vivox-unity-first-steps
 
-    private async Task InitializeAsync()
+
+
+
+    public async Task LoginToVivoxAsync()
     {
-        //if they leave the lobby
-        if (UnityServices.State != ServicesInitializationState.Initialized)
-        {
-            await UnityServices.InitializeAsync();         
-        }
-
-        if (!AuthenticationService.Instance.IsSignedIn)
-        {
-            await AuthenticationService.Instance.SignInAnonymouslyAsync();
-        }
-
         if (!VivoxService.Instance.IsLoggedIn)
         {
             await VivoxService.Instance.InitializeAsync();
         }
-    }
 
-
-
-    private async Task LoginToVivoxAsync()
-    {
         LoginOptions options = new LoginOptions();
 
         NetworkObject playerObj = NetworkManager.Singleton.LocalClient.PlayerObject;
@@ -142,6 +126,9 @@ public class VoiceChatManager : MonoBehaviour
 
     private void Update()
     {
+        if(VivoxService.Instance == null)
+            return;
+
         if (Input.GetKeyDown(KeyCode.M))
         {
             ToggleMute();

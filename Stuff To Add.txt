@@ -1,9 +1,9 @@
 Main Priorities:
-List of voice chats to join if already trying to join one
 Online Multiplayer (unity relay)
 Seven Character
 
 Nice Extra Additions:
+Cant have same name
 mute command
 base network spawn command in everything
 One animation to show it works

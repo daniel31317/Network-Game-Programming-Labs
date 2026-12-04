@@ -4,6 +4,6 @@ public class Join : MonoBehaviour
 {
     public void JoinButtonPressed()
     {
-        NetworkGameManager.instance.StartClient();
+        NetworkGameManager.instance.StartClientAsync();
     }
 }

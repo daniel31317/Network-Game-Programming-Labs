@@ -1,18 +1,16 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-using System.Xml;
+using System.Threading.Tasks;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
-using UnityEditor;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using Unity.Services.Vivox;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using static UnityEngine.EventSystems.EventTrigger;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
-
 
 public class NetworkGameManager : MonoBehaviour
 {
@@ -58,12 +56,16 @@ public class NetworkGameManager : MonoBehaviour
     private string sessionId;
 
     [SerializeField] private TMP_InputField playerNameInput;
+    [SerializeField] private TMP_InputField lobbyCodeInput;
+    [SerializeField] private TMP_InputField lobbyNameInput;
 
     [SerializeField] private Canvas menuCanvas;
 
     private FixedString64Bytes playerName;
 
     private bool connectedToServer = false;
+
+    private string lobbyCode;
 
     private struct ConnectedPlayersInfo
     {
@@ -93,7 +95,8 @@ public class NetworkGameManager : MonoBehaviour
     private List<ConnectedPlayersInfo> connectedPlayerInfo = new List<ConnectedPlayersInfo>();
     private List<BannedPlayersInfo> bannedPlayerInfo = new List<BannedPlayersInfo>();
 
-    public void StartHost()
+
+    public async void StartHostAsync()
     {
         NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
@@ -103,9 +106,25 @@ public class NetworkGameManager : MonoBehaviour
         NetworkManager.Singleton.ConnectionApprovalCallback = null;
         NetworkManager.Singleton.ConnectionApprovalCallback += ApprovalCheck;
 
-        NetworkManager.Singleton.StartHost();
+        await InitializeAsync();
 
         AssignInitialPlayerName();
+
+        string lobbyName = lobbyNameInput.text;
+
+        if (string.IsNullOrEmpty(lobbyName))
+        {
+            lobbyName = GetPlayerName() + "'s Lobby";
+        }
+
+        SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName }.WithRelayNetwork();
+
+        ISession session = await MultiplayerService.Instance.CreateSessionAsync(options);
+
+        lobbyCode = session.Code;
+
+        await VoiceChatManager.instance.LoginToVivoxAsync();
+
 
         VoiceChatManager.instance.SwitchChannelSafe("Lobby");
 
@@ -116,27 +135,54 @@ public class NetworkGameManager : MonoBehaviour
             );
     }
 
-    public void StartClient()
+
+
+
+    public async void StartClientAsync()
     {
         if (NetworkManager.Singleton.IsListening)
         {
             return;
         }
 
-        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+        if (string.IsNullOrEmpty(lobbyCodeInput.text))
+            return;
 
+        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
         NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
 
         byte[] sessionIdPayload = Encoding.UTF8.GetBytes(sessionId);
         NetworkManager.Singleton.NetworkConfig.ConnectionData = sessionIdPayload;
 
-        NetworkManager.Singleton.StartClient();
+        await InitializeAsync();
+
+        ISession session = await MultiplayerService.Instance.JoinSessionByCodeAsync(lobbyCodeInput.text);
+
+        lobbyCode = session.Code;
+
+        await VoiceChatManager.instance.LoginToVivoxAsync();
 
         AssignInitialPlayerName();
 
         VoiceChatManager.instance.SwitchChannelSafe("Lobby");
     }
+
+
+    private async Task InitializeAsync()
+    {
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+        {
+            await UnityServices.InitializeAsync();
+        }
+
+        if (!AuthenticationService.Instance.IsSignedIn)
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+    }
+
+
 
     private void OnEnable()
     {
@@ -321,10 +367,20 @@ public class NetworkGameManager : MonoBehaviour
         return sessionId;
     }
 
+    public string GetLobbyCode()
+    {
+        return lobbyCode;
+    }
+
 
     public void AssignInitialPlayerName()
     {
         string value = playerNameInput.text.ToString().Trim();
+
+        if (string.IsNullOrEmpty(value))
+        {
+            value = "Player";
+        }
 
         playerName = value;
     }

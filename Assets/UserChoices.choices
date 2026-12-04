@@ -15,10 +15,22 @@ MonoBehaviour:
   QuestionnaireVersion: 1.3
   UserAnswers:
     Answers:
+    - QuestionId: Pace
+      Answers:
+      - Fast
+    - QuestionId: Cheating
+      Answers:
+      - CheatingImportant
+    - QuestionId: CostSensitivity
+      Answers:
+      - BestExperience
+    - QuestionId: NetcodeArchitecture
+      Answers:
+      - ClientServer
     - QuestionId: PlayerCount
       Answers:
-      - 2
-  Preset: 0
+      - 8
+  Preset: 2
   SelectedSolutions:
-    SelectedHostingModel: 0
-    SelectedNetcodeSolution: 0
+    SelectedHostingModel: 2
+    SelectedNetcodeSolution: 2
