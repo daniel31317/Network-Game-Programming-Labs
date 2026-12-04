@@ -1,5 +1,5 @@
 Main Priorities:
-Team voice chat and lobby
+List of voice chats to join if already trying to join one
 Online Multiplayer (unity relay)
 Seven Character
 
