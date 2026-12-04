@@ -5,6 +5,8 @@ using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Vivox;
 using Unity.Netcode;
+using NUnit.Framework;
+using System.Collections.Generic;
 
 public class VoiceChatManager : MonoBehaviour
 {
@@ -25,7 +27,7 @@ public class VoiceChatManager : MonoBehaviour
         await LoginToVivoxAsync();
     }
 
-
+    private List<string> channelJoinRequests = new List<string>();
     private bool isMuted = false;
     private bool switchingChannel = false;
     private bool disconnecting = false;
@@ -87,8 +89,14 @@ public class VoiceChatManager : MonoBehaviour
 
     private async Task SwitchGroupChannelAsync(string channelToSwitchTo)
     {
-        if (currentChannel == channelToSwitchTo || switchingChannel || disconnecting)
+        if (currentChannel == channelToSwitchTo || disconnecting)
             return;
+
+        if(switchingChannel)
+        {
+            channelJoinRequests.Add(channelToSwitchTo);
+            return;
+        }
 
         switchingChannel = true;
 
@@ -138,6 +146,13 @@ public class VoiceChatManager : MonoBehaviour
         {
             ToggleMute();
         }
+
+        if(!switchingChannel && channelJoinRequests.Count > 0)
+        {
+            SwitchChannelSafe(channelJoinRequests[0]);
+            channelJoinRequests.RemoveAt(0);
+        }
+
 
         if (disconnected && !disconnecting && VivoxService.Instance.ActiveChannels.Count > 0)
         {
