@@ -58,19 +58,18 @@ public class SevenCharacter : NetworkPlayerCharacter
                 continue;
             }
 
-            if (!IsServer)
+
+            unconfirmedClientShots++;
+            currentAmmoLocal--;
+            UpdateAmmoUI();
+
+            if (currentAmmoLocal <= 0)
             {
-                unconfirmedClientShots++;
-                currentAmmoLocal--;
-                UpdateAmmoUI();
+                reloadEndTimeLocal = Time.time + reloadDuration;
 
-                if (currentAmmoLocal <= 0)
-                {
-                    reloadEndTimeLocal = Time.time + reloadDuration;
-
-                    RequestStartReloadServerRpc();
-                }
+                RequestStartReloadServerRpc();
             }
+            
 
             //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
             float burstInterval = (bulletsToFire > 1 && currentAmmoLocal > 0) ? 0.1f : FireInterval;
@@ -81,9 +80,11 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             //local (no delay)
             StartCoroutine(SpawnTrail(trail, hit.point));
+            AudioManager.instance.PLayLocalAudio(AudioManager.SoundType.GUNSHOT);
             //everyone else
             SpawnBulletTrailNotOwnerRpc(hit.point);
-
+            AudioManager.instance.PlaySoundForNotOwnerRpc(AudioManager.SoundType.GUNSHOT);
+  
             RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
 
             bulletsToFire--;

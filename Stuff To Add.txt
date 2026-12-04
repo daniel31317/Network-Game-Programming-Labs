@@ -1,5 +1,4 @@
 Main Priorities:
-player name
 no noise on seven gun
 Seven Character
 

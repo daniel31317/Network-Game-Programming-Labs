@@ -898,19 +898,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             nextFireTimeLocal = Time.time + FireInterval;
 
-            if (!IsServer)
+
+            unconfirmedClientShots++;
+            currentAmmoLocal--;
+            UpdateAmmoUI();
+
+            if (currentAmmoLocal <= 0)
             {
-                unconfirmedClientShots++;
-                currentAmmoLocal--;
-                UpdateAmmoUI();
+                reloadEndTimeLocal = Time.time + reloadDuration;
 
-                if (currentAmmoLocal <= 0)
-                {
-                    reloadEndTimeLocal = Time.time + reloadDuration;
-
-                    RequestStartReloadServerRpc();
-                }
+                RequestStartReloadServerRpc();
             }
+            
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
