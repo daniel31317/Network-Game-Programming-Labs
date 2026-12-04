@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using static Definitions;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 
 public class SpawnerManager : NetworkBehaviour

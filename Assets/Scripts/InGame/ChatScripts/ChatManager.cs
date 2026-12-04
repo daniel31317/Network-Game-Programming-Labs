@@ -3,11 +3,8 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using UnityEngine.Analytics;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 public class ChatManager : NetworkBehaviour
 {
