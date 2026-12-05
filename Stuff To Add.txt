@@ -1,8 +1,8 @@
 Main Priorities:
+Player name indexing issue
 Seven Character
 
 Nice Extra Additions:
-remove build icon
 Cant have same name
 mute command
 base network spawn command in everything
