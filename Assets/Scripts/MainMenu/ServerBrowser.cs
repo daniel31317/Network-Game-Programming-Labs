@@ -66,20 +66,35 @@ public class ServerBrowser : MonoBehaviour
 
     private void UpdateServerBrowserUI(IList<ISessionInfo> results)
     {
+
+        if (serverBrowser == null)
+            return;
+
+
         //clear okld gameobjects
         foreach (Transform child in serverBrowser)
         {
+            if (serverBrowser == null)
+                return;
+
             Destroy(child.gameObject);
         }
 
         foreach (ISessionInfo sessionInfo in results)
         {
+            if (sessionInfo.Name == "New Lobby")
+                continue;
+
+            if (serverBrowser == null)
+                return;
+
             GameObject temp = Instantiate(rowPrefab, serverBrowser);
 
             ServerBrowserRowProperties properties = temp.GetComponent<ServerBrowserRowProperties>();
 
             if (properties == null)
                 continue;
+
 
             properties.roomName.text = sessionInfo.Name;
             properties.playerAmount.text = $"{sessionInfo.MaxPlayers - sessionInfo.AvailableSlots}/{sessionInfo.MaxPlayers}";

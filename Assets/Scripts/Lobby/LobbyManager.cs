@@ -93,7 +93,7 @@ public class LobbyManager : NetworkBehaviour
 
     private IEnumerator WaitToJoinChannel(VoiceChatChannel channel)
     {
-        while (NetworkGameManager.instance.GetCurrentSession() == null || VoiceChatManager.instance == null)
+        while (NetworkGameManager.instance.GetCurrentSession() == null || VoiceChatManager.instance == null || !VoiceChatManager.instance.GetLoggedIn())
         {
             yield return null;
         }

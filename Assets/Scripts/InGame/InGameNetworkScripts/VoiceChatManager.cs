@@ -54,7 +54,7 @@ public class VoiceChatManager : MonoBehaviour
             options.DisplayName = NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<NetworkPlayerCharacter>().GetPlayerName().ToString();
         }
 
-            await VivoxService.Instance.LoginAsync(options);
+        await VivoxService.Instance.LoginAsync(options);
     }
 
 
@@ -239,6 +239,11 @@ public class VoiceChatManager : MonoBehaviour
     public VoiceChatChannel GetCurrentVoiceChatChannel()
     {
         return currentChannel;
+    }
+
+    public bool GetLoggedIn()
+    {
+        return VivoxService.Instance.IsLoggedIn;
     }
 
 }

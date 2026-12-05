@@ -290,6 +290,7 @@ public class Ability : PooledNetworkObject
 
         if ((Time.time >= abilityDespawnTime && DespawnAbility()) || shooterDisconnected || !shooter.GetIsAlive())
         {
+            AbilityDespawn();
             ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
         }
 
@@ -336,6 +337,12 @@ public class Ability : PooledNetworkObject
     protected virtual void UseAbility()
     {
 
+    }
+
+    protected virtual void AbilityDespawn()
+    {
+        if (!IsServer)
+            return;
     }
 
     protected virtual bool DespawnAbility()

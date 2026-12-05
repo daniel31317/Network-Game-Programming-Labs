@@ -21,7 +21,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         IsZiplining = 1 << 2, //0000 0100
         IsReloading = 1 << 3, //0000 1000
         IsDisconnected = 1 << 4, //0001 0000
-        ReturnToLobby = 1 << 5 //0010 0000
+        IsStunned = 1 << 5, //0010 0000
+        ReturnToLobby = 1 << 6 //0100 0000
     }
 
     protected NetworkVariable<PlayerStateFlags> PlayerStates = new NetworkVariable<PlayerStateFlags>();
@@ -119,6 +120,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected bool movementInverted = false;
     protected NavMeshAgent navMeshAgent;
     protected ZoneIndex lastZoneIndex;
+    protected bool ziplineLerping = false;
 
 
     [Header("Ability Cooldowns")]
@@ -233,6 +235,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.CanMove, true);
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
             SetPlayerState(PlayerStateFlags.IsReloading, false);
+            SetPlayerState(PlayerStateFlags.IsStunned, false);
             SetPlayerState(PlayerStateFlags.ReturnToLobby, false);
             SetDisconnectedState(false);
 
@@ -411,7 +414,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsTyping)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsStunned) || IsTyping)
         {
             moveInput = Vector2.zero;
             aimInput = Vector2.zero;
@@ -523,7 +526,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleZiplineInput()
     {
-        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
         if (controls.Player.Zipline.WasPressedThisFrame())
@@ -752,6 +755,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual IEnumerator StartZiplineLerpPosition(Vector3 targetPosition, float duration)
     {
+        if(ziplineLerping)
+        {
+            yield break;
+        }
+
+        ziplineLerping = true;
+
         Vector3 startPosition = transform.position;
         float elapsedTime = 0f;
 
@@ -769,6 +779,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         transform.position = targetPosition;
+
+        ziplineLerping = false;
     }
 
     public void SetDisconnectedState(bool isDisconnected)
@@ -858,7 +870,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAimingInput()
     {
-        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
         float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
@@ -874,7 +886,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void HandleShootingInput()
     {
-        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
@@ -1090,7 +1102,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAbilityInputs()
     {
-        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
         if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)

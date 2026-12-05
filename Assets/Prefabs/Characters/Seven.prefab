@@ -1360,7 +1360,7 @@ MonoBehaviour:
   AbilityThreeCooldown: 1
   AbilityFourCooldown: 1
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: b03b9fbffa8bea84b8404d82c2899081, type: 3}
-  AbilityTwoPrefab: {fileID: 0}
+  AbilityTwoPrefab: {fileID: 8605639241668444922, guid: d587215a3430ae044af63e57ae2c2f7f, type: 3}
   AbilityThreePrefab: {fileID: 0}
   AbilityFourPrefab: {fileID: 2750194535114696487, guid: 3679b36b63c9d6e42b7624a37de0a919, type: 3}
   IsTyping: 0

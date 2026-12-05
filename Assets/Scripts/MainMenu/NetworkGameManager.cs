@@ -17,13 +17,15 @@ public class NetworkGameManager : MonoBehaviour
 {
     public static NetworkGameManager instance;
 
+    private Task initialiseAsyncTask;
+
     private void Awake()
     {
         if (instance == null)
         {
             instance = this;
             sessionId = Guid.NewGuid().ToString();
-            InitialiseAsyncSafe();
+            initialiseAsyncTask = InitialiseAsync();
             DontDestroyOnLoad(gameObject);
         }
         else
@@ -141,30 +143,49 @@ public class NetworkGameManager : MonoBehaviour
 
         creatingScreen.SetActive(true);
 
-        bool privateLobby = privateLobbyToggle.isOn;
-
-        SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName, IsPrivate = privateLobby }.WithRelayNetwork();
-
-        currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
-
-        lobbyCode = currentSession.Code;
-
-        if (createLobbyNameLater)
+        try
         {
-            currentSession.AsHost().Name = "Lobby " + lobbyCode;
-            await currentSession.AsHost().SavePropertiesAsync();
+            await initialiseAsyncTask;
+
+            bool privateLobby = privateLobbyToggle.isOn;
+
+            SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName, IsPrivate = privateLobby }.WithRelayNetwork();
+
+            currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
+
+            lobbyCode = currentSession.Code;
+
+            if (createLobbyNameLater)
+            {
+                currentSession.AsHost().Name = "Lobby " + lobbyCode;
+                await currentSession.AsHost().SavePropertiesAsync();
+            }
+
+            await VoiceChatManager.instance.LoginToVivoxAsync();
+
+
+            VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
+
+
+            NetworkManager.Singleton.SceneManager.LoadScene(
+                    "Lobby",
+                    UnityEngine.SceneManagement.LoadSceneMode.Single
+                );
         }
+        catch(Exception e)
+        {
+            Debug.Log(e);
 
-        await VoiceChatManager.instance.LoginToVivoxAsync();
+            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
 
+            await LeaveSessionAsync(false);
 
-        VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
-
-
-        NetworkManager.Singleton.SceneManager.LoadScene(
-                "Lobby",
-                UnityEngine.SceneManagement.LoadSceneMode.Single
-            );
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            {
+                NetworkManager.Singleton.Shutdown();
+            }
+        }
     }
 
 
@@ -193,6 +214,8 @@ public class NetworkGameManager : MonoBehaviour
 
         try
         {
+            await initialiseAsyncTask;
+
             currentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(lobbyCodeInput.text.Trim());
 
             lobbyCode = currentSession.Code;
@@ -275,18 +298,6 @@ public class NetworkGameManager : MonoBehaviour
         if (!AuthenticationService.Instance.IsSignedIn)
         {
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
-        }
-    }
-
-    private async void InitialiseAsyncSafe()
-    {
-        try
-        {
-            await InitialiseAsync();
-        }
-        catch(Exception e)
-        {
-            Debug.LogException(e);
         }
     }
 

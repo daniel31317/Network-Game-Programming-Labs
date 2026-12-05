@@ -7,11 +7,12 @@ public class MinaThreeAbility : Debuff
     private int DamageOnCompletion = 67;
 
     private bool FinalDebuffApplied = false;
-    private float DebuffCompletedTimeout = 10;
 
 
     public override void ApplyDebuff(ulong shooterClientId)
     {
+        debuffAliveTime = 10;
+
         base.ApplyDebuff(shooterClientId);
         //so it has to be applied 6 times to activate
 
@@ -33,6 +34,7 @@ public class MinaThreeAbility : Debuff
             if (npc.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
                 npc.TakeDamage(ExtraDamageOnHit, shooter);
+                debuffRemoveTime = Time.time + debuffAliveTime;
 
                 if (debuffCompletion >= 100)
                 {
@@ -61,6 +63,7 @@ public class MinaThreeAbility : Debuff
             if (minion.GetTeam() != shooter.GetPlayerTeam())
             {
                 minion.TakeDamage(ExtraDamageOnHit, shooter);
+                debuffRemoveTime = Time.time + debuffAliveTime;
 
                 //tower dont give stack
                 if (debuffCompletion >= 100)
@@ -82,6 +85,7 @@ public class MinaThreeAbility : Debuff
             if (tower.GetTeam() != shooter.GetPlayerTeam())
             {
                 tower.TakeDamage(ExtraDamageOnHit, shooter);
+                debuffRemoveTime = Time.time + debuffAliveTime;
 
                 //tower dont give stack
                 if (debuffCompletion >= 100)
@@ -95,29 +99,5 @@ public class MinaThreeAbility : Debuff
         }
 
     }
-
-
-    //remove the debuff after a certain amount of time
-
-    protected override void Update()
-    {
-        if (PauseManager.instance.GetPausedStatus())
-        {
-            return;
-        }
-
-        base.Update();
-        if(FinalDebuffApplied)
-        {
-            DebuffCompletedTimeout -= Time.deltaTime;
-
-            if(DebuffCompletedTimeout <= 0)
-            {
-                Destroy(this);
-            }
-        }
-
-    }
-
 
 }

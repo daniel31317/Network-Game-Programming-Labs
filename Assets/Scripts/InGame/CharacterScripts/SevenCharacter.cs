@@ -119,6 +119,31 @@ public class SevenCharacter : NetworkPlayerCharacter
     }
 
 
+    protected override void UseAbilityTwo()
+    {
+        base.UseAbilityTwo();
+
+        Vector3 positionOffset = new Vector3(0, 3.4f, 0.0f);
+
+        Vector3 abilityRotOffset = new Vector3(0, 0, 180);
+        Vector3 abilityPositionOffset = playerVisual.transform.up * 3.4f;
+
+        Vector3 newPos = transform.position + abilityPositionOffset;
+        Vector3 newRot = playerVisual.transform.rotation.eulerAngles + abilityRotOffset;
+
+        GameObject abilitytwo = ObjectPoolingManager.InstantiatePooledObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot), true);
+
+
+        if (abilitytwo.TryGetComponent<SevenTwoAbility>(out SevenTwoAbility abilityScript))
+        {
+            abilityScript.InitialiseAbility(OwnerClientId);
+            abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId, true);
+            abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
+        }
+
+    }
+
+
 
     protected override void UseAbilityFour()
     {
