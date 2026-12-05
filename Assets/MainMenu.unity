@@ -1450,6 +1450,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   menuCanvas: {fileID: 1329422062}
+  joiningScreen: {fileID: 1403242589}
+  creatingScreen: {fileID: 1890111523}
 --- !u!1 &777353264
 GameObject:
   m_ObjectHideFlags: 0
