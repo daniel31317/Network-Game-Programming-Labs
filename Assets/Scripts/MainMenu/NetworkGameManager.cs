@@ -187,7 +187,7 @@ public class NetworkGameManager : MonoBehaviour
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
             NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
 
-            await CleanupSessionAsync(false);
+            await LeaveSessionAsync(false);
 
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
             {
@@ -233,7 +233,7 @@ public class NetworkGameManager : MonoBehaviour
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
             NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
 
-            await CleanupSessionAsync(false);
+            await LeaveSessionAsync(false);
 
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
             {
@@ -329,7 +329,7 @@ public class NetworkGameManager : MonoBehaviour
             {
                 DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
 
-                await CleanupSessionAsync(false);
+                await LeaveSessionAsync(false);
 
                 if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
                 {
@@ -341,7 +341,7 @@ public class NetworkGameManager : MonoBehaviour
             }
         }
 
-        await CleanupSessionAsync(NetworkManager.Singleton.IsServer);
+        await LeaveSessionAsync(NetworkManager.Singleton.IsServer);
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {
@@ -351,7 +351,7 @@ public class NetworkGameManager : MonoBehaviour
         SceneManager.LoadScene("MainMenu");
     }
 
-    private async Task CleanupSessionAsync(bool isHost)
+    private async Task LeaveSessionAsync(bool isHost)
     {
         if (currentSession == null)
             return;
