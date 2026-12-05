@@ -288,7 +288,7 @@ public class Ability : PooledNetworkObject
 
         bool shooterDisconnected = shooter.IsPlayerStateActive(NetworkPlayerCharacter.PlayerStateFlags.IsDisconnected);
 
-        if ((Time.time >= abilityDespawnTime && DespawnAbility()) || shooterDisconnected)
+        if ((Time.time >= abilityDespawnTime && DespawnAbility()) || shooterDisconnected || !shooter.GetIsAlive())
         {
             ObjectPoolingManager.ReturnObjectToPool(gameObject, true);
         }

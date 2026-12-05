@@ -75,6 +75,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     //override some things if using ability 2 to charge
     protected override void HandlePlayerMovement()
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
+            return;
+
+
         if(!usingTwoAbility.Value)
         {
             base.HandlePlayerMovement();
@@ -179,6 +183,15 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             return;
         }
 
+        if(!IsPlayerStateActive(PlayerStateFlags.IsAlive))
+        {
+            followTransformObject = null;
+            followObjectDespawned = true;
+            abilityFourObject = null;
+            RequestChangeInUsingFourAbilityServerRpc(false);
+            return;
+        }
+
         if (followTransformObject == null)
             return;
 
@@ -273,7 +286,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
 
-        [Rpc(SendTo.Owner)]
+    [Rpc(SendTo.Owner)]
     public void SetUsedAbilityOwnerRpc(bool val)
     {
         usedAbilityFour = val;

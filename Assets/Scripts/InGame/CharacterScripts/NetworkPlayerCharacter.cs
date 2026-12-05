@@ -423,7 +423,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             RequestRespawnServerRpc();
         }
 
-
         HandleAbilityInputs();
 
         UpdateAbilityUI();
@@ -524,7 +523,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleZiplineInput()
     {
-        if (IsTyping)
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
             return;
 
         if (controls.Player.Zipline.WasPressedThisFrame())
@@ -859,6 +858,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAimingInput()
     {
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+            return;
 
         float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
 
@@ -873,6 +874,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void HandleShootingInput()
     {
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+            return;
+
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
         {
             UpdateReloadUI();
@@ -1086,7 +1090,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void HandleAbilityInputs()
     {
-        if (IsTyping)
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining))
             return;
 
         if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
