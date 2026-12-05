@@ -1,7 +1,8 @@
 Main Priorities:
-Private Lobbies
+hearing people in different lobbies
+player does not leave lobby on disconnect
 Seven Character
-make Abrahams have shotgun
+Make Abrahams have shotgun
 Scoreboard
 
 Nice Extra Additions:

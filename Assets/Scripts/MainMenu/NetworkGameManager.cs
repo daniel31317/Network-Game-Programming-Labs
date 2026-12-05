@@ -11,6 +11,7 @@ using Unity.Services.Multiplayer;
 using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using WebSocketSharp;
 
 public class NetworkGameManager : MonoBehaviour
@@ -64,6 +65,7 @@ public class NetworkGameManager : MonoBehaviour
     private TMP_InputField playerNameInput;
     private TMP_InputField lobbyCodeInput;
     private TMP_InputField lobbyNameInput;
+    private Toggle privateLobbyToggle;
 
     private string sessionId;
 
@@ -140,7 +142,9 @@ public class NetworkGameManager : MonoBehaviour
 
         creatingScreen.SetActive(true);
 
-        SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName }.WithRelayNetwork();
+        bool privateLobby = privateLobbyToggle.isOn;
+
+        SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName, IsPrivate = privateLobby }.WithRelayNetwork();
 
         currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
 
@@ -481,6 +485,8 @@ public class NetworkGameManager : MonoBehaviour
 
                 joiningScreen = mmp.joiningScreen;
                 creatingScreen = mmp.creatingScreen;
+
+                privateLobbyToggle = mmp.privateLobbyToggle;
             }
 
             ServerBrowser.instance.StartRefreshingServerBrowser();
