@@ -11,6 +11,7 @@ using Unity.Services.Multiplayer;
 using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using WebSocketSharp;
 
 public class NetworkGameManager : MonoBehaviour
 {
@@ -66,7 +67,6 @@ public class NetworkGameManager : MonoBehaviour
 
     private string sessionId;
 
-    [SerializeField] private Canvas menuCanvas;
     private GameObject joiningScreen;
     private GameObject creatingScreen;
 
@@ -121,9 +121,21 @@ public class NetworkGameManager : MonoBehaviour
 
         lobbyName = lobbyNameInput.text;
 
+        bool createLobbyNameLater = false;
+
         if (string.IsNullOrEmpty(lobbyName))
         {
-            lobbyName = GetPlayerName() + "'s Lobby";
+            FixedString64Bytes playerName = GetPlayerName();
+            if (!string.IsNullOrEmpty(playerName.ToString()))
+            {
+                lobbyName = playerName + "'s Lobby";
+            }
+            else
+            {
+                lobbyName = "New Lobby";
+                createLobbyNameLater = true;
+
+            }
         }
 
         creatingScreen.SetActive(true);
@@ -133,6 +145,12 @@ public class NetworkGameManager : MonoBehaviour
         currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
 
         lobbyCode = currentSession.Code;
+
+        if (createLobbyNameLater)
+        {
+            currentSession.AsHost().Name = "Lobby " + lobbyCode;
+            await currentSession.AsHost().SavePropertiesAsync();
+        }
 
         await VoiceChatManager.instance.LoginToVivoxAsync();
 
@@ -453,7 +471,6 @@ public class NetworkGameManager : MonoBehaviour
             MainMenuProperties mmp = FindFirstObjectByType<MainMenuProperties>();
             if(mmp != null)
             {
-                menuCanvas = mmp.menuCanvas;
                 playerNameInput = mmp.playerNameInput;
                 playerNameInput.text = playerName.ToString();
 
@@ -463,7 +480,6 @@ public class NetworkGameManager : MonoBehaviour
                 lobbyNameInput.text = lobbyName;
 
                 joiningScreen = mmp.joiningScreen;
-
                 creatingScreen = mmp.creatingScreen;
             }
 
@@ -511,11 +527,6 @@ public class NetworkGameManager : MonoBehaviour
     public void AssignInitialPlayerName()
     {
         string value = playerNameInput.text.ToString().Trim();
-
-        if (string.IsNullOrEmpty(value))
-        {
-            value = "Player";
-        }
 
         playerName = value;
     }
