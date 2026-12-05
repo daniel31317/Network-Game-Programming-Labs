@@ -103,6 +103,7 @@ public class VoiceChatManager : MonoBehaviour
     {
         try
         {
+            channelToSwitchTo += NetworkGameManager.instance.GetCurrentSessionId();
             await SwitchGroupChannelAsync(channelToSwitchTo);
         }
         catch(Exception e)

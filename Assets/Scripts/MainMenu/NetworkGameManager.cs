@@ -556,4 +556,9 @@ public class NetworkGameManager : MonoBehaviour
     {
         bannedPlayerInfo.RemoveAll(b => string.Equals(b.ClientName, playerName, StringComparison.OrdinalIgnoreCase));
     }
+
+    public string GetCurrentSessionId()
+    {
+        return currentSession.Id;
+    }
 }
