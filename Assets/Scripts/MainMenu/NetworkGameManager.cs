@@ -67,8 +67,8 @@ public class NetworkGameManager : MonoBehaviour
     private string sessionId;
 
     [SerializeField] private Canvas menuCanvas;
-    [SerializeField] private GameObject joiningScreen;
-    [SerializeField] private GameObject creatingScreen;
+    private GameObject joiningScreen;
+    private GameObject creatingScreen;
 
     private FixedString64Bytes playerName;
 
@@ -461,6 +461,10 @@ public class NetworkGameManager : MonoBehaviour
 
                 lobbyNameInput = mmp.lobbyNameInput;
                 lobbyNameInput.text = lobbyName;
+
+                joiningScreen = mmp.joiningScreen;
+
+                creatingScreen = mmp.creatingScreen;
             }
 
             ServerBrowser.instance.StartRefreshingServerBrowser();
