@@ -2,6 +2,7 @@ using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using static Definitions;
 
@@ -50,7 +51,11 @@ public class LobbyManager : NetworkBehaviour
                 }
             }
         }
+
+        //StartCoroutine(WaitToJoinVoiceChannel());
+
     }
+
 
     public override void OnNetworkDespawn()
     {
@@ -60,6 +65,7 @@ public class LobbyManager : NetworkBehaviour
             NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
     }
+
 
     private void HandleClientConnected(ulong clientId)
     {
@@ -75,6 +81,24 @@ public class LobbyManager : NetworkBehaviour
         NetworkObject netObj = temp.GetComponent<NetworkObject>();
         netObj.SpawnAsPlayerObject(clientId, destroyWithScene: false);
         StartCoroutine(SetClientPlayerObject(clientId, netObj));
+
+        JoinLobbyVoiceChatOwnerRpc(VoiceChatChannel.Lobby, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void JoinLobbyVoiceChatOwnerRpc(VoiceChatChannel channel, RpcParams param)
+    {
+        StartCoroutine(WaitToJoinChannel(channel));
+    }
+
+    private IEnumerator WaitToJoinChannel(VoiceChatChannel channel)
+    {
+        while (NetworkGameManager.instance.GetCurrentSession() == null || VoiceChatManager.instance == null)
+        {
+            yield return null;
+        }
+
+        VoiceChatManager.instance.SwitchChannelSafe(channel);
     }
 
     private void HandleClientDisconnected(ulong clientId)

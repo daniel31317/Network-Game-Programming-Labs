@@ -280,12 +280,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 movementInverted = true;
                 //https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/and-layermasks/layermask-remove
                 BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
-                VoiceChatManager.instance.SwitchChannelSafe("RedTeam");
+                VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Red);
             }
             else if (t == Team.BLUE)
             {
                 BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
-                VoiceChatManager.instance.SwitchChannelSafe("BlueTeam");
+                VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Blue);
             }
 
 

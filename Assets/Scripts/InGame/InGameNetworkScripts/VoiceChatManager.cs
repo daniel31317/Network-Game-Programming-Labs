@@ -1,13 +1,14 @@
 using System;
-using System.Threading.Tasks;
-using UnityEngine;
-using Unity.Services.Vivox;
-using Unity.Netcode;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Services.Multiplayer;
+using Unity.Services.Vivox;
+using UnityEngine;
+using static Definitions;
 
 public class VoiceChatManager : MonoBehaviour
 {
-
     public static VoiceChatManager instance;
 
     private void Awake()
@@ -21,14 +22,15 @@ public class VoiceChatManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    private List<string> channelJoinRequests = new List<string>();
+    private List<VoiceChatChannel> channelJoinRequests = new List<VoiceChatChannel>();
     private bool isMuted = false;
     private bool switchingChannel = false;
     private bool disconnecting = false;
     private bool disconnected = true;
 
 
-    private string currentChannel;
+    private string currentChannelId;
+    private VoiceChatChannel currentChannel;
 
 
 
@@ -56,26 +58,27 @@ public class VoiceChatManager : MonoBehaviour
     }
 
 
-    private async Task JoinGroupChannelAsync(string channelToJoin)
+    private async Task JoinGroupChannelAsync(VoiceChatChannel channel, string channelToJoin)
     {
         if(!VivoxService.Instance.ActiveChannels.ContainsKey(channelToJoin))
         {
             await VivoxService.Instance.JoinGroupChannelAsync(channelToJoin, ChatCapability.AudioOnly);
         }
         disconnected = false;
-        currentChannel = channelToJoin;
+        currentChannelId = channelToJoin;
+        currentChannel = channel;
         Debug.Log("Joined Group Channel: " + channelToJoin);
     }
 
 
-    private async Task SwitchGroupChannelAsync(string channelToSwitchTo)
+    private async Task SwitchGroupChannelAsync(VoiceChatChannel channel, string channelToSwitchTo)
     {
-        if (currentChannel == channelToSwitchTo || disconnecting)
+        if (currentChannelId == channelToSwitchTo || disconnecting)
             return;
 
         if(switchingChannel)
         {
-            channelJoinRequests.Add(channelToSwitchTo);
+            channelJoinRequests.Add(channel);
             return;
         }
 
@@ -84,7 +87,7 @@ public class VoiceChatManager : MonoBehaviour
         try
         { 
             await LeaveAllChannelAsync();       
-            await JoinGroupChannelAsync(channelToSwitchTo);
+            await JoinGroupChannelAsync(channel, channelToSwitchTo);
         }
         catch (Exception e)
         {
@@ -96,15 +99,34 @@ public class VoiceChatManager : MonoBehaviour
         }
 
 
-        currentChannel = channelToSwitchTo;
+        currentChannelId = channelToSwitchTo;
     }
 
-    public async void SwitchChannelSafe(string channelToSwitchTo)
+    public async void SwitchChannelSafe(VoiceChatChannel channel)
     {
         try
         {
-            channelToSwitchTo += NetworkGameManager.instance.GetCurrentSessionId();
-            await SwitchGroupChannelAsync(channelToSwitchTo);
+            if(channel == VoiceChatChannel.None)
+                return;
+
+            string channelToSwitchTo = "Lobby";
+
+            if(channel == VoiceChatChannel.Blue)
+            {
+                channelToSwitchTo = "BlueTeam";
+            }
+            else if(channel == VoiceChatChannel.Red)
+            {
+                channelToSwitchTo = "RedTeam";
+            }
+
+
+            ISession currentSession = NetworkGameManager.instance.GetCurrentSession();
+            if (currentSession == null)
+                return;
+
+            channelToSwitchTo += currentSession.Id;
+            await SwitchGroupChannelAsync(channel, channelToSwitchTo);
         }
         catch(Exception e)
         {
@@ -193,9 +215,10 @@ public class VoiceChatManager : MonoBehaviour
                     await LogoutOfVivoxAsync();
                 }
                 
-                Debug.Log("Disconnected from: " + currentChannel);
+                Debug.Log("Disconnected from: " + currentChannelId);
 
-                currentChannel = null;
+                currentChannelId = null;
+                currentChannel = VoiceChatChannel.None;
             }
         }
         catch (Exception e)
@@ -211,6 +234,11 @@ public class VoiceChatManager : MonoBehaviour
     private async void OnApplicationQuit()
     {
         await DisconnectFromVoiceChatAsync(true);
+    }
+
+    public VoiceChatChannel GetCurrentVoiceChatChannel()
+    {
+        return currentChannel;
     }
 
 }

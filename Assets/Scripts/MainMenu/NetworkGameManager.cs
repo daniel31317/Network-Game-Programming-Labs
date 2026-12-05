@@ -8,11 +8,10 @@ using Unity.Netcode;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
-using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using WebSocketSharp;
+using static Definitions;
 
 public class NetworkGameManager : MonoBehaviour
 {
@@ -159,7 +158,7 @@ public class NetworkGameManager : MonoBehaviour
         await VoiceChatManager.instance.LoginToVivoxAsync();
 
 
-        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+        VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
 
 
         NetworkManager.Singleton.SceneManager.LoadScene(
@@ -200,7 +199,7 @@ public class NetworkGameManager : MonoBehaviour
 
             await VoiceChatManager.instance.LoginToVivoxAsync();
 
-            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+            VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
         }
         catch(Exception e)
         {
@@ -246,7 +245,7 @@ public class NetworkGameManager : MonoBehaviour
 
             await VoiceChatManager.instance.LoginToVivoxAsync();
 
-            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+            VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
         }
         catch (Exception e)
         {
@@ -309,7 +308,8 @@ public class NetworkGameManager : MonoBehaviour
 
     private void HandleClientConnected(ulong clientId)
     {
-        if (!NetworkManager.Singleton.IsServer) return;
+        if (!NetworkManager.Singleton.IsServer) 
+            return;
     }
 
 
@@ -417,6 +417,7 @@ public class NetworkGameManager : MonoBehaviour
             if (bannedPlayerInfo[i].SessionId == clientSessionId)
             {
                 response.Approved = false;
+                joiningScreen.SetActive(false);
                 return;
             }
         }
@@ -557,8 +558,8 @@ public class NetworkGameManager : MonoBehaviour
         bannedPlayerInfo.RemoveAll(b => string.Equals(b.ClientName, playerName, StringComparison.OrdinalIgnoreCase));
     }
 
-    public string GetCurrentSessionId()
+    public ISession GetCurrentSession()
     {
-        return currentSession.Id;
+        return currentSession;
     }
 }

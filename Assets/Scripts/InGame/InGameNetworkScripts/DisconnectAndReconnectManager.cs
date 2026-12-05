@@ -149,17 +149,26 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
     [Rpc(SendTo.SpecifiedInParams)]
     private void JoinVoiceChatTeamOwnerRpc(Team team, RpcParams param)
     {
-        switch(team)
+        StartCoroutine(WaitUntilJoinedLobbyVoiceChat(team));
+    }
+
+    private IEnumerator WaitUntilJoinedLobbyVoiceChat(Team team)
+    {
+        while(NetworkGameManager.instance.GetCurrentSession() == null)
+        {
+            yield return null;
+        }
+
+        switch (team)
         {
             case Team.BLUE:
-                VoiceChatManager.instance.SwitchChannelSafe("BlueTeam");
+                VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Blue);
                 break;
             case Team.RED:
-                VoiceChatManager.instance.SwitchChannelSafe("BlueTeam");
+                VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Red);
                 break;
             default: break;
         }
-
     }
 
 

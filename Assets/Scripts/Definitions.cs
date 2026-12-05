@@ -2,6 +2,14 @@
 
 public static class Definitions
 {
+    public enum VoiceChatChannel
+    {
+        None,
+        Lobby,
+        Blue,
+        Red
+    }
+
     [Serializable]
     public enum Team
     {

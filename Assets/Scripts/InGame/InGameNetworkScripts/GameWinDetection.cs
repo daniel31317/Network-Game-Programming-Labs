@@ -194,7 +194,7 @@ public class GameWinDetection : NetworkBehaviour
         }
         else
         {
-            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+            VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Lobby);
         }
 
         NetworkManager.Singleton.SceneManager.LoadScene(
@@ -208,7 +208,7 @@ public class GameWinDetection : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     private void SwitchToLobbyVoiceChatEveryoneRpc()
     {
-        VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+        VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Lobby);
     }
 
 
