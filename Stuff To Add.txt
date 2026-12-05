@@ -1,6 +1,7 @@
 Main Priorities:
 Player name indexing issue
 Seven Character
+make Abrahams have shotgun
 Scoreboard
 
 Nice Extra Additions:
