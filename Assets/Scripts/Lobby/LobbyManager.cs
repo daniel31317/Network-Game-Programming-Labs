@@ -26,7 +26,6 @@ public class LobbyManager : NetworkBehaviour
 
 
     private List<GameObject> activeUICards = new List<GameObject>();
-    private Dictionary<ulong, Team> oldTeamsInfo = new Dictionary<ulong, Team>();
 
 
     public override void OnNetworkSpawn()
@@ -36,6 +35,7 @@ public class LobbyManager : NetworkBehaviour
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
         }
 
         if(IsServer)
@@ -57,6 +57,7 @@ public class LobbyManager : NetworkBehaviour
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
     }
 
@@ -74,17 +75,11 @@ public class LobbyManager : NetworkBehaviour
         NetworkObject netObj = temp.GetComponent<NetworkObject>();
         netObj.SpawnAsPlayerObject(clientId, destroyWithScene: false);
         StartCoroutine(SetClientPlayerObject(clientId, netObj));
+    }
 
-
-        if (!oldTeamsInfo.ContainsKey(clientId))
-            return;
-
-        if(temp.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
-        {
-            lps.RequestTeamChangeServerRpc(oldTeamsInfo[clientId]);
-        }
-
-
+    private void HandleClientDisconnected(ulong clientId)
+    {
+        RebuildLobbyCards();
     }
 
 
@@ -183,7 +178,6 @@ public class LobbyManager : NetworkBehaviour
         {
             if (lobbyPlayerStates[i].TryGetComponent<NetworkObject>(out NetworkObject no))
             {
-                oldTeamsInfo.TryAdd(no.OwnerClientId, lobbyPlayerStates[i].GetPlayerTeam());
                 no.Despawn();
             }
         }

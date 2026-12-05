@@ -1,5 +1,4 @@
 Main Priorities:
-player does not leave lobby on disconnect
 Seven Character
 Make Abrahams have shotgun
 Scoreboard
