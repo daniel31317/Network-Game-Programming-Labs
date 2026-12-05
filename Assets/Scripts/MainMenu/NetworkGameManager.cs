@@ -22,20 +22,28 @@ public class NetworkGameManager : MonoBehaviour
         {
             instance = this;
             sessionId = Guid.NewGuid().ToString();
+            InitialiseAsyncSafe();
+            DontDestroyOnLoad(gameObject);
         }
         else
         {
             Destroy(gameObject);
+            return;
         }
-
-
-        Debug.Log(sessionId);
-
-        DontDestroyOnLoad(gameObject);
     }
 
     private void Start()
     {
+        if(creatingScreen != null)
+        {
+            creatingScreen.SetActive(false);
+        }
+
+        if (joiningScreen != null)
+        {
+            joiningScreen.SetActive(false);
+        }
+
         //this is so the players session id is unique to them and even if the close the game they wil lstill ahve the same id and be able to rejoin
 
         /* Add back in before exe
@@ -59,6 +67,8 @@ public class NetworkGameManager : MonoBehaviour
     private string sessionId;
 
     [SerializeField] private Canvas menuCanvas;
+    [SerializeField] private GameObject joiningScreen;
+    [SerializeField] private GameObject creatingScreen;
 
     private FixedString64Bytes playerName;
 
@@ -109,14 +119,14 @@ public class NetworkGameManager : MonoBehaviour
 
         AssignInitialPlayerName();
 
-        await InitializeAsync();
-
         lobbyName = lobbyNameInput.text;
 
         if (string.IsNullOrEmpty(lobbyName))
         {
             lobbyName = GetPlayerName() + "'s Lobby";
         }
+
+        creatingScreen.SetActive(true);
 
         SessionOptions options = new SessionOptions { MaxPlayers = 8, Name = lobbyName }.WithRelayNetwork();
 
@@ -158,7 +168,7 @@ public class NetworkGameManager : MonoBehaviour
 
         AssignInitialPlayerName();
 
-        await InitializeAsync();
+        joiningScreen.SetActive(true);
 
         try
         {
@@ -177,7 +187,55 @@ public class NetworkGameManager : MonoBehaviour
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
             NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
 
-            if (NetworkManager.Singleton.IsListening)
+            await CleanupSessionAsync(false);
+
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            {
+                NetworkManager.Singleton.Shutdown();
+            }
+        }
+
+    }
+
+    public async void StartClientFromServerBrowserAsync(string serverBrowserSessionId)
+    {
+        if (NetworkManager.Singleton.IsListening)
+        {
+            return;
+        }
+
+        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+        NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
+        NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
+
+        byte[] sessionIdPayload = Encoding.UTF8.GetBytes(sessionId);
+        NetworkManager.Singleton.NetworkConfig.ConnectionData = sessionIdPayload;
+
+        AssignInitialPlayerName();
+
+        joiningScreen.SetActive(true);
+
+
+        try
+        {
+            currentSession = await MultiplayerService.Instance.JoinSessionByIdAsync(serverBrowserSessionId);
+
+            lobbyCode = currentSession.Code;
+
+            await VoiceChatManager.instance.LoginToVivoxAsync();
+
+            VoiceChatManager.instance.SwitchChannelSafe("Lobby");
+        }
+        catch (Exception e)
+        {
+            Debug.Log(e);
+
+            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
+
+            await CleanupSessionAsync(false);
+
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
             {
                 NetworkManager.Singleton.Shutdown();
             }
@@ -186,7 +244,7 @@ public class NetworkGameManager : MonoBehaviour
     }
 
 
-    private async Task InitializeAsync()
+    private async Task InitialiseAsync()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
         {
@@ -196,6 +254,18 @@ public class NetworkGameManager : MonoBehaviour
         if (!AuthenticationService.Instance.IsSignedIn)
         {
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+    }
+
+    private async void InitialiseAsyncSafe()
+    {
+        try
+        {
+            await InitialiseAsync();
+        }
+        catch(Exception e)
+        {
+            Debug.LogException(e);
         }
     }
 
@@ -236,7 +306,7 @@ public class NetworkGameManager : MonoBehaviour
         if (NetworkManager.Singleton == null) 
             return;
 
-
+        connectedToServer = false;
 
         if (NetworkManager.Singleton.IsServer)
         {
@@ -258,7 +328,14 @@ public class NetworkGameManager : MonoBehaviour
             if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
             {
                 DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
-                NetworkManager.Singleton.Shutdown();
+
+                await CleanupSessionAsync(false);
+
+                if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                {
+                    NetworkManager.Singleton.Shutdown();
+                }
+
                 SceneManager.LoadScene("MainMenu");
                 return;
             }
@@ -279,27 +356,27 @@ public class NetworkGameManager : MonoBehaviour
         if (currentSession == null)
             return;
 
+        ISession session = currentSession;
+        currentSession = null;
+        lobbyCode = null;
+
         try
         {
             if (isHost)
             {
-                await currentSession.AsHost().DeleteAsync();
+                await session.AsHost().DeleteAsync();
             }
             else
             {
-                await currentSession.LeaveAsync();
+                await session.LeaveAsync();
             }
         }
         catch (Exception e)
         {
             Debug.Log(e);
         }
-        finally
-        {
-            currentSession = null;
-            lobbyCode = null;
-        }
     }
+
 
 
     //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.4/manual/basics/connection-approval.html
@@ -385,6 +462,8 @@ public class NetworkGameManager : MonoBehaviour
                 lobbyNameInput = mmp.lobbyNameInput;
                 lobbyNameInput.text = lobbyName;
             }
+
+            ServerBrowser.instance.StartRefreshingServerBrowser();
         }
     }
 
@@ -401,10 +480,9 @@ public class NetworkGameManager : MonoBehaviour
         }
 
         //if we are connected and we sudedenyl become unconnected we leave the server and load main menu
-        if (connectedToServer && !NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsConnectedClient)
+        if (connectedToServer && !NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsConnectedClient && !NetworkManager.Singleton.IsListening)
         {
             connectedToServer = false;
-            NetworkManager.Singleton.Shutdown();
             SceneManager.LoadScene("MainMenu");
         }
 
