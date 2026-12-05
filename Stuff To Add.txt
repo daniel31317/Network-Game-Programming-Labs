@@ -1,6 +1,7 @@
 Main Priorities:
 Player name indexing issue
 Seven Character
+Scoreboard
 
 Nice Extra Additions:
 Cant have same name
@@ -8,7 +9,6 @@ mute command
 base network spawn command in everything
 One animation to show it works
 Teams 1v1/2v2
-Scoreboard
 Add more audio clips if needed
 Voice chat settings (muting others)
 Volume Manager
