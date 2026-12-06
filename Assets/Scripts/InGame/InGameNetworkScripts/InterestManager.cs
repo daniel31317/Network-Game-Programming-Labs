@@ -265,8 +265,11 @@ public class InterestManager : NetworkBehaviour
 
     public void UpdatePlayerNetworkObjectZoneIndex(NetworkObject networkObject, ulong clientId, ZoneIndex oldZone, ZoneIndex newZone)
     {
-        if (!IsServer)
+        if (!IsServer || oldZone == newZone)
             return;
+
+
+        Debug.Log($"Moving player from {oldZone} to {newZone}");
 
         //remnove object from old zone
         if (interestZones.TryGetValue(oldZone, out List<NetworkObject> netObjsInOldZone))
@@ -459,7 +462,7 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < showTheseObjects.Count; i++)
             {
-                if (showTheseObjects[i] != null)
+                if (showTheseObjects[i] == null)
                     continue;
 
                 if (!showTheseObjects[i].IsNetworkVisibleTo(clientId))

@@ -375,8 +375,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //reconnecting
         if(serverOwnerClientId == clientId && IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
-            ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+            ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(new Vector3(1000, 1000));
             InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
+            lastZoneIndex = currentZone;
             return true;
         }
 
