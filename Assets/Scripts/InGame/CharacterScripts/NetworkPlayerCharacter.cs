@@ -224,8 +224,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         CurrentAmmo.OnValueChanged += OnAmmoValueChanged;
 
-        //IsAlive.OnValueChanged += OnIsAliveValueChanged;
-
         InitialiseCamera();
 
         if (IsServer)
@@ -316,8 +314,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CurrentAmmo.OnValueChanged -= OnAmmoValueChanged;
 
         NetworkObject.CheckObjectVisibility = null;
-
-        //IsAlive.OnValueChanged -= OnIsAliveValueChanged;
     }
 
     #region OnValueChange
@@ -362,11 +358,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
 
         UpdateAmmoUI();
-    }
-
-    private void OnIsAliveValueChanged(bool previousValue, bool newValue)
-    {
-        //UpdatePlayerVisual();
     }
 
 
@@ -1576,11 +1567,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (CurrentHealth.Value == 0)
         {
-            SetPlayerState(PlayerStateFlags.IsAlive, false);
-
-            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
-
-            UpdateLocalRespawnTimeOwnerRpc();
+            KillPlayer();
 
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
@@ -1603,17 +1590,43 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (CurrentHealth.Value == 0)
         {
-            SetPlayerState(PlayerStateFlags.IsAlive, false);
-
-            respawnTimeServer = Time.time + (respawnDelay * 0.95f);
-
-            UpdateLocalRespawnTimeOwnerRpc();
+            KillPlayer();
 
             UpdateCameraFollowTargetOwnerRpc(shooter);
 
             return true;
         }
         return false;
+    }
+
+
+    private void KillPlayer()
+    {
+        if (!IsServer)
+            return;
+
+        SetPlayerState(PlayerStateFlags.IsAlive, false);
+
+        if (IsPlayerStateActive(PlayerStateFlags.IsZiplining))
+        {
+            GetOffZipline();
+            SetPlayerState(PlayerStateFlags.IsZiplining, false);
+        }
+
+
+        ChangeDeadAppearanceEveryoneRpc(false);
+
+        respawnTimeServer = Time.time + (respawnDelay * 0.95f);
+
+        UpdateLocalRespawnTimeOwnerRpc();
+    }
+
+
+    [Rpc(SendTo.Everyone)]
+    private void ChangeDeadAppearanceEveryoneRpc(bool isAlive)
+    {
+        healthUICanvas.SetActive(isAlive);
+        playerVisual.gameObject.SetActive(isAlive);
     }
 
 
@@ -1630,6 +1643,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         TeleportPlayerOwnerRpc(RespawnLocation);
         CurrentHealth.Value = MaxHealth.Value;
         SetPlayerState(PlayerStateFlags.IsAlive, true);
+        ChangeDeadAppearanceEveryoneRpc(true);
         UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
     }
 

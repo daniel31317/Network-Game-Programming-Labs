@@ -1,5 +1,4 @@
 Main Priorities:
-Rejoining Issue
 Make Abrahams have shotgun
 Hide player on death
 Scoreboard
