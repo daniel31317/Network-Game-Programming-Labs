@@ -1627,6 +1627,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             KillPlayer();
 
+            PlayerDeaths++;
+
+            UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
+
             UpdateCameraFollowTargetOwnerRpc(shooter);
 
             return true;
