@@ -909,38 +909,43 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (controls.Player.FireWeapon.IsPressed())
         {
-
-            if (Time.time < nextFireTimeLocal)
-                return;
-
-
-            nextFireTimeLocal = Time.time + FireInterval;
-
-
-            unconfirmedClientShots++;
-            currentAmmoLocal--;
-            UpdateAmmoUI();
-
-            if (currentAmmoLocal <= 0)
-            {
-                reloadEndTimeLocal = Time.time + reloadDuration;
-
-                RequestStartReloadServerRpc();
-            }
-            
-
-            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
-            TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
-
-            //local (no delay)
-            StartCoroutine(SpawnTrail(trail, hit.point));
-            AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
-            //everyone else
-            SpawnBulletTrailNotOwnerRpc(hit.point);
-
-            RequestFireServerRpc(firePoint.position, firePoint.rotation);
+            ShootInputPressed();
         }
+    }
+
+
+    protected virtual void ShootInputPressed()
+    {
+        if (Time.time < nextFireTimeLocal)
+            return;
+
+
+        nextFireTimeLocal = Time.time + FireInterval;
+
+
+        unconfirmedClientShots++;
+        currentAmmoLocal--;
+        UpdateAmmoUI();
+
+        if (currentAmmoLocal <= 0)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
+            RequestStartReloadServerRpc();
+        }
+
+
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        TrailRenderer trail = temp.GetComponent<TrailRenderer>();
+        RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+        //local (no delay)
+        StartCoroutine(SpawnTrail(trail, hit.point));
+        AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+        //everyone else
+        SpawnBulletTrailNotOwnerRpc(hit.point);
+
+        RequestFireServerRpc(firePoint.position, firePoint.rotation);
     }
 
 

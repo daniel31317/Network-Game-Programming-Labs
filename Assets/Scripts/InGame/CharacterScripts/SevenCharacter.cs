@@ -18,35 +18,12 @@ public class SevenCharacter : NetworkPlayerCharacter
 
 
 
-
-    protected override void HandleShootingInput()
+    protected override void ShootInputPressed()
     {
-        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
+        if (Time.time < nextFireTimeLocal)
             return;
 
-        if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
-        {
-            UpdateReloadUI();
-            return;
-        }
-
-        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
-        {
-            reloadEndTimeLocal = Time.time + reloadDuration;
-
-            RequestStartReloadServerRpc();
-
-            return;
-        }
-
-        if (controls.Player.FireWeapon.IsPressed() && !isCurrentlyBurstFiring)
-        {
-
-            if (Time.time < nextFireTimeLocal)
-                return;
-
-            StartCoroutine(StartBurstFireCoroutine());
-        }
+        StartCoroutine(StartBurstFireCoroutine());
     }
 
 
