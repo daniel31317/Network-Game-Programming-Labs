@@ -275,8 +275,11 @@ public class InterestManager : NetworkBehaviour
             int lastIndex = netObjsInOldZone.Count - 1;
             int index = netObjsInOldZone.IndexOf(networkObject);
             //duplicate the last object to the current object (overwriting it) and then remove it
-            netObjsInOldZone[index] = netObjsInOldZone[lastIndex];
-            netObjsInOldZone.RemoveAt(lastIndex);
+            if(index >= 0 && index <= lastIndex)
+            {
+                netObjsInOldZone[index] = netObjsInOldZone[lastIndex];
+                netObjsInOldZone.RemoveAt(lastIndex);
+            }
         }
 
 
@@ -286,7 +289,11 @@ public class InterestManager : NetworkBehaviour
             interestZones[newZone] = new List<NetworkObject>(100);
         }
 
-        interestZones[newZone].Add(networkObject);
+        if (!interestZones[newZone].Contains(networkObject))
+        {
+            interestZones[newZone].Add(networkObject);
+        }
+
 
         //show moving player to clients
         foreach (ulong clientid in NetworkManager.Singleton.ConnectedClientsIds)
@@ -434,6 +441,9 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < hideTheseObjects.Count; i++)
             {
+                if (hideTheseObjects[i] == null)
+                    continue;
+
                 if (hideTheseObjects[i].IsNetworkVisibleTo(clientId) && hideTheseObjects[i].OwnerClientId != clientId)
                 {
                     hideTheseObjects[i].NetworkHide(clientId);
@@ -449,10 +459,13 @@ public class InterestManager : NetworkBehaviour
         {
             for(int i = 0; i < showTheseObjects.Count; i++)
             {
+                if (showTheseObjects[i] != null)
+                    continue;
+
                 if (!showTheseObjects[i].IsNetworkVisibleTo(clientId))
                 {
                     showTheseObjects[i].NetworkShow(clientId);
-                }
+                }     
             }
         }
     }

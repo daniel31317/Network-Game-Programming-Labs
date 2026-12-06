@@ -372,8 +372,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private bool IsVisbleToClient(ulong clientId)
     {
-        if(serverOwnerClientId == clientId)
+        //reconnecting
+        if(serverOwnerClientId == clientId && IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
+            ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
             return true;
         }
 
