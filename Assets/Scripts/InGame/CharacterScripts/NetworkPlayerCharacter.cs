@@ -1604,9 +1604,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             FindAssistors(shooterClientId, false);
 
-            UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
+            ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
-            UpdateScoreboardEntryEveryoneRpc(shooterClientId, shooter.GetKills(), shooter.GetDeaths(), shooter.GetAssists());
+            ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(shooterClientId, shooter.GetKills(), shooter.GetDeaths(), shooter.GetAssists());
 
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
@@ -1635,7 +1635,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             FindAssistors(OwnerClientId, true);
 
-            UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
+            ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
             UpdateCameraFollowTargetOwnerRpc(shooter);
 
@@ -1771,14 +1771,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ScoreboardManager.instance.CreatePlayerRowWithStats(clientId, playerName, team, kills, deaths, assists);
     }
 
-    [Rpc(SendTo.Everyone)]
-    private void UpdateScoreboardEntryEveryoneRpc(ulong clientId, int kills, int deaths, int assists)
-    {
-        ScoreboardManager.instance.WriteKillsToScoreboard(clientId, kills);
-        ScoreboardManager.instance.WriteDeathsToScoreBoard(clientId, deaths);
-        ScoreboardManager.instance.WriteAssistsToScoreBoard(clientId, assists);
-    }
-
 
     [Rpc(SendTo.Server)]
     private void RequestScoreboardInformationServerRpc()
@@ -1823,7 +1815,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if (assistingClientIds.Contains(npcs[i].OwnerClientId))
             {
                 npcs[i].AddAssist();
-                UpdateScoreboardEntryEveryoneRpc(npcs[i].OwnerClientId, npcs[i].GetKills(), npcs[i].GetDeaths(), npcs[i].GetAssists());
+                ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(npcs[i].OwnerClientId, npcs[i].GetKills(), npcs[i].GetDeaths(), npcs[i].GetAssists());
             }
         }
 

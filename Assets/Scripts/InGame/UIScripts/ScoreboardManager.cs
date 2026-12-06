@@ -1,10 +1,11 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Netcode;
 using UnityEngine;
 using static Definitions;
 
-public class ScoreboardManager : MonoBehaviour
+public class ScoreboardManager : NetworkBehaviour
 {
     private struct ScoreboardEntry
     {
@@ -31,7 +32,13 @@ public class ScoreboardManager : MonoBehaviour
     private List<ScoreboardEntry> blueTeam = new List<ScoreboardEntry>();
     private List<ScoreboardEntry> redTeam = new List<ScoreboardEntry>();
 
-
+    [Rpc(SendTo.Everyone)]
+    public void UpdateScoreboardEntryEveryoneRpc(ulong clientId, int kills, int deaths, int assists)
+    {
+        ScoreboardManager.instance.WriteKillsToScoreboard(clientId, kills);
+        ScoreboardManager.instance.WriteDeathsToScoreBoard(clientId, deaths);
+        ScoreboardManager.instance.WriteAssistsToScoreBoard(clientId, assists);
+    }
 
     public void CreatePlayerRow(ulong clientId, string playerName, Team team)
     {

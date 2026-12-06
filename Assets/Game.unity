@@ -11761,6 +11761,7 @@ GameObject:
   - component: {fileID: 1191357855}
   - component: {fileID: 1191357856}
   - component: {fileID: 1191357857}
+  - component: {fileID: 1191357858}
   m_Layer: 0
   m_Name: NetworkBehaviourGameManagers
   m_TagString: Untagged
@@ -11971,6 +11972,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   ShowTopMostFoldoutHeaderGroup: 1
   PauseUI: {fileID: 72965463}
+--- !u!114 &1191357858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191357847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0286b13b297324e4c994af6402b51390, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  ShowTopMostFoldoutHeaderGroup: 1
+  blueTeamContent: {fileID: 1237675614}
+  redTeamContent: {fileID: 632580578}
+  scoreboardRowPrefab: {fileID: 2561702737517859035, guid: 3c25b2ac09b03ff4094f818423696ee9, type: 3}
 --- !u!1 &1193690017
 GameObject:
   m_ObjectHideFlags: 0
@@ -12487,53 +12504,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &1269156979
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1269156980}
-  - component: {fileID: 1269156981}
-  m_Layer: 0
-  m_Name: MonoBehaviourManagers
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1269156980
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1269156979}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 562.8499, y: 308.8563, z: -0.01427}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1269156981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1269156979}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0286b13b297324e4c994af6402b51390, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  blueTeamContent: {fileID: 1237675614}
-  redTeamContent: {fileID: 632580578}
-  scoreboardRowPrefab: {fileID: 2561702737517859035, guid: 3c25b2ac09b03ff4094f818423696ee9, type: 3}
 --- !u!1 &1276945382
 GameObject:
   m_ObjectHideFlags: 0
@@ -21132,7 +21102,6 @@ SceneRoots:
   - {fileID: 1495879585}
   - {fileID: 1335252311}
   - {fileID: 1191357848}
-  - {fileID: 1269156980}
   - {fileID: 461431748}
   - {fileID: 1698040976}
   - {fileID: 336216258}
