@@ -134,7 +134,7 @@ public class SevenCharacter : NetworkPlayerCharacter
         GameObject abilitytwo = ObjectPoolingManager.InstantiatePooledObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot), true);
 
 
-        if (abilitytwo.TryGetComponent<SevenTwoAbility>(out SevenTwoAbility abilityScript))
+        if (abilitytwo.TryGetComponent<SevenTwoSelectAbility>(out SevenTwoSelectAbility abilityScript))
         {
             abilityScript.InitialiseAbility(OwnerClientId);
             abilityScript.SetFollowNetworkObjectId(GetComponent<NetworkObject>().NetworkObjectId, true);

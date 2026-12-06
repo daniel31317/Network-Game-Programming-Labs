@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 8602071815750473301}
   - component: {fileID: 598173130146900182}
   m_Layer: 0
-  m_Name: SevenTwoAbility
+  m_Name: Seven2AbilitySelect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105,6 +105,7 @@ MonoBehaviour:
   abilityRange: 5
   hasExtraZoneIndexSize: 0
   zoneSize: {x: 0, y: 0}
+  SevenTwoActiveAbilityPrefab: {fileID: 2053893202314457788, guid: ee1b0bd70b9f8c441b26cccedd220e52, type: 3}
 --- !u!60 &8602071815750473301
 PolygonCollider2D:
   m_ObjectHideFlags: 0

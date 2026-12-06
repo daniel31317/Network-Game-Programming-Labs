@@ -7,7 +7,7 @@ public class SevenTwoAbilityStun : Debuff
 
     public override void ApplyDebuff(ulong shooterClientId)
     {
-        debuffAliveTime = 2.5f;
+        debuffAliveTime = 2.0f;
 
         base.ApplyDebuff(shooterClientId);
 
