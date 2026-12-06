@@ -423,10 +423,12 @@ public class NetworkMinion : PooledNetworkObject
         if(minionTeam == Team.BLUE)
         {
             minionVisualRenderer.color = blue;
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
         }
         else if(minionTeam == Team.RED)
         {
             minionVisualRenderer.color = red;
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
         }
 
 

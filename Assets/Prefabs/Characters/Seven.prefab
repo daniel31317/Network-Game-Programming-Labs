@@ -1370,6 +1370,9 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 2
   RespawnLocation: {x: 0, y: 0, z: 0}
+  threeAbiltiyDuration: 10
+  threeAbilityRicochets: 2
+  ricochetDistance: 4
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5

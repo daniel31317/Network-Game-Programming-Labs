@@ -11,10 +11,10 @@ public class HitscanGun : NetworkBehaviour
     private float damage;
     private Type debuffType = null;
 
-    public void Shoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkPlayerCharacter shooter, ulong shooterClientId, LayerMask layersToHit, Type debuff = null)
+    public Transform Shoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkPlayerCharacter shooter, ulong shooterClientId, LayerMask layersToHit, Type debuff = null)
     {
         if (!IsServer)
-            return;
+            return null;
 
         this.shooterClientId = shooterClientId;
         this.shooter = shooter;
@@ -27,6 +27,8 @@ public class HitscanGun : NetworkBehaviour
         {
             ApplyDamageFromPlayerToGameObject(hit.transform.gameObject);
         }
+
+        return hit.transform;
     }
 
 

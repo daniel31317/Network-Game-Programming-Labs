@@ -325,6 +325,17 @@ public class NetworkTower : NetworkBehaviour
         Color red = new Color32(255, 30, 30, 255);
         Color blue = new Color32(30, 30, 255, 255);
 
+
+
+        if (TowerTeam.Value == Team.RED)
+        {
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+        }
+        else if (TowerTeam.Value == Team.BLUE)
+        {
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+        }
+
         if (playerTeam == TowerTeam.Value)
         {
             TowerNameText.color = Color.white;
@@ -383,15 +394,9 @@ public class NetworkTower : NetworkBehaviour
 
         TowerTeam.Value = newTeam;
 
-        //only layers matter on server
-        if (newTeam == Team.RED)
+        if(newTeam == Team.RED)
         {
-            gameObject.layer = LayerMask.NameToLayer("RedTeam");
             towerVisual.Rotate(new Vector3(0, 0, 180));
-        }
-        else if (newTeam == Team.BLUE)
-        {
-            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
         }
     }
 

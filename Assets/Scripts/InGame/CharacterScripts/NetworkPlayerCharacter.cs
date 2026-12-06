@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -152,7 +154,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
     private LayerMask friendlyTeamLayer;
-    private LayerMask enemyTeamLayer;
+    protected LayerMask enemyTeamLayer;
     private ulong serverOwnerClientId;
 
 
@@ -539,7 +541,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 SetZipliningStateServerRpc(true);
                 UpdateRigidbodyAndInterpolateEveryoneRpc(true);
 
-                Vector3 zipPos = new Vector3(0, transform.position.y, transform.position.z - 2);
+                Vector3 zipPos = new Vector3(0, transform.position.y, -2);
                 StartCoroutine(StartZiplineLerpPosition(zipPos, 0.3f));
 
                 Vector2 forwardDir = GetForwardDirection();
@@ -618,7 +620,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void GetOffZipline()
     {
-        Vector3 offPos = new Vector3(0, transform.position.y, transform.position.z + 2);
+        Vector3 offPos = new Vector3(0, transform.position.y, 0);
         StartCoroutine(StartZiplineLerpPosition(offPos, 0.1f));
 
         SetZipliningStateServerRpc(false);
@@ -951,6 +953,27 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
     }
 
+    [Rpc(SendTo.NotOwner)]
+    protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint)
+    {
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        TrailRenderer trail = temp.GetComponent<TrailRenderer>();
+
+        List<NetworkObject> hitObjects = new List<NetworkObject>();
+
+        for (int i = 0; i < hitPoint.Length; i++)
+        {
+            if (hitPoint[i].TryGet(out NetworkObject netObj))
+            {
+                hitObjects.Add(netObj);
+            }
+        }
+        
+
+        StartCoroutine(SpawnRicochetTrail(trail, hitObjects));
+        AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+    }
+
 
 
     //https://www.youtube.com/watch?v=cI3E7_f74MA
@@ -979,6 +1002,55 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ObjectPoolingManager.ReturnObjectToPool(trail.gameObject);
     }
 
+    protected IEnumerator SpawnRicochetTrail(TrailRenderer trail, List<NetworkObject> hitPoints)
+    {
+        float time = 0;
+        Vector3 startPos = trail.transform.position;
+
+        float maxTrailLerpTime = 1.0f;
+
+        for (int i = 0; i < hitPoints.Count; i++)
+        {
+            if(i > 0)
+            {
+                time = 0;
+                if (hitPoints[i] == null)
+                {
+                    yield break;
+                }
+                startPos = hitPoints[i - 1].transform.position;
+            }
+
+            while (time < maxTrailLerpTime)
+            {
+                if (PauseManager.instance.GetPausedStatus())
+                {
+                    yield return null;
+                }
+
+                if (hitPoints[i] == null)
+                {
+                    yield break;
+                }
+
+                trail.transform.position = Vector3.Lerp(startPos, hitPoints[i].transform.position, time);
+                time += Time.deltaTime / trail.time;
+
+                yield return null;
+            }
+
+            if (hitPoints[i] == null)
+            {
+                yield break;
+            }
+
+            trail.transform.position = hitPoints[i].transform.position;
+        }
+
+        ObjectPoolingManager.ReturnObjectToPool(trail.gameObject);
+    }
+
+
 
 
     [Rpc(SendTo.Server)]
@@ -1004,30 +1076,31 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    protected virtual void FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
+    protected virtual Transform FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return;
+            return null;
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
-
         ShootBullet();
+
+        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
-    protected virtual void FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
+    protected virtual Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return;
+            return null;
 
         nextFireTimeServer = Time.time + (burstInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
 
         ShootBullet();
+
+        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
 
@@ -1263,7 +1336,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         Team playerTeam = Team.SPECTATOR;
 
         playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
-        
+
+        if(playerTeam == Team.RED)
+        {
+            gameObject.layer = LayerMask.NameToLayer("RedTeam");
+        }
+        else if(playerTeam == Team.BLUE)
+        {
+            gameObject.layer = LayerMask.NameToLayer("BlueTeam");
+        }
 
         if (IsServer)
         {
@@ -1271,13 +1352,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 friendlyTeamLayer = LayerMask.GetMask("RedTeam");
                 enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-                gameObject.layer = LayerMask.NameToLayer("RedTeam");
             }
             else if (playerTeam == Team.BLUE)
             {
                 friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
                 enemyTeamLayer = LayerMask.GetMask("RedTeam");
-                gameObject.layer = LayerMask.NameToLayer("BlueTeam");
             }
         }
 

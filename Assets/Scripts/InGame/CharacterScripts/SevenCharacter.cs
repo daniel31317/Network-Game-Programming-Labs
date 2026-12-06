@@ -1,10 +1,24 @@
+using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 
 public class SevenCharacter : NetworkPlayerCharacter
 {
     private bool isCurrentlyBurstFiring = false;
+
+    private NetworkVariable<bool> ThreeAbiltiyActive = new NetworkVariable<bool>(false);
+
+    [SerializeField] private float threeAbiltiyDuration; 
+    private float threeAbilityEndTime;
+    [SerializeField] private float threeAbilityRicochets = 2;
+    [SerializeField] private float ricochetDistance = 5;
+
+
+
+
     protected override void HandleShootingInput()
     {
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
@@ -78,13 +92,49 @@ public class SevenCharacter : NetworkPlayerCharacter
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
             RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
-            //local (no delay)
-            StartCoroutine(SpawnTrail(trail, hit.point));
-            AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
-            //everyone else
-            SpawnBulletTrailNotOwnerRpc(hit.point);
+            NetworkObject hitPointObj = hit.transform.gameObject.GetComponent<NetworkObject>();
+            if (!ThreeAbiltiyActive.Value || hitPointObj == null)
+            {
+                //local (no delay)
+                StartCoroutine(SpawnTrail(trail, hit.point));
+                AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+                //everyone else
+                SpawnBulletTrailNotOwnerRpc(hit.point);
+                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
+            }
+            else
+            {
+                List<NetworkObject> hitObjects = new List<NetworkObject>();        
+                hitObjects.Add(hitPointObj);
+
+                for(int i = 1; i < threeAbilityRicochets + 1; i++)
+                {
+                    NetworkObject nextObject = GetClosestRicochetPoint(hitObjects[i - 1], hitObjects);
+
+                    if(nextObject != null)
+                    {
+                        hitObjects.Add(nextObject);
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                
+                //local (no delay)
+                StartCoroutine(SpawnRicochetTrail(trail, hitObjects));
+                AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+
+                //everyone else
+                NetworkObjectReference[] hitObjectRefs = hitObjects.Where(ho => ho != null).Select(ho => (NetworkObjectReference)ho).ToArray();
+                SpawnRicochetBulletTrailNotOwnerRpc(hitObjectRefs);
+
+                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
+            }
+            
   
-            RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
+
 
             bulletsToFire--;
             nextFireTimeLocal = Time.time + burstInterval;
@@ -140,6 +190,146 @@ public class SevenCharacter : NetworkPlayerCharacter
             abilityScript.SetFollowOffsets(positionOffset, abilityRotOffset);
         }
 
+    }
+
+    protected override void UseAbilityThree()
+    {
+        base.UseAbilityThree();
+
+        RequestChangeInUsingThreeAbilityRpc(true);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    {
+        if (IsGunHitscan)
+        {
+            Transform hit = FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+
+            NetworkObject hitPointObj = hit.gameObject.GetComponent<NetworkObject>();
+
+            if (hitPointObj == null)
+                return;
+
+            List<NetworkObject> hitObjects = new List<NetworkObject>();
+            hitObjects.Add(hitPointObj);
+
+            for (int i = 1; i < threeAbilityRicochets + 1; i++)
+            {
+                NetworkObject nextObject = GetClosestRicochetPoint(hitObjects[i - 1], hitObjects);
+
+                if (nextObject == null)
+                    return;
+
+                if(nextObject.TryGetComponent(out NetworkPlayerCharacter npc))
+                {
+                    npc.TakeDamage(BulletDamage, this);
+                }
+
+                if (nextObject.TryGetComponent(out NetworkTower nt))
+                {
+                    nt.TakeDamage(BulletDamage, this);
+                }
+
+                if (nextObject.TryGetComponent(out NetworkMinion nm))
+                {
+                    nm.TakeDamage(BulletDamage, this);
+                }
+
+
+                hitObjects.Add(nextObject);
+            }
+
+
+            return;
+        }
+
+
+        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+
+    }
+
+
+    private NetworkObject GetClosestRicochetPoint(NetworkObject networkObject, List<NetworkObject> currentHitNetworkObjects)
+    {
+        List<NetworkObject> orderedPoints = new List<NetworkObject>();
+
+        NetworkPlayerCharacter[] npc = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+        NetworkMinion[] minions = FindObjectsByType<NetworkMinion>(FindObjectsSortMode.None);
+        NetworkTower[] towers = FindObjectsByType<NetworkTower>(FindObjectsSortMode.None);
+
+        for(int i = 0; i < npc.Length; i++)
+        {
+            if (npc[i].GetPlayerTeam() != PlayerTeam.Value && !IsAlreadyHitPoint(npc[i].NetworkObject, currentHitNetworkObjects))
+            {
+                orderedPoints.Add(npc[i].NetworkObject);
+            }
+        }
+
+        for (int i = 0; i < towers.Length; i++)
+        {
+            if (towers[i].GetTeam() != PlayerTeam.Value && !IsAlreadyHitPoint(towers[i].NetworkObject, currentHitNetworkObjects))
+            {
+                orderedPoints.Add(towers[i].NetworkObject);
+            }
+        }
+
+        for (int i = 0; i < minions.Length; i++)
+        {
+            if (minions[i].GetTeam() != PlayerTeam.Value && !IsAlreadyHitPoint(minions[i].NetworkObject, currentHitNetworkObjects))
+            {
+                orderedPoints.Add(minions[i].NetworkObject);
+            }
+        }
+
+        if (networkObject == null)
+            return null;
+
+        Vector2 pos = networkObject.transform.position;
+
+        //https://compilebytes.com/examples/csharp/sort-a-list-of-objects-by-property
+        orderedPoints = orderedPoints.Where(p => p != null).OrderBy(p => ((Vector2)p.transform.position - pos).sqrMagnitude).ToList();
+
+        if (orderedPoints.Count > 0)
+        {
+            if (((Vector2)orderedPoints[0].transform.position - pos).sqrMagnitude > ricochetDistance * ricochetDistance)
+                return null;
+
+            return orderedPoints[0];
+        }
+
+        return null;
+    }
+
+    private bool IsAlreadyHitPoint(NetworkObject point, List<NetworkObject> pointsToCheck)
+    {
+        return pointsToCheck.Contains(point);
+    }
+
+
+
+    protected override void ServerUpdate()
+    {
+        base.ServerUpdate();
+
+        if (!IsServer)
+            return;
+
+
+        if(Time.time >= threeAbilityEndTime)
+        {
+            ThreeAbiltiyActive.Value = false;
+        }
+    }
+
+
+
+    [Rpc(SendTo.Server)]
+    private void RequestChangeInUsingThreeAbilityRpc(bool newVal)
+    {
+        ThreeAbiltiyActive.Value = newVal;
+
+        threeAbilityEndTime = Time.time + threeAbiltiyDuration;
     }
 
 
