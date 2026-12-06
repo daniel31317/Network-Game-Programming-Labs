@@ -268,9 +268,6 @@ public class InterestManager : NetworkBehaviour
         if (!IsServer || oldZone == newZone)
             return;
 
-
-        Debug.Log($"Moving player from {oldZone} to {newZone}");
-
         //remnove object from old zone
         if (interestZones.TryGetValue(oldZone, out List<NetworkObject> netObjsInOldZone))
         {
