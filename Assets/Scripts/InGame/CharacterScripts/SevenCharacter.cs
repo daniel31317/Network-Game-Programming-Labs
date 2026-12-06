@@ -206,13 +206,21 @@ public class SevenCharacter : NetworkPlayerCharacter
         {
             Transform hit = FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
 
-            NetworkObject hitPointObj = hit.gameObject.GetComponent<NetworkObject>();
+            if (hit == null)
+                return;
+
+            GameObject hitPointObj = hit.gameObject;
 
             if (hitPointObj == null)
                 return;
 
+            NetworkObject hitPointNetObj = hitPointObj.GetComponent<NetworkObject>();
+
+            if (hitPointNetObj == null)
+                return;
+
             List<NetworkObject> hitObjects = new List<NetworkObject>();
-            hitObjects.Add(hitPointObj);
+            hitObjects.Add(hitPointNetObj);
 
             for (int i = 1; i < threeAbilityRicochets + 1; i++)
             {
