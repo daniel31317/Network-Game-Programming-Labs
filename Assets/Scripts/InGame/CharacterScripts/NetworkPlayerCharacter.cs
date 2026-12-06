@@ -372,6 +372,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private bool IsVisbleToClient(ulong clientId)
     {
+        if(serverOwnerClientId == clientId)
+        {
+            return true;
+        }
+
         return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
@@ -1650,6 +1655,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public ulong GetServerOwnerClientId()
     {
         return serverOwnerClientId;
+    }
+
+    public void SetServerOwnerClientId(ulong clientId)
+    {
+        if (!IsServer)
+            return;
+
+        serverOwnerClientId = clientId;
     }
 
     public string GetSessionIdForPlayer()

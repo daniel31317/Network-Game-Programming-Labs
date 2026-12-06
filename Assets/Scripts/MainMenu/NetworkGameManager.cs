@@ -157,7 +157,8 @@ public class NetworkGameManager : MonoBehaviour
 
             if (createLobbyNameLater)
             {
-                currentSession.AsHost().Name = "Lobby " + lobbyCode;
+                lobbyName = "Lobby " + lobbyCode;
+                currentSession.AsHost().Name = lobbyName;
                 await currentSession.AsHost().SavePropertiesAsync();
             }
 
@@ -456,7 +457,7 @@ public class NetworkGameManager : MonoBehaviour
             {
                 response.CreatePlayerObject = false;
 
-                StartCoroutine(DisconnectAndReconnectManager.instance.HandleReconnectingPlayer(request.ClientNetworkId, clientSessionId, oldClientId));
+                DisconnectAndReconnectManager.instance.StartCoroutine(DisconnectAndReconnectManager.instance.HandleReconnectingPlayer(request.ClientNetworkId, clientSessionId, oldClientId));
             }
             else
             {

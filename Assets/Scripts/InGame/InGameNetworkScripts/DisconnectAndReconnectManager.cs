@@ -71,7 +71,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
 
-    public IEnumerator HandleReconnectingPlayer(ulong clientid, string clientSessionId, ulong oldClientId)
+    public IEnumerator HandleReconnectingPlayer(ulong clientId, string clientSessionId, ulong oldClientId)
     {
         if (IsServer)
         {
@@ -88,17 +88,19 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                 if (players[i].GetSessionIdForPlayer() == clientSessionId)
                 {
 
-                    SpawnerManager.instance.UpdatePlayerInfoTeamList(clientid, oldClientId);
+                    SpawnerManager.instance.UpdatePlayerInfoTeamList(clientId, oldClientId);
 
-                    InterestManager.instance.HandlePlayerReconnecting(oldClientId, clientid);
+                    InterestManager.instance.HandlePlayerReconnecting(oldClientId, clientId);
+
+                    players[i].SetServerOwnerClientId(clientId);
 
                     GameObject playerObj = players[i].gameObject;
 
                     if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
                     {
                         no.DontDestroyWithOwner = false;
-                        no.NetworkShow(clientid);
-                        no.ChangeOwnership(clientid);
+                        no.NetworkShow(clientId);
+                        no.ChangeOwnership(clientId);
                     }
 
                     if (playerObj.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb2d))
@@ -108,8 +110,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     }
 
 
-                    StartCoroutine(SetClientPlayerObject(clientid, no));
-                    JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientid, RpcTargetUse.Temp));
+                    StartCoroutine(SetClientPlayerObject(clientId, no));
+                    JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
                     yield break;
 
                 }
@@ -127,11 +129,11 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     if (lobbyPlayers[i].TryGetComponent<NetworkObject>(out NetworkObject lpno))
                     {
                         lpno.DontDestroyWithOwner = false;
-                        lpno.NetworkShow(clientid);
-                        lpno.ChangeOwnership(clientid);
+                        lpno.NetworkShow(clientId);
+                        lpno.ChangeOwnership(clientId);
                     }
 
-                    JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientid, RpcTargetUse.Temp));
+                    JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
                     yield break;
                 }
             }
@@ -139,7 +141,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
             //not found a player since havent broken from coroutine
-            SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientid, RpcTargetUse.Temp));
+            SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
 
 
         }
