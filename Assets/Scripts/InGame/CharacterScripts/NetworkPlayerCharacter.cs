@@ -156,6 +156,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private LayerMask friendlyTeamLayer;
     protected LayerMask enemyTeamLayer;
     private ulong serverOwnerClientId;
+    protected int PlayerKills = 0;
+    protected int PlayerDeaths = 0;
+    protected int PlayerAssists = 0;
+    
+
+    protected List<ulong> assistingClientIds = new List<ulong>();
 
 
     [Header("Respawn")]
@@ -261,7 +267,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
                 t = SpawnerManager.instance.GetTeam(OwnerClientId);
-                SetPlayerTeamServerRpc(t);
+                UpdatePlayerTeamServerRpc(t);
             } //was disconnected
             else
             {
@@ -1315,9 +1321,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void SetPlayerTeamServerRpc(Team newTeam)
+    public void UpdatePlayerTeamServerRpc(Team newTeam)
     {
         PlayerTeam.Value = newTeam;
+
+        CreateScoreboardElementEveryoneRpc(OwnerClientId, PlayerName.Value.ToString(), PlayerTeam.Value);
     }
 
 
@@ -1568,11 +1576,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive))
             return false;
 
+        ulong shooterClientId = shooter.OwnerClientId;
+
+        assistingClientIds.Add(shooterClientId);
+
         CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
 
         if (CurrentHealth.Value == 0)
         {
             KillPlayer();
+
+            PlayerDeaths++;
+
+            shooter.AddKill();
+
+            UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
+
+            UpdateScoreboardEntryEveryoneRpc(shooterClientId, shooter.GetKills(), shooter.GetDeaths(), shooter.GetAssists());
 
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
@@ -1706,6 +1726,59 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    [Rpc(SendTo.Everyone)]
+    private void CreateScoreboardElementEveryoneRpc(ulong clientId, string playerName, Team team)
+    {
+        ScoreboardManager.instance.CreatePlayerRow(clientId, playerName, team);
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void UpdateScoreboardEntryEveryoneRpc(ulong clientId, int kills, int deaths, int assists)
+    {
+        ScoreboardManager.instance.WriteKillsToScoreboard(clientId, kills);
+        ScoreboardManager.instance.WriteDeathsToScoreBoard(clientId, deaths);
+        ScoreboardManager.instance.WriteAssistsToScoreBoard(clientId, assists);
+    }
+
+
+    public int GetKills()
+    {
+        return PlayerKills;
+    }
+
+    public int GetDeaths()
+    {
+        return PlayerDeaths;
+    }
+    public int GetAssists()
+    {
+        return PlayerAssists;
+    }
+
+
+    public void AddKill()
+    {
+        if (!IsServer)
+            return;
+
+        PlayerKills++;
+    }
+
+    public void AddDeath()
+    {
+        if (!IsServer)
+            return;
+
+        PlayerDeaths++;
+    }
+
+    public void AddAssists()
+    {
+        if (!IsServer)
+            return;
+
+        PlayerAssists++;
+    }
 
     #endregion
 

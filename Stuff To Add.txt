@@ -3,8 +3,11 @@ Scoreboard
 Cant have same name
 Incorrect indicing of player names
 Try Clean up npc
+Comments
 
 Nice Extra Additions:
+ping on map
+ping on scoreboard
 mute command
 base network spawn command in everything
 One animation to show it works

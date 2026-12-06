@@ -221,6 +221,16 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Scorebaord"",
+                    ""type"": ""Button"",
+                    ""id"": ""77174320-b85f-4ccf-89f3-dfe7f7487e3a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -465,6 +475,17 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""action"": ""Pause"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f16056e0-880a-4911-ac63-49b6ad4a88d1"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Scorebaord"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -486,6 +507,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_AbilityConfirm = m_Player.FindAction("AbilityConfirm", throwIfNotFound: true);
         m_Player_Zipline = m_Player.FindAction("Zipline", throwIfNotFound: true);
         m_Player_Pause = m_Player.FindAction("Pause", throwIfNotFound: true);
+        m_Player_Scorebaord = m_Player.FindAction("Scorebaord", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
@@ -579,6 +601,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_AbilityConfirm;
     private readonly InputAction m_Player_Zipline;
     private readonly InputAction m_Player_Pause;
+    private readonly InputAction m_Player_Scorebaord;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -642,6 +665,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/Pause".
         /// </summary>
         public InputAction @Pause => m_Wrapper.m_Player_Pause;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Scorebaord".
+        /// </summary>
+        public InputAction @Scorebaord => m_Wrapper.m_Player_Scorebaord;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -707,6 +734,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Pause.started += instance.OnPause;
             @Pause.performed += instance.OnPause;
             @Pause.canceled += instance.OnPause;
+            @Scorebaord.started += instance.OnScorebaord;
+            @Scorebaord.performed += instance.OnScorebaord;
+            @Scorebaord.canceled += instance.OnScorebaord;
         }
 
         /// <summary>
@@ -757,6 +787,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Pause.started -= instance.OnPause;
             @Pause.performed -= instance.OnPause;
             @Pause.canceled -= instance.OnPause;
+            @Scorebaord.started -= instance.OnScorebaord;
+            @Scorebaord.performed -= instance.OnScorebaord;
+            @Scorebaord.canceled -= instance.OnScorebaord;
         }
 
         /// <summary>
@@ -888,5 +921,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPause(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Scorebaord" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnScorebaord(InputAction.CallbackContext context);
     }
 }
