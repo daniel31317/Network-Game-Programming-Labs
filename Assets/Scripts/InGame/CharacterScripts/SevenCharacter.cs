@@ -20,7 +20,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     protected override void ShootInputPressed()
     {
-        if (Time.time < nextFireTimeLocal)
+        if (Time.time < nextFireTimeLocal || isCurrentlyBurstFiring)
             return;
 
         StartCoroutine(StartBurstFireCoroutine());
