@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -14,12 +15,109 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [SerializeField] private GameObject TransformFollowMouseWorldPosPrefab;
 
     [SerializeField] private float chargeSpeed = 10f;
+    [SerializeField] private int bulletsFiredPerShot = 9;
+    [SerializeField] private int bulletSpreadDegrees = 30;
     private NetworkObject followTransformObject;
     private NetworkObject abilityFourObject;
 
     private bool usedAbilityFour = false;
 
     private bool followObjectDespawned = false;
+
+
+    protected override void ShootInputPressed()
+    {
+        nextFireTimeLocal = Time.time + FireInterval;
+
+
+        unconfirmedClientShots++;
+        currentAmmoLocal--;
+        UpdateAmmoUI();
+
+        if (currentAmmoLocal <= 0)
+        {
+            reloadEndTimeLocal = Time.time + reloadDuration;
+
+            RequestStartReloadServerRpc();
+        }
+
+
+        float startingAngle = (float)bulletSpreadDegrees / 2.0f;
+        float angle = (float)bulletSpreadDegrees / ((float)bulletsFiredPerShot - 1.0f);
+
+        startingAngle *= -1;
+
+        AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+
+        for (int i = 0; i < bulletsFiredPerShot; i++)
+        {
+            Quaternion rot = Quaternion.Euler(
+                firePoint.rotation.eulerAngles.x,
+                firePoint.rotation.eulerAngles.y,
+                firePoint.rotation.eulerAngles.z + startingAngle);
+
+
+            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, rot);
+            TrailRenderer trail = temp.GetComponent<TrailRenderer>();
+            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, rot * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+
+            //local (no delay)
+            StartCoroutine(SpawnTrail(trail, hit.point));
+
+            //everyone else
+            SpawnBulletTrailNotOwnerRpc(hit.point);
+
+            startingAngle += angle;
+        }
+
+        RequestFireServerRpc(firePoint.position, firePoint.rotation);
+    }
+
+
+
+    [Rpc(SendTo.Server)]
+    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    {
+        if (IsGunHitscan)
+        {
+            float startingAngle = (float)bulletSpreadDegrees / 2.0f;
+            float angle = (float)bulletSpreadDegrees / ((float)bulletsFiredPerShot - 1.0f);
+
+            startingAngle *= -1;
+
+            for (int i = 0; i < bulletsFiredPerShot; i++)
+            {
+                Quaternion rot = Quaternion.Euler(
+                spawnRotation.eulerAngles.x,
+                spawnRotation.eulerAngles.y,
+                spawnRotation.eulerAngles.z + startingAngle);
+
+                FireHitscanWeapon(spawnPosition, rot);
+
+                startingAngle += angle;
+            }
+
+
+            ShootBullet();
+
+            return;
+        }
+        FireProjectileWeapon(spawnPosition, spawnRotation);
+    }
+
+    //override so we dont shoot 9 bullets at once
+    protected override Transform FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
+    {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return null;
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+    }
+
+
+
 
     protected override void UseAbilityOne()
     {

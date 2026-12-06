@@ -1,9 +1,10 @@
 Main Priorities:
 Make Abrahams have shotgun
 Scoreboard
+Cant have same name
+Try Clean up npc
 
 Nice Extra Additions:
-Cant have same name
 mute command
 base network spawn command in everything
 One animation to show it works

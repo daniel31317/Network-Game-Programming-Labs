@@ -909,6 +909,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (controls.Player.FireWeapon.IsPressed())
         {
+            if (Time.time < nextFireTimeLocal)
+                return;
+
             ShootInputPressed();
         }
     }
@@ -916,10 +919,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual void ShootInputPressed()
     {
-        if (Time.time < nextFireTimeLocal)
-            return;
-
-
+       
         nextFireTimeLocal = Time.time + FireInterval;
 
 
