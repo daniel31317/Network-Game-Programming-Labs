@@ -1,6 +1,7 @@
 Main Priorities:
 Scoreboard
 Cant have same name
+Incorrect indicing of player names
 Try Clean up npc
 
 Nice Extra Additions:
