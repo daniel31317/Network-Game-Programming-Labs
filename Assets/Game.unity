@@ -3989,6 +3989,7 @@ MonoBehaviour:
   maxAmmoTxt: {fileID: 2008515127}
   reloadImage: {fileID: 1455640269}
   characterSelectObj: {fileID: 1893784637}
+  scoreboardUI: {fileID: 1998702251}
 --- !u!1 &481682262
 GameObject:
   m_ObjectHideFlags: 0
@@ -5855,7 +5856,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 20}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &632580579
 MonoBehaviour:
@@ -12409,7 +12410,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 20}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1237675615
 MonoBehaviour:
@@ -20003,7 +20004,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1998702252
 RectTransform:
   m_ObjectHideFlags: 0

@@ -156,6 +156,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private LayerMask friendlyTeamLayer;
     protected LayerMask enemyTeamLayer;
     private ulong serverOwnerClientId;
+
+    [Header("Scoreboard")]
+    [SerializeField] protected GameObject scorebaordUI;
     protected int PlayerKills = 0;
     protected int PlayerDeaths = 0;
     protected int PlayerAssists = 0;
@@ -196,6 +199,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             ammoUIObject = ui.gameObject;
             reloadCircleImage = ui.reloadImage;
             ui.characterSelectObj.SetActive(false);
+            scorebaordUI = ui.scoreboardUI;
+            scorebaordUI.SetActive(false);
+
         }
 
 
@@ -404,6 +410,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             return;
         }
+
+        HandleScoreBoardInput();
 
         if (PauseManager.instance.GetPausedStatus())
         {
@@ -802,8 +810,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if(isDisconnected)
         {
             navMeshAgent.enabled = !PauseManager.instance.GetPausedStatus();
-            navMeshAgent.SetDestination(RespawnLocation);
-
+            if (navMeshAgent != null && navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh)
+            {
+                navMeshAgent.SetDestination(RespawnLocation);
+            }
             if(IsPlayerStateActive(PlayerStateFlags.IsZiplining))
             {
                 GetOffZipline();
@@ -1638,6 +1648,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
         }
 
+        TeleportPlayerOwnerRpc(RespawnLocation);
 
         ChangeDeadAppearanceEveryoneRpc(false);
 
@@ -1665,7 +1676,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void RespawnServerRpc()
     {
-        TeleportPlayerOwnerRpc(RespawnLocation);
         CurrentHealth.Value = MaxHealth.Value;
         SetPlayerState(PlayerStateFlags.IsAlive, true);
         ChangeDeadAppearanceEveryoneRpc(true);
@@ -1724,6 +1734,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             PauseManager.instance.RequestPauseToggleServerRpc();
         }
     }
+
+
+
+    private void HandleScoreBoardInput()
+    {
+        if (!IsOwner)
+            return;
+
+        scorebaordUI.SetActive(controls.Player.Scorebaord.IsPressed());
+
+    }
+
+
 
 
     [Rpc(SendTo.Everyone)]

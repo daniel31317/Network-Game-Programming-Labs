@@ -8,4 +8,5 @@ public class UiProperties : MonoBehaviour
     public TMP_Text maxAmmoTxt;
     public Image reloadImage;
     public GameObject characterSelectObj;
+    public GameObject scoreboardUI;
 }
