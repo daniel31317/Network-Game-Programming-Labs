@@ -21,6 +21,9 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     protected override void HandleShootingInput()
     {
+        if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
+            return;
+
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading))
         {
             UpdateReloadUI();

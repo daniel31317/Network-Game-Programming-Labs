@@ -151,7 +151,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Header("Tracking")]
-    [SerializeField] bool IsTyping = false;
+    [SerializeField] protected bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
     private LayerMask friendlyTeamLayer;
     protected LayerMask enemyTeamLayer;
