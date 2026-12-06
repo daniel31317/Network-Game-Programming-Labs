@@ -106,6 +106,7 @@ public class NetworkTower : NetworkBehaviour
             leftEyeTowerProjectile.SetPointA(leftEye);
             leftEyeTowerProjectile.SetDamage(damagePerLaser);
             leftEyeTowerProjectile.SetTeam(TowerTeam.Value);
+            leftEyeTowerProjectile.SetTowerNetworkObject(NetworkObject);
         }
 
 
@@ -126,6 +127,7 @@ public class NetworkTower : NetworkBehaviour
             rightEyeTowerProjectile.SetPointA(rightEye);
             rightEyeTowerProjectile.SetDamage(damagePerLaser);
             rightEyeTowerProjectile.SetTeam(TowerTeam.Value);
+            rightEyeTowerProjectile.SetTowerNetworkObject(NetworkObject);
         }
     }
 
