@@ -29,19 +29,10 @@ public class AudioManager : NetworkBehaviour
 
 
 
-    public void PLayLocalAudio(SoundType type)
+    public void PlayLocalAudio(SoundType type)
     {
         audioSource.PlayOneShot(audioClips[(int)type]);
     }
-
-
-    [Rpc(SendTo.NotOwner)]
-    public void PlaySoundForNotOwnerRpc(SoundType type)
-    {
-        audioSource.PlayOneShot(audioClips[(int)type]);
-    }
-
-
 
 
 }

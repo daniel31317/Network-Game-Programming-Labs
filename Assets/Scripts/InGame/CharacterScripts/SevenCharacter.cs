@@ -80,10 +80,9 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             //local (no delay)
             StartCoroutine(SpawnTrail(trail, hit.point));
-            AudioManager.instance.PLayLocalAudio(AudioManager.SoundType.GUNSHOT);
+            AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
             //everyone else
             SpawnBulletTrailNotOwnerRpc(hit.point);
-            AudioManager.instance.PlaySoundForNotOwnerRpc(AudioManager.SoundType.GUNSHOT);
   
             RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
 
