@@ -1,5 +1,4 @@
 Main Priorities:
-Make Abrahams have shotgun
 Scoreboard
 Cant have same name
 Try Clean up npc
