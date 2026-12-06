@@ -111,6 +111,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
                     StartCoroutine(SetClientPlayerObject(clientId, no));
+                    RemapScoreboardEveryoneButReconnectedRpc(oldClientId, clientId, players[i].GetPlayerTeam(), RpcTarget.Not(clientId, RpcTargetUse.Temp));
                     JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
                     yield break;
 
@@ -145,6 +146,13 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
         }
+    }
+
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void RemapScoreboardEveryoneButReconnectedRpc(ulong oldClientId, ulong newClientId, Team team, RpcParams param)
+    {
+        ScoreboardManager.instance.RemapScoreboardEntry(oldClientId, newClientId, team);
     }
 
 

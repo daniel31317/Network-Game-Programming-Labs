@@ -67,6 +67,46 @@ public class ScoreboardManager : MonoBehaviour
     }
 
 
+    public void CreatePlayerRowWithStats(ulong clientId, string playerName, Team team, int kills, int deaths, int assists)
+    {
+        if (team == Team.BLUE)
+        {
+            GameObject temp = Instantiate(scoreboardRowPrefab, blueTeamContent);
+
+            ScoreboardRowProperties sbp = temp.GetComponent<ScoreboardRowProperties>();
+            sbp.PlayerNameTextBox.text = playerName;
+            sbp.KillsTextBox.text = kills.ToString();
+            sbp.DeathsTextBox.text = deaths.ToString();
+            sbp.AssistsTextBox.text = assists.ToString();
+
+            ScoreboardEntry entry;
+            entry.clientId = clientId;
+            entry.scoreboardRow = temp;
+            entry.scoreboardProperties = sbp;
+
+            blueTeam.Add(entry);
+
+        }
+        else if (team == Team.RED)
+        {
+            GameObject temp = Instantiate(scoreboardRowPrefab, redTeamContent);
+
+            ScoreboardRowProperties sbp = temp.GetComponent<ScoreboardRowProperties>();
+            sbp.PlayerNameTextBox.text = playerName;
+            sbp.KillsTextBox.text = kills.ToString();
+            sbp.DeathsTextBox.text = deaths.ToString();
+            sbp.AssistsTextBox.text = assists.ToString();
+
+            ScoreboardEntry entry;
+            entry.clientId = clientId;
+            entry.scoreboardRow = temp;
+            entry.scoreboardProperties = sbp;
+
+            redTeam.Add(entry);
+        }
+    }
+
+
     private ScoreboardEntry FindEntry(ulong clientId)
     {
         List<ScoreboardEntry> combined = blueTeam.Concat(redTeam).ToList();
@@ -97,6 +137,24 @@ public class ScoreboardManager : MonoBehaviour
         entry.scoreboardProperties.AssistsTextBox.text = assists.ToString();
     }
 
+    public void RemapScoreboardEntry(ulong oldClientId, ulong newClientId, Team team)
+    {
+        ScoreboardEntry entry = FindEntry(oldClientId);
 
+        if(team == Team.BLUE)
+        {
+            blueTeam.Remove(entry);
+            entry.clientId = newClientId;
+            blueTeam.Add(entry);
+        }
+        else if(team == Team.RED)
+        {
+            redTeam.Remove(entry);
+            entry.clientId = newClientId;
+            redTeam.Add(entry);
+        }
+
+        
+    }
 
 }

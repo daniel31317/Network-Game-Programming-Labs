@@ -282,6 +282,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 RequestChangeInDisconnectedStateServerRpc(false);
                 ForceUpdateMinionUIOnReconnect();
                 ForceUpdateTowerUIOnReconnect();
+                RequestScoreboardInformationServerRpc();
             }
 
                         
@@ -1601,7 +1602,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             shooter.AddKill();
 
-            FindAssistors();
+            FindAssistors(shooterClientId, false);
 
             UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
@@ -1632,7 +1633,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             PlayerDeaths++;
 
-            FindAssistors();
+            FindAssistors(OwnerClientId, true);
 
             UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
@@ -1764,6 +1765,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ScoreboardManager.instance.CreatePlayerRow(clientId, playerName, team);
     }
 
+    [Rpc(SendTo.Owner)]
+    private void CreateScoreboardElementWithStatsOwnerRpc(ulong clientId, string playerName, Team team, int kills, int deaths, int assists)
+    {
+        ScoreboardManager.instance.CreatePlayerRowWithStats(clientId, playerName, team, kills, deaths, assists);
+    }
+
     [Rpc(SendTo.Everyone)]
     private void UpdateScoreboardEntryEveryoneRpc(ulong clientId, int kills, int deaths, int assists)
     {
@@ -1772,6 +1779,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         ScoreboardManager.instance.WriteAssistsToScoreBoard(clientId, assists);
     }
 
+
+    [Rpc(SendTo.Server)]
+    private void RequestScoreboardInformationServerRpc()
+    {
+        NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+            
+        for(int i = 0; i < npcs.Length; i++)
+        {
+            NetworkPlayerCharacter npc = npcs[i];
+            CreateScoreboardElementWithStatsOwnerRpc(npc.OwnerClientId, npc.GetPlayerName().ToString(),
+                npc.GetPlayerTeam(), npc.GetKills(), npc.GetDeaths(), npc.GetAssists());       
+        }
+    }
 
     public int GetKills()
     {
@@ -1788,7 +1808,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    public void FindAssistors()
+    public void FindAssistors(ulong shooterId, bool ignoreShooterId)
     {
         if (!IsServer)
             return;
@@ -1797,6 +1817,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         for(int i = 0; i < npcs.Length; i++)
         {
+            if (!ignoreShooterId && npcs[i].OwnerClientId == shooterId)
+                continue;
+
             if (assistingClientIds.Contains(npcs[i].OwnerClientId))
             {
                 npcs[i].AddAssist();
