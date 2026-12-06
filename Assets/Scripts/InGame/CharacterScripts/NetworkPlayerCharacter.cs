@@ -5,6 +5,7 @@ using System.Linq;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -1600,6 +1601,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             shooter.AddKill();
 
+            FindAssistors();
+
             UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
             UpdateScoreboardEntryEveryoneRpc(shooterClientId, shooter.GetKills(), shooter.GetDeaths(), shooter.GetAssists());
@@ -1628,6 +1631,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             KillPlayer();
 
             PlayerDeaths++;
+
+            FindAssistors();
 
             UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
 
@@ -1783,6 +1788,26 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    public void FindAssistors()
+    {
+        if (!IsServer)
+            return;
+
+        NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+
+        for(int i = 0; i < npcs.Length; i++)
+        {
+            if (assistingClientIds.Contains(npcs[i].OwnerClientId))
+            {
+                npcs[i].AddAssist();
+                UpdateScoreboardEntryEveryoneRpc(npcs[i].OwnerClientId, npcs[i].GetKills(), npcs[i].GetDeaths(), npcs[i].GetAssists());
+            }
+        }
+
+    }
+
+
+
     public void AddKill()
     {
         if (!IsServer)
@@ -1799,7 +1824,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerDeaths++;
     }
 
-    public void AddAssists()
+    public void AddAssist()
     {
         if (!IsServer)
             return;
