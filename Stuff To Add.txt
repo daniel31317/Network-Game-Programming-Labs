@@ -1,6 +1,7 @@
 Main Priorities:
 Comments
 working ability range
+heal in spawn
 
 Nice Extra Additions:
 ping on map

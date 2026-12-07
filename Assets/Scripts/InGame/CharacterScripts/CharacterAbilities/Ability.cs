@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 public class Ability : PooledNetworkObject
@@ -232,6 +233,8 @@ public class Ability : PooledNetworkObject
             return;
         }
 
+        if (IsPooled.Value)
+            return;
 
 
         if (positionFollowTransform != null)
@@ -343,6 +346,17 @@ public class Ability : PooledNetworkObject
     {
         if (!IsServer)
             return;
+
+        if(!GetComponent<NetworkTransform>())
+        {
+            TeleportLocalTransformNotServerRpc();
+        }
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void TeleportLocalTransformNotServerRpc()
+    {
+        transform.position = new Vector3(1000, 1000, 1000);
     }
 
     protected virtual bool DespawnAbility()

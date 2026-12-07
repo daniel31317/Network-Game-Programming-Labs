@@ -58,6 +58,8 @@ public class SevenTwoActiveAbility : Ability
 
     protected override void AbilityDespawn()
     {
+        base.AbilityDespawn();
+
         if (!IsServer)
             return;
 

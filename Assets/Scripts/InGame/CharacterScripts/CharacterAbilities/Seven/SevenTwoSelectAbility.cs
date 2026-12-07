@@ -38,6 +38,8 @@ public class SevenTwoSelectAbility : Ability
 
     protected override void AbilityDespawn()
     {
+        base.AbilityDespawn();
+
         if (!IsServer)
             return;
 
