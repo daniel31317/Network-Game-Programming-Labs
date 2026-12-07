@@ -289,7 +289,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
             remainingAmmoTxt.text = CurrentAmmo.Value.ToString();
 
-            //rotate camera for 
+            //rotate camera for red team and join relevant vc
             if(t == Team.RED)
             {
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
@@ -501,7 +501,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
 
        
-
+        //update current zone in interest manager so it knows where player is
         ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
         if (currentZone != lastZoneIndex)
@@ -511,7 +511,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             lastZoneIndex = currentZone;
         }
 
-
+        //reloaded
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= reloadEndTimeServer)
         {
             CurrentAmmo.Value = MaxAmmo.Value;
@@ -562,6 +562,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if (!CanZipline())
                 return;
 
+            //start ziplining 
             if (!IsPlayerStateActive(PlayerStateFlags.IsZiplining))
             {
                 SetZipliningStateServerRpc(true);
@@ -589,6 +590,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
+        //reached end of zipline
         if (IsPlayerStateActive(PlayerStateFlags.IsZiplining))
         {
             if (PlayerTeam.Value == Team.BLUE)
@@ -755,6 +757,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    //lerp position
     protected virtual IEnumerator StartAbilityLerpPosition(Vector3 targetPosition, float duration)
     {
         Vector3 startPosition = transform.position;
@@ -781,8 +784,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         OnLerpPositionComplete();
     }
 
+    //lerp off zipline
     protected virtual IEnumerator StartZiplineLerpPosition(Vector3 targetPosition, float duration)
     {
+        //cant double lerp off and go underground        
         if(ziplineLerping)
         {
             yield break;
@@ -821,6 +826,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if(isDisconnected)
         {
+            //set the disconnected players spawn location as their intended nav mesh target
             navMeshAgent.enabled = !PauseManager.instance.GetPausedStatus();
             if (navMeshAgent != null && navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh)
             {
@@ -839,6 +845,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
+
+    //turn on the nav mesh movement if disconnected
     public void ToggleNavMeshOnPause(bool isPaused)
     {
         if (!IsServer || !IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
@@ -955,6 +963,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         currentAmmoLocal--;
         UpdateAmmoUI();
 
+        //local ammo for ui but server still holds authority over actual ammo count
         if (currentAmmoLocal <= 0)
         {
             reloadEndTimeLocal = Time.time + reloadDuration;
@@ -984,6 +993,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
+    //create the trail and move it beyween the hit points
     protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint, RpcParams param)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
