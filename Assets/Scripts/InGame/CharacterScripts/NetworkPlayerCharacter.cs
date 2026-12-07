@@ -1630,6 +1630,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(shooterClientId, shooter.GetKills(), shooter.GetDeaths(), shooter.GetAssists());
 
+            //flipped to current team val
+            Color32 txtColour = PlayerTeam.Value == Team.BLUE ? Color.softRed : Color.cyan;
+
+            ChatManager.instance.SendPlayerKillMessage(shooter.GetPlayerName(), PlayerName.Value, txtColour);
+
             UpdateCameraFollowTargetOwnerRpc(shooter.GetComponent<NetworkObject>());
 
             return true;
@@ -1658,6 +1663,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             FindAssistors(OwnerClientId, true);
 
             ScoreboardManager.instance.UpdateScoreboardEntryEveryoneRpc(OwnerClientId, PlayerKills, PlayerDeaths, PlayerAssists);
+
+            Color32 txtColour = PlayerTeam.Value == Team.BLUE ? Color.softRed : Color.cyan;
+
+            string name = shooter.name.Replace("(Clone)", "");
+
+            ChatManager.instance.SendPlayerKillMessage(name, PlayerName.Value, txtColour);
 
             UpdateCameraFollowTargetOwnerRpc(shooter);
 

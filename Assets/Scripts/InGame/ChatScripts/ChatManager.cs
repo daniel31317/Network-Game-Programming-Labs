@@ -5,6 +5,7 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class ChatManager : NetworkBehaviour
 {
@@ -418,6 +419,16 @@ public class ChatManager : NetworkBehaviour
         RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);
     }
 
+    public void SendPlayerKillMessage(FixedString64Bytes shooterName, FixedString64Bytes deadPlayerName, Color32 txtColour)
+    {
+        if (!IsServer)
+            return;
+
+        string formattedMsg = $"{shooterName} has killed {deadPlayerName}";
+
+        RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);
+    }
+
 
     private void MessageFromServer(string formattedMsg, Color32 txtColour)
     {
@@ -473,6 +484,9 @@ public class ChatManager : NetworkBehaviour
 
         UpdateChatPositions(totalLines);
     }
+
+
+
 
 
     private void UpdateChatPositions(int numberOfLines)
