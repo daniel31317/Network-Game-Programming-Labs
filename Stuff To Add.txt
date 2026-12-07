@@ -1,6 +1,5 @@
 Main Priorities:
 Comments
-heal in spawn
 shooting through walls
 
 Nice Extra Additions:
