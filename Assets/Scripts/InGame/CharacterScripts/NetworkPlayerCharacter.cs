@@ -65,24 +65,24 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("PlayerName")]
     [SerializeField] protected NetworkVariable<FixedString64Bytes> PlayerName = new NetworkVariable<FixedString64Bytes>("Player");
-    [SerializeField] protected TMP_Text PlayerNameText;
-    protected string sessionId;
+    [SerializeField] protected TMP_Text _playerNameText;
+    protected string serverSessionId;
 
     [Header("Health")]
     [SerializeField] protected NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100f);
     [SerializeField] protected NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100f);
-    [SerializeField] protected int HealthRegen = 3;
-    [SerializeField] protected GameObject HealthBar;
-    [SerializeField] protected Image HealthBarVisual;
-    [SerializeField] protected TMP_Text HealthText;
-    protected GameObject healthUICanvas;
+    [SerializeField] protected int serverHealthRegen = 3;
+    [SerializeField] protected GameObject _healthBar;
+    [SerializeField] protected Image _healthBarVisual;
+    [SerializeField] protected TMP_Text _healthText;
+    protected GameObject _healthUICanvas;
 
     [Header("Gun")]
     [SerializeField] protected bool IsGunHitscan = true;
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
-    [SerializeField] protected int currentAmmoLocal = 30;
+    [SerializeField] protected int _currentAmmo = 30;
     [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
-    [SerializeField] protected float FireInterval = 0.2f;
+    [SerializeField] protected float serverFireInterval = 0.2f;
     [SerializeField] protected int BulletDamage = 10;
     [SerializeField] protected GameObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
@@ -185,7 +185,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerProperties playerProps = GetComponent<PlayerProperties>();
         firePoint = playerProps.firePoint;
         playerVisual = playerProps.playerVisual;
-        healthUICanvas = playerProps.uiCanvas;
+        _healthUICanvas = playerProps.uiCanvas;
 
 
         abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
@@ -252,7 +252,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             SetPlayerState(PlayerStateFlags.ReturnToLobby, false);
             SetDisconnectedState(false);
 
-            sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
+            serverSessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
 
             //so you can still damage targets if they disconnect
             serverOwnerClientId = OwnerClientId;
@@ -293,7 +293,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if(t == Team.RED)
             {
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
-                healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
+                _healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 movementInverted = true;
                 //https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/and-layermasks/layermask-remove
                 BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
@@ -310,7 +310,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         
 
-        currentAmmoLocal = CurrentAmmo.Value;
+        _currentAmmo = CurrentAmmo.Value;
 
         UpdateHealthBarDisplay();
 
@@ -369,7 +369,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             }
         }
 
-        currentAmmoLocal = Mathf.Max(0, newValue - unconfirmedClientShots);
+        _currentAmmo = Mathf.Max(0, newValue - unconfirmedClientShots);
 
         UpdateAmmoUI();
     }
@@ -934,7 +934,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if (controls.Player.Reload.WasPressedThisFrame() && currentAmmoLocal != MaxAmmo.Value)
+        if (controls.Player.Reload.WasPressedThisFrame() && _currentAmmo != MaxAmmo.Value)
         {
             reloadEndTimeLocal = Time.time + reloadDuration;
 
@@ -956,15 +956,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual void ShootInputPressed()
     {
        
-        nextFireTimeLocal = Time.time + FireInterval;
+        nextFireTimeLocal = Time.time + serverFireInterval;
 
 
         unconfirmedClientShots++;
-        currentAmmoLocal--;
+        _currentAmmo--;
         UpdateAmmoUI();
 
         //local ammo for ui but server still holds authority over actual ammo count
-        if (currentAmmoLocal <= 0)
+        if (_currentAmmo <= 0)
         {
             reloadEndTimeLocal = Time.time + reloadDuration;
 
@@ -1099,9 +1099,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
         if (IsGunHitscan)
-        {    
+        {
             FireHitscanWeapon(spawnPosition, spawnRotation);
+
             RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
             SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
             return;
@@ -1110,24 +1114,25 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, int mask)
+    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
         if (IsGunHitscan)
         {
-
-            FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            FireHitscanWeaponBurst(spawnPosition, spawnRotation);
             RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
             SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
             return;
         }
-        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+        FireProjectileWeaponBurst(spawnPosition, spawnRotation);
     }
 
 
     protected virtual Transform FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
+        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
@@ -1136,12 +1141,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
-    protected virtual Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
+    protected virtual Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
-        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
@@ -1154,9 +1156,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
+        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
@@ -1167,12 +1167,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return projectile.GetComponent<NetworkObject>();
     }
 
-    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, Type debuffType = null)
+    protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
-        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, BulletDamage);
@@ -1420,9 +1417,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (IsOwner)
         {
-            PlayerNameText.color = Color.white;
-            HealthBarVisual.color = Color.white;
-            HealthText.color = red;
+            _playerNameText.color = Color.white;
+            _healthBarVisual.color = Color.white;
+            _healthText.color = red;
             yield break;
         }
 
@@ -1437,21 +1434,21 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (team == Team.RED)
         {
-            healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
+            _healthUICanvas.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 180));
         }
 
 
         if (team == playerTeam)
         {
-            PlayerNameText.color = Color.white;
-            HealthBarVisual.color = Color.white;
-            HealthText.color = red;
+            _playerNameText.color = Color.white;
+            _healthBarVisual.color = Color.white;
+            _healthText.color = red;
         }
         else
         {
-            PlayerNameText.color = red;
-            HealthBarVisual.color = red;
-            HealthText.color = Color.white;
+            _playerNameText.color = red;
+            _healthBarVisual.color = red;
+            _healthText.color = Color.white;
         }
 
 
@@ -1460,15 +1457,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             if(playerTeam == Team.BLUE)
             {
-                PlayerNameText.color = blue;
-                HealthBarVisual.color = blue;
-                HealthText.color = Color.white;
+                _playerNameText.color = blue;
+                _healthBarVisual.color = blue;
+                _healthText.color = Color.white;
             }
             else if(playerTeam == Team.RED)
             {
-                PlayerNameText.color = red;
-                HealthBarVisual.color = red;
-                HealthText.color = Color.white;
+                _playerNameText.color = red;
+                _healthBarVisual.color = red;
+                _healthText.color = Color.white;
             }
         }
 
@@ -1479,15 +1476,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void UpdateHealthBarDisplay()
     {
-        PlayerNameText.text = PlayerName.Value.ToString();
+        _playerNameText.text = PlayerName.Value.ToString();
 
         int health = Mathf.CeilToInt(CurrentHealth.Value);
 
-        HealthText.text = health.ToString();
+        _healthText.text = health.ToString();
 
         Vector3 newHealthBarScale = new Vector3(CurrentHealth.Value / MaxHealth.Value, 1f, 1f);
 
-        HealthBar.transform.localScale = newHealthBarScale;
+        _healthBar.transform.localScale = newHealthBarScale;
     }
 
 
@@ -1499,7 +1496,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (remainingAmmoTxt != null)
         {
-            remainingAmmoTxt.text = currentAmmoLocal.ToString();
+            remainingAmmoTxt.text = _currentAmmo.ToString();
         }
     }
 
@@ -1705,7 +1702,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     //hides player
     private void ChangeDeadAppearance(bool isAlive)
     {
-        healthUICanvas.SetActive(isAlive);
+        _healthUICanvas.SetActive(isAlive);
         SpriteRenderer[] sr = GetComponentsInChildren<SpriteRenderer>();
 
         for(int i = 0; i < sr.Length; i++)
@@ -1770,7 +1767,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     public string GetSessionIdForPlayer()
     {
-        return sessionId;
+        return serverSessionId;
     }
 
 

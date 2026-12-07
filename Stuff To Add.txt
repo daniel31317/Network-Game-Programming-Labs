@@ -1,6 +1,6 @@
 Main Priorities:
-Try Clean up npc
 Comments
+health Regen
 
 Nice Extra Additions:
 ping on map

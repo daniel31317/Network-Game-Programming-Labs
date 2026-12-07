@@ -47,6 +47,9 @@ public class MinaCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Server)]
     protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
         if (IsGunHitscan)
         {
             FireHitscanWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));

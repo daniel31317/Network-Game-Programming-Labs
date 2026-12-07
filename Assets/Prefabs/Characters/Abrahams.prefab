@@ -1317,7 +1317,7 @@ MonoBehaviour:
         byte0059: 0
         byte0060: 0
         byte0061: 0
-  PlayerNameText: {fileID: 6953211140460196600}
+  _playerNameText: {fileID: 6953211140460196600}
   CurrentHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1328,23 +1328,23 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 800
-  HealthRegen: 3
-  HealthBar: {fileID: 2290111778208660354}
-  HealthBarVisual: {fileID: 4283464851703460840}
-  HealthText: {fileID: 8414387183145459665}
+  serverHealthRegen: 3
+  _healthBar: {fileID: 2290111778208660354}
+  _healthBarVisual: {fileID: 4283464851703460840}
+  _healthText: {fileID: 8414387183145459665}
   IsGunHitscan: 1
   CurrentAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 9
-  currentAmmoLocal: 30
+  _currentAmmo: 30
   MaxAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 9
-  FireInterval: 0.66
+  serverFireInterval: 1
   BulletDamage: 10
   projectilePrefab: {fileID: 3823335613665439049, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
@@ -1369,6 +1369,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 2
+  scorebaordUI: {fileID: 0}
   RespawnLocation: {x: 0, y: 0, z: 0}
   TransformFollowMouseWorldPosPrefab: {fileID: 3677246453649087583, guid: 4963b70de679e864395f536cbcf16e3e, type: 3}
   chargeSpeed: 8

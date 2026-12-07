@@ -27,14 +27,14 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void ShootInputPressed()
     {
-        nextFireTimeLocal = Time.time + FireInterval;
+        nextFireTimeLocal = Time.time + serverFireInterval;
 
 
         unconfirmedClientShots++;
-        currentAmmoLocal--;
+        _currentAmmo--;
         UpdateAmmoUI();
 
-        if (currentAmmoLocal <= 0)
+        if (_currentAmmo <= 0)
         {
             reloadEndTimeLocal = Time.time + reloadDuration;
 
@@ -76,6 +76,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Server)]
     protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
         if (IsGunHitscan)
         {
             float startingAngle = (float)bulletSpreadDegrees / 2.0f;
@@ -109,9 +112,6 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     //override so we dont shoot 9 bullets at once
     protected override Transform FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
-            return null;
-
         Vector2 direction = spawnRotation * Vector2.up;
 
         return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);

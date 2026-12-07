@@ -1317,7 +1317,7 @@ MonoBehaviour:
         byte0059: 0
         byte0060: 0
         byte0061: 0
-  PlayerNameText: {fileID: 4976001559055683575}
+  _playerNameText: {fileID: 4976001559055683575}
   CurrentHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1328,23 +1328,23 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1000
-  HealthRegen: 3
-  HealthBar: {fileID: 3441105269847256614}
-  HealthBarVisual: {fileID: 2663310560667659136}
-  HealthText: {fileID: 2537489307971443583}
+  serverHealthRegen: 3
+  _healthBar: {fileID: 3441105269847256614}
+  _healthBarVisual: {fileID: 2663310560667659136}
+  _healthText: {fileID: 2537489307971443583}
   IsGunHitscan: 1
   CurrentAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 30
-  currentAmmoLocal: 30
+  _currentAmmo: 30
   MaxAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 30
-  FireInterval: 0.2
+  serverFireInterval: 0.2
   BulletDamage: 5000
   projectilePrefab: {fileID: 3823335613665439049, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
@@ -1369,6 +1369,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 2
+  scorebaordUI: {fileID: 0}
   RespawnLocation: {x: 0, y: 0, z: 0}
 --- !u!50 &5829305818801496809
 Rigidbody2D:

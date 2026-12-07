@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,8 @@ public class SevenCharacter : NetworkPlayerCharacter
     private float threeAbilityEndTime;
     [SerializeField] private float threeAbilityRicochets = 2;
     [SerializeField] private float ricochetDistance = 5;
+    [SerializeField] private float burstFireRateServer = 0.1f;
+    [SerializeField] private int serverCurrentBulletsInBurst = 3;
 
 
 
@@ -37,11 +40,12 @@ public class SevenCharacter : NetworkPlayerCharacter
             if (PauseManager.instance.GetPausedStatus())
             {
                 yield return null;
+                continue;
             }
 
-            if (currentAmmoLocal <= 0)
+            if (_currentAmmo <= 0)
             {
-                nextFireTimeLocal = Time.time + FireInterval;
+                nextFireTimeLocal = Time.time + serverFireInterval;
                 break;
             }
 
@@ -54,19 +58,15 @@ public class SevenCharacter : NetworkPlayerCharacter
 
 
             unconfirmedClientShots++;
-            currentAmmoLocal--;
+            _currentAmmo--;
             UpdateAmmoUI();
 
-            if (currentAmmoLocal <= 0)
+            if (_currentAmmo <= 0)
             {
                 reloadEndTimeLocal = Time.time + reloadDuration;
 
                 RequestStartReloadServerRpc();
             }
-            
-
-            //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
-            float burstInterval = (bulletsToFire > 1 && currentAmmoLocal > 0) ? 0.1f : FireInterval;
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
@@ -79,7 +79,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 StartCoroutine(SpawnTrail(trail, hit.point));
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
                 //everyone else
-                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval, BulletTrailLayerMask);
+                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
             }
             else
             {
@@ -106,13 +106,16 @@ public class SevenCharacter : NetworkPlayerCharacter
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
 
                 //everyone else
-                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval, BulletTrailLayerMask);
+                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
             }
             
   
 
 
             bulletsToFire--;
+
+            //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
+            float burstInterval = (bulletsToFire > 0 && _currentAmmo > 0) ? burstFireRateServer : serverFireInterval;
             nextFireTimeLocal = Time.time + burstInterval;
 
             yield return null;
@@ -176,11 +179,14 @@ public class SevenCharacter : NetworkPlayerCharacter
     }
 
     [Rpc(SendTo.Server)]
-    private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, int mask)
+    private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+            return;
+
         if (IsGunHitscan)
         {
-            Transform targetHit = FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            Transform targetHit = FireHitscanWeaponBurst(spawnPosition, spawnRotation);
 
             if (targetHit == null)
                 return;
@@ -232,8 +238,29 @@ public class SevenCharacter : NetworkPlayerCharacter
         }
 
 
-        FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+        FireProjectileWeaponBurst(spawnPosition, spawnRotation);
 
+    }
+
+    protected override Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
+    {
+        ShootBullet();
+
+        bool canBurstMore = serverCurrentBulletsInBurst > 0 && CurrentAmmo.Value > 0;
+        float burstInterval = canBurstMore ? burstFireRateServer : serverFireInterval;
+
+        serverCurrentBulletsInBurst--;
+
+        if (!canBurstMore)
+        {
+            serverCurrentBulletsInBurst = Mathf.Min(CurrentAmmo.Value, 3);
+        }
+
+        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+
+        Vector2 direction = spawnRotation * Vector2.up;
+
+        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
 
