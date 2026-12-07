@@ -4069,7 +4069,6 @@ MonoBehaviour:
   reloadImage: {fileID: 1455640269}
   characterSelectObj: {fileID: 1893784637}
   scoreboardUI: {fileID: 1998702251}
-  timerTxt: {fileID: 674891652}
 --- !u!1 &481682262
 GameObject:
   m_ObjectHideFlags: 0
@@ -12072,6 +12071,7 @@ GameObject:
   - component: {fileID: 1191357856}
   - component: {fileID: 1191357857}
   - component: {fileID: 1191357858}
+  - component: {fileID: 1191357859}
   m_Layer: 0
   m_Name: NetworkBehaviourGameManagers
   m_TagString: Untagged
@@ -12298,6 +12298,20 @@ MonoBehaviour:
   blueTeamContent: {fileID: 1237675614}
   redTeamContent: {fileID: 632580578}
   scoreboardRowPrefab: {fileID: 2561702737517859035, guid: 3c25b2ac09b03ff4094f818423696ee9, type: 3}
+--- !u!114 &1191357859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191357847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce50738bfeaae7447a77c5b6777b32fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  ShowTopMostFoldoutHeaderGroup: 1
+  timerText: {fileID: 674891652}
 --- !u!1 &1193690017
 GameObject:
   m_ObjectHideFlags: 0

@@ -98,6 +98,8 @@ public class GameWinDetection : NetworkBehaviour
             gameOverText.color = Color.red;
         }
 
+        TimerManager.instance.StopTimer();
+
     }
 
 

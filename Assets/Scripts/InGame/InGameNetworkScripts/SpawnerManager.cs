@@ -95,6 +95,7 @@ public class SpawnerManager : NetworkBehaviour
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
         SpawnPlayers();
         MinionWaveManager.instance.StartSpawningWaves();
+        TimerManager.instance.StartTimer();
     }
 
     private void SpawnPlayers()
