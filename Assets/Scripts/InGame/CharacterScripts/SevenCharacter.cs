@@ -242,14 +242,20 @@ public class SevenCharacter : NetworkPlayerCharacter
 
     }
 
+    protected override void ReloadAmmo()
+    {
+        base.ReloadAmmo();
+        serverCurrentBulletsInBurst = 3;
+    }
+
     protected override Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
         ShootBullet();
 
+        serverCurrentBulletsInBurst--;
+
         bool canBurstMore = serverCurrentBulletsInBurst > 0 && CurrentAmmo.Value > 0;
         float burstInterval = canBurstMore ? burstFireRateServer : serverFireInterval;
-
-        serverCurrentBulletsInBurst--;
 
         if (!canBurstMore)
         {

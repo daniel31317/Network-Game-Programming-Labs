@@ -514,8 +514,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //reloaded
         if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= reloadEndTimeServer)
         {
-            CurrentAmmo.Value = MaxAmmo.Value;
-            SetPlayerState(PlayerStateFlags.IsReloading, false);
+            ReloadAmmo();
         }
 
 
@@ -952,6 +951,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
     }
 
+    protected virtual void ReloadAmmo()
+    {
+        CurrentAmmo.Value = MaxAmmo.Value;
+        SetPlayerState(PlayerStateFlags.IsReloading, false);
+    }
 
     protected virtual void ShootInputPressed()
     {
