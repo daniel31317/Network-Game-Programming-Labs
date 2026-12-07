@@ -6,6 +6,7 @@ server timer
 Bullet Damage Drop Off
 Ready count on buttons both readying up and returning to lobby
 rubberband position
+buffs on player kills (maybe)
 
 Nice Extra Additions:
 ping on map
