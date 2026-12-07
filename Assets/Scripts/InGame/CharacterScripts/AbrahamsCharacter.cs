@@ -59,7 +59,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, rot);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, rot * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, rot * Vector2.up, float.MaxValue, BulletLayerMask);
 
             //local (no delay)
             StartCoroutine(SpawnTrail(trail, hit.point));
@@ -68,7 +68,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             startingAngle += angle;
         }
 
-        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
+        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletLayerMask);
     }
 
 
@@ -114,7 +114,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     {
         Vector2 direction = spawnRotation * Vector2.up;
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, BulletLayerMask, debuffType);
     }
 
 

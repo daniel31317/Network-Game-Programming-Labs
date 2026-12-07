@@ -1349,7 +1349,7 @@ MonoBehaviour:
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   BulletTrailPrefab: {fileID: 4160785442279955524, guid: d8beef0571bfbf241919cf3fd21716b9, type: 3}
-  BulletTrailLayerMask:
+  BulletLayerMask:
     serializedVersion: 2
     m_Bits: 448
   serverReloadDuration: 2.35
@@ -1377,6 +1377,7 @@ MonoBehaviour:
   ricochetDistance: 5
   burstFireRateServer: 0.075
   serverCurrentBulletsInBurst: 3
+  serverThreeAbilityShockDamage: 10
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5

@@ -1217,7 +1217,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2485414589
+  GlobalObjectIdHash: 2404936714
   InScenePlacedSourceGlobalObjectIdHash: 4090923117
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1349,7 +1349,7 @@ MonoBehaviour:
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
   BulletTrailPrefab: {fileID: 4160785442279955524, guid: d8beef0571bfbf241919cf3fd21716b9, type: 3}
-  BulletTrailLayerMask:
+  BulletLayerMask:
     serializedVersion: 2
     m_Bits: 448
   serverReloadDuration: 2.7

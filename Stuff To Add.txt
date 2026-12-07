@@ -1,6 +1,6 @@
 Main Priorities:
 Comments
-shooting through walls
+Issue with network object not received on player late join
 kill feed (could be in chat)
 chat msg when player leaves and rejoins
 make sure spectator works
@@ -8,6 +8,7 @@ server timer
 Bullet Damage Drop Off
 Tower Backdoor protection
 Ready count on buttons both readying up and returning to lobby
+Change sprint
 
 Nice Extra Additions:
 ping on map

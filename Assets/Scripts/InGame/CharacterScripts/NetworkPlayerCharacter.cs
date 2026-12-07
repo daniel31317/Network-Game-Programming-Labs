@@ -5,7 +5,6 @@ using System.Linq;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
-using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -95,7 +94,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected GameObject ammoUIObject;
     protected HitscanGun playerHitscanGun;
     [SerializeField] protected GameObject BulletTrailPrefab;
-    [SerializeField] protected LayerMask BulletTrailLayerMask;
+    [SerializeField] protected LayerMask BulletLayerMask;
 
     protected int _unconfirmedClientShots = 0;
 
@@ -154,8 +153,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Tracking")]
     [SerializeField] protected bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
-    private LayerMask friendlyTeamLayer;
-    protected LayerMask enemyTeamLayer;
     private ulong serverOwnerClientId;
 
     [Header("Scoreboard")]
@@ -261,22 +258,31 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
             InterestManager.instance.SetInitialPlayerNetworkObjectZone(NetworkObject, OwnerClientId, serverLastZoneIndex);
 
+
+
+            SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
+            Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
+            UpdatePlayerTeam(t);
+
+            if(t == Team.BLUE)
+            {
+                BulletLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
+            }
+            else if(t == Team.RED)
+            {
+                BulletLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
+            }
+            
+
         }
 
 
 
         if (IsOwner)
         {
-            Team t = Team.SPECTATOR;
-
-            //not disconnected
-            if (!IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
-            {
-                SetPlayerNameServerRpc(SpawnerManager.instance.GetPlayerName(OwnerClientId));
-                t = SpawnerManager.instance.GetTeam(OwnerClientId);
-                UpdatePlayerTeamServerRpc(t);
-            } //was disconnected
-            else
+            Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
+            //was disconnected
+            if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
             {
                 t = PlayerTeam.Value;
                 RequestChangeInDisconnectedStateServerRpc(false);
@@ -296,16 +302,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 _healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
                 _movementInverted = true;
                 //https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/and-layermasks/layermask-remove
-                BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
+                BulletLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
                 VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Red);
             }
             else if (t == Team.BLUE)
             {
-                BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
+                BulletLayerMask &= ~(1 << LayerMask.NameToLayer("BlueTeam"));
                 VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Blue);
             }
-
-
         }
 
         
@@ -980,12 +984,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-        RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+        RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletLayerMask);
 
         //local (no delay)
         StartCoroutine(SpawnTrail(trail, hit.point));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
-        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
+        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletLayerMask);
     }
 
 
@@ -1144,7 +1148,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         ShootBullet();
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, BulletLayerMask, debuffType);
     }
 
     protected virtual Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
@@ -1156,7 +1160,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         ShootBullet();
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, BulletLayerMask, debuffType);
     }
 
 
@@ -1360,12 +1364,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerName.Value = newName;
     }
 
-    [Rpc(SendTo.Server)]
-    public void UpdatePlayerTeamServerRpc(Team newTeam)
+    public void UpdatePlayerTeam(Team newTeam)
     {
         PlayerTeam.Value = newTeam;
-
-
         //make scoreboard element
         CreateScoreboardElementEveryoneRpc(OwnerClientId, PlayerName.Value.ToString(), PlayerTeam.Value);
     }
@@ -1404,19 +1405,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             gameObject.layer = LayerMask.NameToLayer("BlueTeam");
         }
 
-        if (IsServer)
-        {
-            if (playerTeam == Team.RED)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("RedTeam");
-                enemyTeamLayer = LayerMask.GetMask("BlueTeam");
-            }
-            else if (playerTeam == Team.BLUE)
-            {
-                friendlyTeamLayer = LayerMask.GetMask("BlueTeam");
-                enemyTeamLayer = LayerMask.GetMask("RedTeam");
-            }
-        }
 
         Color red = new Color32(255, 30, 30, 255);
         Color blue = new Color32(30, 30, 255, 255);

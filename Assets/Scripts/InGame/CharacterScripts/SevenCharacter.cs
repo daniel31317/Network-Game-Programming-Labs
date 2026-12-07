@@ -71,7 +71,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletLayerMask);
 
             NetworkObject hitPointObj = hit.transform.gameObject.GetComponent<NetworkObject>();
             if (!ThreeAbiltiyActive.Value || hitPointObj == null)
@@ -80,7 +80,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 StartCoroutine(SpawnTrail(trail, hit.point));
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
                 //everyone else
-                RequestBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
+                RequestBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletLayerMask);
             }
             else
             {
@@ -107,7 +107,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
 
                 //everyone else
-                RequestRicochetBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
+                RequestRicochetBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletLayerMask);
             }
             
   
@@ -267,7 +267,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, BulletLayerMask, debuffType);
     }
 
 
