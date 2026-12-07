@@ -21,6 +21,36 @@ public class ReadyUp : MonoBehaviour
     }
 
 
+
+    public void SetReadyStateLobbyOnly(bool val)
+    {
+        ready = val;
+
+        if (ready)
+        {
+            readyButton.image.color = new Color32(0, 255, 0, 255);
+            buttonText.text = readyButtonText;
+        }
+        else
+        {
+            readyButton.image.color = new Color32(255, 0, 0, 255);
+            buttonText.text = notReadyButtonText;
+        }
+
+
+        if (IsCharacterSelectReadyUp)
+        {
+            LobbyPlayerState player = FindLocalLobbyPlayer();
+
+            if (player != null)
+            {
+                player.RequestchangeInReadyStatusServerRpc(val);
+            }
+        }
+    }
+
+
+
     public void ChangeReadyState()
     {
         ready = !ready;

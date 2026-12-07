@@ -20,6 +20,7 @@ public class LobbyManager : NetworkBehaviour
 
     [SerializeField] private GameObject PlayerLobbyUIPrefab;
     [SerializeField] private GameObject LobbyPlayerPrefab;
+    [SerializeField] private GameObject ReadyUpButton;
 
     [SerializeField] private Transform blueTeamSpawnPointTransform;
     [SerializeField] private Transform redTeamSpawnPointTransform;
@@ -131,18 +132,22 @@ public class LobbyManager : NetworkBehaviour
 
     public void JoinBlueTeam()
     {
+        ReadyUpButton.SetActive(true);
         RequestTeamChange(Team.BLUE);
     }
 
 
     public void JoinRedTeam()
     {
+        ReadyUpButton.SetActive(true);
         RequestTeamChange(Team.RED);
     }
 
 
     public void JoinSpectatorTeam()
     {
+        ReadyUpButton.SetActive(false);
+        ReadyUpButton.GetComponent<ReadyUp>().SetReadyStateLobbyOnly(false);
         RequestTeamChange(Team.SPECTATOR);
     }
 
@@ -187,8 +192,17 @@ public class LobbyManager : NetworkBehaviour
 
                 LobbyPlayer lp = lobbyPlayerUI.GetComponent<LobbyPlayer>();
 
-                //update name of new lobbyplayerui
+                //update name of new lobby player ui
                 lp.SetName(playerState.PlayerName.Value.ToString());
+                lp.SetReadyStatus(playerState.GetReadyStatus());
+                if(currentTeam == Team.SPECTATOR)
+                {
+                    lp.ShowReadyStatus(false);
+                }
+                else
+                {
+                    lp.ShowReadyStatus(true);
+                }
 
                 //we have gained one person in this team
                 numberInTeams[(int)currentTeam]++;

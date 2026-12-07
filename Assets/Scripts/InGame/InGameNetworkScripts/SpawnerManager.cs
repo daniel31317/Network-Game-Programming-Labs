@@ -204,37 +204,32 @@ public class SpawnerManager : NetworkBehaviour
     public void CheckAllReadyServerRpc()
     {
 
-        int count = 0;
-        int amountNeededToBeReady = 0;
-
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
-            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var networkClient))
+            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var networkClient))
+                continue;
+
+            if (!networkClient.PlayerObject)
+                continue;
+
+            NetworkObject playerNetObj = networkClient.PlayerObject;
+
+            if (!playerNetObj.gameObject.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
+                continue;
+
+            if (lps.CurrentTeam.Value == Team.SPECTATOR)
+                continue;
+
+            //we are not ready so return
+            if(!lps.IsReady.Value)
             {
-                NetworkObject playerNetObj = networkClient.PlayerObject;
-
-                if (playerNetObj.gameObject.TryGetComponent<LobbyPlayerState>(out LobbyPlayerState lps))
-                {
-                    if(lps.CurrentTeam.Value == Team.BLUE || lps.CurrentTeam.Value == Team.RED)
-                    {
-                        amountNeededToBeReady++;
-
-                        if(lps.IsReady.Value)
-                        {
-                            count++;
-                        }
-                    }
-                }
-                
+                return;
             }
-
+                                
         }
 
 
-        if(amountNeededToBeReady > 0 && amountNeededToBeReady == count)
-        {
-            SpawnNetworkObjects();
-        }
+        SpawnNetworkObjects();
     }
 
 

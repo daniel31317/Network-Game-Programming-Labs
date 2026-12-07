@@ -1,10 +1,11 @@
 Main Priorities:
 Comments
 Issue with network object not received on player late join
-Ready count on buttons both readying up and returning to lobby
+Join right team after return to lobby
 rubberband position
 buffs on player kills (maybe)
 Esc menu
+
 
 Nice Extra Additions:
 ping on map

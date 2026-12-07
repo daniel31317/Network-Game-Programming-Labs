@@ -90,6 +90,7 @@ public class LobbyPlayerState : NetworkBehaviour
 
         PlayerName.OnValueChanged += UpdatePlayerName;
         CurrentTeam.OnValueChanged += OnTeamChange;
+        IsReady.OnValueChanged += OnReadyChange;
     }
 
 
@@ -188,6 +189,14 @@ public class LobbyPlayerState : NetworkBehaviour
         }
     }
 
+    private void OnReadyChange(bool oldVal, bool newVal)
+    {
+        if(LobbyManager.instance != null)
+        {
+            LobbyManager.instance.RebuildLobbyCards();
+        }
+    }
+
 
     [Rpc(SendTo.Server)]
     private void SetPlayerNameServerRpc(FixedString64Bytes name)
@@ -207,7 +216,32 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         IsReady.Value = !IsReady.Value;
 
-        SpawnerManager.instance.CheckAllReadyServerRpc();
+        if(SpawnerManager.instance != null)
+        {
+            SpawnerManager.instance.CheckAllReadyServerRpc();
+        }
+
+    }
+
+
+    [Rpc(SendTo.Server)]
+    public void RequestchangeInReadyStatusServerRpc(bool newVal)
+    {
+        IsReady.Value = newVal;
+    }
+
+
+    public void SetReadyStatus(bool val)
+    {
+        if (!IsServer)
+            return;
+
+        IsReady.Value = val;
+    }
+
+    public bool GetReadyStatus()
+    {
+        return IsReady.Value;
     }
 
 
@@ -232,6 +266,7 @@ public class LobbyPlayerState : NetworkBehaviour
     {
         CurrentTeam.OnValueChanged -= OnTeamChange;
         PlayerName.OnValueChanged -= UpdatePlayerName;
+        IsReady.OnValueChanged -= OnReadyChange;
         if (LobbyManager.instance != null)
         {
             LobbyManager.instance.RebuildLobbyCards();
