@@ -8,7 +8,7 @@ public class NetworkProjectile : PooledNetworkObject
 
     [SerializeField] private float speed = 10f;
     [SerializeField] private float lifetime = 2f;
-    private int damage = 10;
+    private float damage = 10;
 
     private ulong shooterClientId;
     private NetworkPlayerCharacter shooter;
@@ -30,7 +30,7 @@ public class NetworkProjectile : PooledNetworkObject
     }
 
 
-    public void Initialise(ulong clientId, int bulletDamage)
+    public void Initialise(ulong clientId, float bulletDamage)
     {
         if (!IsServer)
             return;

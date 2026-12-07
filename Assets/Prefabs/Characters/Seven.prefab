@@ -1322,30 +1322,29 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 1000
+    m_InternalValue: 695
   MaxHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 1000
-  serverHealthRegen: 3
+    m_InternalValue: 695
+  serverHealthRegen: 1
   _healthBar: {fileID: 1329737471064001407}
   _healthBarVisual: {fileID: 1493205683044939701}
   _healthText: {fileID: 1267985287143575802}
-  IsGunHitscan: 1
+  serverIsGunHitscan: 1
   CurrentAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 32
-  _currentAmmo: 30
+    m_InternalValue: 29
   MaxAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 32
-  serverFireInterval: 0.75
-  BulletDamage: 10
+    m_InternalValue: 29
+  serverFireInterval: 0.365
+  serverBulletDamage: 11.2
   projectilePrefab: {fileID: 3823335613665439049, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
@@ -1353,12 +1352,14 @@ MonoBehaviour:
   BulletTrailLayerMask:
     serializedVersion: 2
     m_Bits: 448
-  reloadDuration: 2
-  ziplineDirection: 1
-  AbilityOneCooldown: 1
-  AbilityTwoCooldown: 1
-  AbilityThreeCooldown: 1
-  AbilityFourCooldown: 1
+  serverReloadDuration: 2.35
+  serverMoveSpeed: 6.7
+  serverZiplineMoveSpeed: 7.5
+  serverZiplineDirection: 1
+  AbilityOneCooldown: 13
+  AbilityTwoCooldown: 21
+  AbilityThreeCooldown: 25
+  AbilityFourCooldown: 100
   AbilityOnePrefab: {fileID: 2053893202314457788, guid: b03b9fbffa8bea84b8404d82c2899081, type: 3}
   AbilityTwoPrefab: {fileID: 8605639241668444922, guid: d587215a3430ae044af63e57ae2c2f7f, type: 3}
   AbilityThreePrefab: {fileID: 0}
@@ -1372,9 +1373,9 @@ MonoBehaviour:
   scorebaordUI: {fileID: 0}
   RespawnLocation: {x: 0, y: 0, z: 0}
   threeAbiltiyDuration: 10
-  threeAbilityRicochets: 2
-  ricochetDistance: 4
-  burstFireRateServer: 0.1
+  threeAbilityRicochets: 4
+  ricochetDistance: 5
+  burstFireRateServer: 0.075
   serverCurrentBulletsInBurst: 3
 --- !u!50 &5829305818801496809
 Rigidbody2D:

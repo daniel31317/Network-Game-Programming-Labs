@@ -71,7 +71,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Health")]
     [SerializeField] protected NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(100f);
     [SerializeField] protected NetworkVariable<float> MaxHealth = new NetworkVariable<float>(100f);
-    [SerializeField] protected int serverHealthRegen = 3;
+    [SerializeField] protected float serverHealthRegen = 3;
     [SerializeField] protected GameObject _healthBar;
     [SerializeField] protected Image _healthBarVisual;
     [SerializeField] protected TMP_Text _healthText;
@@ -80,10 +80,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Gun")]
     [SerializeField] protected bool serverIsGunHitscan = true;
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
-    [SerializeField] protected int _currentAmmo = 30;
+    protected int _currentAmmo = 30;
     [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected float serverFireInterval = 0.2f;
-    [SerializeField] protected int serverBulletDamage = 10;
+    [SerializeField] protected float serverBulletDamage = 10;
     [SerializeField] protected GameObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
@@ -517,6 +517,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             ReloadAmmo();
         }
 
+        //health regen
+        CurrentHealth.Value = Mathf.Min(MaxHealth.Value, CurrentHealth.Value + serverHealthRegen * Time.deltaTime);
 
     }
     protected virtual void ServerFixedUpdate()

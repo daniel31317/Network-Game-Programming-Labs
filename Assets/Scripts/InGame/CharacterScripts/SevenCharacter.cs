@@ -18,6 +18,7 @@ public class SevenCharacter : NetworkPlayerCharacter
     [SerializeField] private float ricochetDistance = 5;
     [SerializeField] private float burstFireRateServer = 0.1f;
     [SerializeField] private int serverCurrentBulletsInBurst = 3;
+    [SerializeField] private float serverThreeAbilityShockDamage = 10;
 
 
 
@@ -213,17 +214,17 @@ public class SevenCharacter : NetworkPlayerCharacter
 
                 if(nextObject.TryGetComponent(out NetworkPlayerCharacter npc))
                 {
-                    npc.TakeDamage(serverBulletDamage, this);
+                    npc.TakeDamage(serverThreeAbilityShockDamage, this);
                 }
 
                 if (nextObject.TryGetComponent(out NetworkTower nt))
                 {
-                    nt.TakeDamage(serverBulletDamage, this);
+                    nt.TakeDamage(serverThreeAbilityShockDamage, this);
                 }
 
                 if (nextObject.TryGetComponent(out NetworkMinion nm))
                 {
-                    nm.TakeDamage(serverBulletDamage, this);
+                    nm.TakeDamage(serverThreeAbilityShockDamage, this);
                 }
 
 

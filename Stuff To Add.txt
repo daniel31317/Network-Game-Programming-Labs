@@ -1,6 +1,6 @@
 Main Priorities:
 Comments
-health Regen
+working ability range
 
 Nice Extra Additions:
 ping on map

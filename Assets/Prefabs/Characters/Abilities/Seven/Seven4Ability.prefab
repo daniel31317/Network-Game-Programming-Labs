@@ -47,7 +47,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1023221891
+  GlobalObjectIdHash: 2100342204
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -195,8 +195,8 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: {x: 0, y: 0}
-  abilityLifetime: 15
-  abilityDamage: 20
-  abilityRange: 14
+  abilityLifetime: 7
+  abilityDamage: 95
+  abilityRange: 15
   hasExtraZoneIndexSize: 1
   zoneSize: {x: 3, y: 3}

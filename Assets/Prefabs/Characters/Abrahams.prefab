@@ -1322,17 +1322,17 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 800
+    m_InternalValue: 760
   MaxHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 800
-  serverHealthRegen: 3
+    m_InternalValue: 760
+  serverHealthRegen: 1.5
   _healthBar: {fileID: 2290111778208660354}
   _healthBarVisual: {fileID: 4283464851703460840}
   _healthText: {fileID: 8414387183145459665}
-  IsGunHitscan: 1
+  serverIsGunHitscan: 1
   CurrentAmmo:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -1344,8 +1344,8 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 9
-  serverFireInterval: 1
-  BulletDamage: 10
+  serverFireInterval: 0.62
+  serverBulletDamage: 3.8
   projectilePrefab: {fileID: 3823335613665439049, guid: 1c29ff166115dd547ba9b29db1275b71, type: 3}
   predictedProjectilePrefab: {fileID: 3374183759059761794, guid: bfd58bac0d305584d894eb6946e43017, type: 3}
   muzzleFlashPrefab: {fileID: 3823335613665439049, guid: 62b75c98776bc694594ff966fcdcb220, type: 3}
@@ -1353,12 +1353,14 @@ MonoBehaviour:
   BulletTrailLayerMask:
     serializedVersion: 2
     m_Bits: 448
-  reloadDuration: 2
-  ziplineDirection: 1
-  AbilityOneCooldown: 1
-  AbilityTwoCooldown: 1
+  serverReloadDuration: 2.7
+  serverMoveSpeed: 6.4
+  serverZiplineMoveSpeed: 7.5
+  serverZiplineDirection: 1
+  AbilityOneCooldown: 21
+  AbilityTwoCooldown: 16
   AbilityThreeCooldown: 1
-  AbilityFourCooldown: 1
+  AbilityFourCooldown: 100
   AbilityOnePrefab: {fileID: 6500311764354342641, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
   AbilityTwoPrefab: {fileID: 4143097836213562486, guid: 9fb17b0a7f14c4e4293d03256fd9e970, type: 3}
   AbilityThreePrefab: {fileID: 0}
@@ -1373,8 +1375,8 @@ MonoBehaviour:
   RespawnLocation: {x: 0, y: 0, z: 0}
   TransformFollowMouseWorldPosPrefab: {fileID: 3677246453649087583, guid: 4963b70de679e864395f536cbcf16e3e, type: 3}
   chargeSpeed: 8
-  bulletsFiredPerShot: 10
-  bulletSpreadDegrees: 45
+  bulletsFiredPerShot: 9
+  bulletSpreadDegrees: 30
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5

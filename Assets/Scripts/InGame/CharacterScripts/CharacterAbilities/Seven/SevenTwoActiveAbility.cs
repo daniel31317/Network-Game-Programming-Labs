@@ -65,6 +65,7 @@ public class SevenTwoActiveAbility : Ability
         {
             SevenTwoAbilityStun stas = targetsForStun[i].gameObject.AddComponent<SevenTwoAbilityStun>();
             stas.ApplyDebuff(shooterClientId.Value);
+            targetsForStun[i].TakeDamage(abilityDamage, shooter);
         }
     }
 }

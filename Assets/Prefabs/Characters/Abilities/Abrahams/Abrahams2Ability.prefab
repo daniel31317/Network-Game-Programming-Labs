@@ -80,12 +80,12 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
-  shooterClientId:
+  usesPlayerVisualForFollowRotation:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
-  usesPlayerVisualForFollowRotation:
+  shooterClientId:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
@@ -95,9 +95,16 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
-  abilityLifetime: 2
+  serverPosition:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: {x: 0, y: 0}
+  abilityLifetime: 1.4
   abilityDamage: 30
   abilityRange: 5
+  hasExtraZoneIndexSize: 0
+  zoneSize: {x: 0, y: 0}
 --- !u!212 &7718850302851167967
 SpriteRenderer:
   serializedVersion: 2
