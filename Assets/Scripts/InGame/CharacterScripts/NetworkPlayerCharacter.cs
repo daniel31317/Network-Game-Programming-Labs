@@ -1678,6 +1678,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         return false;
     }
 
+    public float GetCurrentHealth()
+    {
+        return CurrentHealth.Value;
+    }
+
+    public void AddHealth(float amount)
+    {
+        if (!IsServer)
+            return;
+
+        CurrentHealth.Value = Mathf.Min(MaxHealth.Value, CurrentHealth.Value + amount);
+    }
 
     private void KillPlayer()
     {

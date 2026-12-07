@@ -118,7 +118,7 @@ public class Ability : PooledNetworkObject
         if (!IsServer)
             return;
 
-        ApplyDamageToCollider(collision);
+        ApplyDamageToColliderOverTime(collision);
     }
     protected virtual void OnTriggerExit2D(Collider2D collision)
     {
@@ -182,7 +182,7 @@ public class Ability : PooledNetworkObject
         {
             if (target.GetServerOwnerClientId() != shooterClientId.Value && target.GetPlayerTeam() != shooter.GetPlayerTeam())
             {
-                target.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+                target.TakeDamage(abilityDamage * Time.fixedDeltaTime, shooter);
 
                 return true;
             }
@@ -195,7 +195,7 @@ public class Ability : PooledNetworkObject
         {
             if (minion.GetTeam() != shooter.GetPlayerTeam())
             {
-                minion.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+                minion.TakeDamage(abilityDamage * Time.fixedDeltaTime, shooter);
             }
 
             return true;
@@ -208,7 +208,7 @@ public class Ability : PooledNetworkObject
         {
             if (tower.GetTeam() != shooter.GetPlayerTeam())
             {
-                tower.TakeDamage(abilityDamage * Time.deltaTime, shooter);
+                tower.TakeDamage(abilityDamage * Time.fixedDeltaTime, shooter);
             }
 
             return true;

@@ -15,11 +15,4 @@ public class SevenFourAbility : Ability
         return;
     }
 
-    protected override void OnTriggerStay2D(Collider2D other)
-    {
-        if (!IsServer)
-            return;
-
-        ApplyDamageToColliderOverTime(other);
-    }
 }

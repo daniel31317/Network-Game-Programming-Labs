@@ -33,20 +33,6 @@ public class SevenOneAbility : Ability
         transform.position += transform.up * speed * Time.deltaTime;
     }
 
-    protected override void OnTriggerStay2D(Collider2D collision)
-    {
-        if (PauseManager.instance.GetPausedStatus())
-        {
-            return;
-        }
-
-
-        if (!IsServer)
-            return;
-
-        ApplyDamageToColliderOverTime(collision);
-        
-    }
 
     protected override void OnTriggerEnter2D(Collider2D collision)
     {
