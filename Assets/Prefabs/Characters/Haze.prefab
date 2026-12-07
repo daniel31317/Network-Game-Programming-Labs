@@ -1354,6 +1354,7 @@ MonoBehaviour:
     m_Bits: 448
   serverReloadDuration: 2
   serverMoveSpeed: 5
+  serverSprintSpeed: 1
   serverZiplineMoveSpeed: 7.5
   serverZiplineDirection: 1
   AbilityOneCooldown: 10
@@ -1526,6 +1527,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitscanGun
   ShowTopMostFoldoutHeaderGroup: 1
+  bulletDropOffStart: 3
+  bulletDropOffEnd: 20
+  minDamageMultiplier: 0.1
 --- !u!195 &-3118838928328632086
 NavMeshAgent:
   m_ObjectHideFlags: 0

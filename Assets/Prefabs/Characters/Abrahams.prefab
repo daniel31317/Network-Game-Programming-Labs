@@ -1374,9 +1374,9 @@ MonoBehaviour:
   scorebaordUI: {fileID: 0}
   RespawnLocation: {x: 0, y: 0, z: 0}
   TransformFollowMouseWorldPosPrefab: {fileID: 3677246453649087583, guid: 4963b70de679e864395f536cbcf16e3e, type: 3}
-  chargeSpeed: 8
+  chargeSpeed: 9
   bulletsFiredPerShot: 9
-  bulletSpreadDegrees: 30
+  bulletSpreadDegrees: 20
 --- !u!50 &5829305818801496809
 Rigidbody2D:
   serializedVersion: 5
@@ -1531,6 +1531,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitscanGun
   ShowTopMostFoldoutHeaderGroup: 1
+  bulletDropOffStart: 3
+  bulletDropOffEnd: 20
+  minDamageMultiplier: 0.1
 --- !u!195 &-7263822619731882796
 NavMeshAgent:
   m_ObjectHideFlags: 0

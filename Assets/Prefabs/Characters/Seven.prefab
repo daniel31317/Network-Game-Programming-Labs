@@ -1533,6 +1533,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitscanGun
   ShowTopMostFoldoutHeaderGroup: 1
+  bulletDropOffStart: 5
+  bulletDropOffEnd: 20
+  minDamageMultiplier: 0.1
 --- !u!195 &1624795636847210457
 NavMeshAgent:
   m_ObjectHideFlags: 0

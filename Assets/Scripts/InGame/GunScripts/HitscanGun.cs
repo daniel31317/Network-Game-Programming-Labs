@@ -8,7 +8,14 @@ public class HitscanGun : NetworkBehaviour
     private ulong shooterClientId;
     private NetworkPlayerCharacter shooter;
     private NetworkObject shooterObj;
-    private float damage;
+
+    [SerializeField] float bulletDropOffStart = 5.0f;
+    [SerializeField] float bulletDropOffEnd = 20.0f;
+    [SerializeField] float minDamageMultiplier = 0.1f;
+
+    private float maxDamage;
+    private float minDamage;
+    private float distanceToHit;
     private Type debuffType = null;
 
     public Transform Shoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkPlayerCharacter shooter, ulong shooterClientId, LayerMask layersToHit, Type debuff = null)
@@ -18,13 +25,15 @@ public class HitscanGun : NetworkBehaviour
 
         this.shooterClientId = shooterClientId;
         this.shooter = shooter;
-        damage = bulletDamage;
+        maxDamage = bulletDamage;
+        minDamage = maxDamage * minDamageMultiplier;
         debuffType = debuff;
 
         //https://www.youtube.com/watch?v=cI3E7_f74MA based on this but for 2d
         RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, layersToHit);
         if (hit.collider != null)
         {
+            distanceToHit = Vector2.Distance((Vector2)hit.transform.position, position);
             ApplyDamageFromPlayerToGameObject(hit.transform.gameObject);
         }
 
@@ -32,13 +41,30 @@ public class HitscanGun : NetworkBehaviour
     }
 
 
+    //https://discussions.unity.com/t/damage-drop-off-over-distance-on-a-physical-projectile-181982/181982?googsrc=ai-uk
+    private float GetScaledDamage()
+    {
+
+        if (distanceToHit <= bulletDropOffStart)
+            return maxDamage;
+
+        if (distanceToHit >= bulletDropOffEnd)
+            return minDamage;
+
+        float bulletDropOffRange = bulletDropOffEnd - bulletDropOffStart;
+
+        float bulletDistanceNormalised = (distanceToHit - bulletDropOffStart) / bulletDropOffRange;
+
+        return Mathf.Lerp(maxDamage, minDamage, bulletDistanceNormalised);
+    }
+
     public void NPCShoot(Vector2 position, Vector2 direction, float bulletDamage, NetworkObject shooter, LayerMask layersToHit)
     {
         if (!IsServer)
             return;
 
         this.shooterObj = shooter;
-        damage = bulletDamage;
+        maxDamage = bulletDamage;
 
         RaycastHit2D hit = Physics2D.Raycast(position, direction, float.MaxValue, layersToHit);
         if (hit.collider != null)
@@ -53,6 +79,7 @@ public class HitscanGun : NetworkBehaviour
         if (!IsServer)
             return;
 
+        float scaledDamage = GetScaledDamage(); 
 
         //players
         NetworkPlayerCharacter target = hitObject.GetComponent<NetworkPlayerCharacter>();
@@ -64,16 +91,7 @@ public class HitscanGun : NetworkBehaviour
                 if (target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {
                     //target is killed
-                    if (target.TakeDamage(damage, shooter))
-                    {
-
-                        if (shooter != null)
-                        {
-                            //shooter.AddScore(1);
-                        }
-                    }
-
-
+                    target.TakeDamage(scaledDamage, shooter);
                     ApplyDebuffOnHit(hitObject);
 
                     return;
@@ -89,16 +107,7 @@ public class HitscanGun : NetworkBehaviour
             if (minion.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
-                if (minion.TakeDamage(damage, shooter))
-                {
-
-                    if (shooter != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
-
+                minion.TakeDamage(scaledDamage, shooter);           
                 ApplyDebuffOnHit(hitObject);
 
                 return;
@@ -116,16 +125,7 @@ public class HitscanGun : NetworkBehaviour
             if (tower.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
-                if (tower.TakeDamage(damage, shooter))
-                {
-
-                    if (shooter != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
-
+                tower.TakeDamage(scaledDamage, shooter);
                 ApplyDebuffOnHit(hitObject);
 
                 return;
@@ -135,13 +135,13 @@ public class HitscanGun : NetworkBehaviour
     }
 
 
+
+
+    //since minions have to be close to shoot anyway ignore damage drop off
     private void ApplyDamageFromMinionToGameObject(GameObject hitObject)
     {
         if (!IsServer)
             return;
-
-
-
 
         Team npcTeam = Team.SPECTATOR; 
         
@@ -160,15 +160,7 @@ public class HitscanGun : NetworkBehaviour
             if (target.GetPlayerTeam() != npcTeam)
             {
                 //target is killed
-                if (target.TakeDamage(damage, shooterObj))
-                {
-
-                    if (shooterObj != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
+                target.TakeDamage(maxDamage, shooterObj);
                 return;
             }
             
@@ -182,15 +174,7 @@ public class HitscanGun : NetworkBehaviour
             if (minion.GetTeam() != npcTeam)
             {
                 //tower is killed
-                if (minion.TakeDamage(damage, shooterObj))
-                {
-
-                    if (shooterObj != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
+                minion.TakeDamage(maxDamage, shooterObj);
                 return;
             }
 
@@ -205,14 +189,7 @@ public class HitscanGun : NetworkBehaviour
             if (tower.GetTeam() != npcTeam)
             {
                 //tower is killed
-                if (tower.TakeDamage(damage, shooterObj))
-                {
-                    if (shooterObj != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
+                tower.TakeDamage(maxDamage, shooterObj);
                 return;
             }
         }
