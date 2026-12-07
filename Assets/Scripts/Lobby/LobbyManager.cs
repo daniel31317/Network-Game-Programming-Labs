@@ -101,6 +101,17 @@ public class LobbyManager : NetworkBehaviour
     private void HandleClientDisconnected(ulong clientId)
     {
         RebuildLobbyCards();
+
+        if (!IsServer)
+            return;
+
+        ClientRebuildLobbyCardsNotServerRpc();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void ClientRebuildLobbyCardsNotServerRpc()
+    {
+        RebuildLobbyCards();
     }
 
 
