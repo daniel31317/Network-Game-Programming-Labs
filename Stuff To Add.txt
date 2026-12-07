@@ -1,6 +1,13 @@
 Main Priorities:
 Comments
 shooting through walls
+kill feed (could be in chat)
+chat wheh player leaves and rejoins
+make sure spectator works
+server timer
+Bullet Damage Drop Off
+Tower Backdoor protection
+Ready count on buttons both readying up and returning to lobby
 
 Nice Extra Additions:
 ping on map
@@ -17,14 +24,10 @@ End screen scoreboard
 Character Ability and Gun Customisation (so I don't have to make complete character)
 Melee/Parry System
 Line of sight black overlay 
-Bullet Damage Drop Off
 Camps
-Tower Backdoor protection
 Keybind Settings
-Server Time
 Different speeds when moving in different directions
 Post match stats
-Ready count on buttons both readying up and returning to lobby
 if host leaves client becomes host (not sure but would defo be good)
 Way of storing player objects for each client id so its easier to find
 Make everyone rpcs not server where ap
@@ -41,8 +44,6 @@ nav2d mesh https://github.com/h8man/NavMeshPlus
 Fix bugs
 Reserve memory for lists
 remove regions in npc
-seven ball slows on friendlies
-seven ball going through walls
 
 
 
