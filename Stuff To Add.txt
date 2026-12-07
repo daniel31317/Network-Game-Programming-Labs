@@ -1,10 +1,9 @@
 Main Priorities:
 Comments
 Issue with network object not received on player late join
-Join right team after return to lobby
 rubberband position
-buffs on player kills (maybe)
 don't spawn on top of each other
+cant message on spectator
 
 
 Nice Extra Additions:

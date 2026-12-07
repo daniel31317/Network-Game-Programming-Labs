@@ -115,7 +115,6 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     StartCoroutine(SetClientPlayerObject(clientId, no));
                     RemapScoreboardEveryoneButReconnectedRpc(oldClientId, clientId, players[i].GetPlayerTeam(), RpcTarget.Not(clientId, RpcTargetUse.Temp));
                     JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
-                    yield break;
 
                 }
             }
@@ -136,6 +135,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         lpno.ChangeOwnership(clientId);
                     }
 
+                    lobbyPlayers[i].RemapServerOwnerId(clientId);
                     JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
                     yield break;
                 }

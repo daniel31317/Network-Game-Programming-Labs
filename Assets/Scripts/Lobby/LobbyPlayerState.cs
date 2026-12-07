@@ -14,6 +14,8 @@ public class LobbyPlayerState : NetworkBehaviour
 
     private string sessionId;
 
+    private ulong serverOwnerId;
+
     private bool hasRebuiltCards = false;
   
 
@@ -25,12 +27,11 @@ public class LobbyPlayerState : NetworkBehaviour
             {
                 CurrentTeam.Value = Team.SPECTATOR;
             }
-            else
-            {
-                CurrentTeam.Value = Team.BLUE;
-            }
+
 
             sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
+
+            serverOwnerId = OwnerClientId;
         }
 
 
@@ -186,6 +187,14 @@ public class LobbyPlayerState : NetworkBehaviour
         if (LobbyManager.instance != null)
         {
             LobbyManager.instance.RebuildLobbyCards();
+
+            if (!IsOwner)
+                return;
+
+            if(newValue == Team.SPECTATOR)
+            {
+                LobbyManager.instance.ReadyUpButton.SetActive(false);
+            }
         }
     }
 
@@ -277,5 +286,15 @@ public class LobbyPlayerState : NetworkBehaviour
     public string GetSessionId()
     {
         return sessionId;
+    }
+
+    public void RemapServerOwnerId(ulong newServerOwnerId)
+    {
+        serverOwnerId = newServerOwnerId;
+    }
+
+    public ulong GetServerOwnerId()
+    {
+        return serverOwnerId;
     }
 }

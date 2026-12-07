@@ -20,14 +20,22 @@ public class LobbyManager : NetworkBehaviour
 
     [SerializeField] private GameObject PlayerLobbyUIPrefab;
     [SerializeField] private GameObject LobbyPlayerPrefab;
-    [SerializeField] private GameObject ReadyUpButton;
+    [SerializeField] public GameObject ReadyUpButton;
 
     [SerializeField] private Transform blueTeamSpawnPointTransform;
     [SerializeField] private Transform redTeamSpawnPointTransform;
     [SerializeField] private Transform spectatorTeamSpawnPointTransform;
 
 
+    private struct BackToLobbyRecord
+    {
+        public ulong ClientId;
+        public Team TeamInGame;
+    }
+
+
     private List<GameObject> activeUICards = new List<GameObject>();
+    private List<BackToLobbyRecord> backToLobbyRecords = new List<BackToLobbyRecord>();
 
 
     public override void OnNetworkSpawn()
@@ -78,9 +86,36 @@ public class LobbyManager : NetworkBehaviour
         GameObject temp = Instantiate(LobbyPlayerPrefab, Vector3.zero, Quaternion.identity);
         NetworkObject netObj = temp.GetComponent<NetworkObject>();
         netObj.SpawnAsPlayerObject(clientId, destroyWithScene: false);
+
+        LobbyPlayerState lps = temp.GetComponent<LobbyPlayerState>();
+
+        Team t = backToLobbyRecords.Find(b => b.ClientId == clientId).TeamInGame;
+
+        BackToLobbyRecord theoreticalRecord;
+        theoreticalRecord.ClientId = clientId;
+        theoreticalRecord.TeamInGame = t;
+
+        if(backToLobbyRecords != null && backToLobbyRecords.Count > 0 && backToLobbyRecords.Contains(theoreticalRecord))
+        {
+            lps.CurrentTeam.Value = t;
+        }
+        else
+        {
+            lps.CurrentTeam.Value = Team.SPECTATOR;
+        }
+
+
         StartCoroutine(SetClientPlayerObject(clientId, netObj));
 
         JoinLobbyVoiceChatOwnerRpc(VoiceChatChannel.Lobby, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+    }
+
+
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void SetReadyButtonVisibilityOwnerRpc(RpcParams param)
+    {
+        ReadyUpButton.SetActive(false);
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
@@ -219,9 +254,15 @@ public class LobbyManager : NetworkBehaviour
             return;
 
         LobbyPlayerState[] lobbyPlayerStates = Object.FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
+        backToLobbyRecords = new List<BackToLobbyRecord>();
 
-        for(int i = 0; i < lobbyPlayerStates.Length; i++)
+        for (int i = 0; i < lobbyPlayerStates.Length; i++)
         {
+            BackToLobbyRecord record;
+            record.ClientId = lobbyPlayerStates[i].GetServerOwnerId();
+            record.TeamInGame = lobbyPlayerStates[i].GetPlayerTeam();
+            backToLobbyRecords.Add(record);
+
             if (lobbyPlayerStates[i].TryGetComponent<NetworkObject>(out NetworkObject no))
             {
                 no.Despawn();
