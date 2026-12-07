@@ -1,10 +1,13 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Services.Lobbies.Models;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class ChatManager : NetworkBehaviour
@@ -306,7 +309,7 @@ public class ChatManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        switch(details.type)
+        switch (details.type)
         {
             case CommandType.BAN:
 
@@ -321,12 +324,8 @@ public class ChatManager : NetworkBehaviour
                     NetworkGameManager.instance.AddBannedPlayer(strings.target, details.targetClientId);
                 }
 
-                //kick client
-                if (DisconnectAndReconnectManager.instance != null)
-                {
-                    DisconnectAndReconnectManager.instance.DisconnectPlayer(details.targetClientId);
-                }
 
+                StartCoroutine(KickClientSafe(details.targetClientId));
 
                 break;
             case CommandType.UNBAN:
@@ -337,7 +336,7 @@ public class ChatManager : NetworkBehaviour
                     return;
                 }
 
-                if(NetworkGameManager.instance != null)
+                if (NetworkGameManager.instance != null)
                 {
                     NetworkGameManager.instance.RemoveBannedPlayer(strings.target);
                 }
@@ -347,16 +346,12 @@ public class ChatManager : NetworkBehaviour
             case CommandType.KICK:
 
                 //cant kick host
-                if(details.targetClientId == 0)
+                if (details.targetClientId == 0)
                 {
                     return;
                 }
 
-                //kick client
-                if(DisconnectAndReconnectManager.instance != null)
-                {
-                    DisconnectAndReconnectManager.instance.DisconnectPlayer(details.targetClientId);
-                }
+                StartCoroutine(KickClientSafe(details.targetClientId));
 
                 break;
 
@@ -379,7 +374,7 @@ public class ChatManager : NetworkBehaviour
 
                     return;
                 }
-                
+
 
                 //kill client
                 if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(details.targetClientId, out NetworkClient client))
@@ -391,13 +386,50 @@ public class ChatManager : NetworkBehaviour
                 //kill player
                 npc.TakeDamage(100000, NetworkObject);
 
-                
-                    break;
+
+                break;
 
             default: return;
-  
+
         }
     }
+
+
+    private IEnumerator KickClientSafe(ulong clientId)
+    {
+        if (!IsServer)
+            yield break;
+
+        if (DisconnectAndReconnectManager.instance != null)
+        {
+            DisconnectAndReconnectManager.instance.DisconnectPlayer(clientId, false);
+        }
+
+        //shut the client down before kicking
+        ShutdownFromKickOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+
+        yield return new WaitForSeconds(1.5f);
+
+        //kick client
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.ContainsKey(clientId))
+        {
+            NetworkManager.Singleton.DisconnectClient(clientId);
+        }
+
+    }
+
+
+
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void ShutdownFromKickOwnerRpc(RpcParams param)
+    {
+        NetworkGameManager.instance.KickPlayerSessionSafeAsync();
+    }
+
+
+
+
 
 
     [Rpc(SendTo.Server)]

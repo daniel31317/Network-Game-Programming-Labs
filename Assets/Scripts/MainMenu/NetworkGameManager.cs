@@ -417,6 +417,13 @@ public class NetworkGameManager : MonoBehaviour
         }
     }
 
+    public async void KickPlayerSessionSafeAsync()
+    {
+        await LeaveSessionAsync(false);
+
+        SceneManager.LoadScene("MainMenu");
+    }
+
 
 
     //https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.4/manual/basics/connection-approval.html

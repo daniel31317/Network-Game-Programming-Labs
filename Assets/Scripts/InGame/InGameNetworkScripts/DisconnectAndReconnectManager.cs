@@ -15,7 +15,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         }
     }
 
-    public void DisconnectPlayer(ulong clientId)
+    public void DisconnectPlayer(ulong clientId, bool disconnect)
     {
         if (!IsServer)
             return;
@@ -66,8 +66,10 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             }
         }
 
-
-        NetworkManager.Singleton.DisconnectClient(clientId);
+        if(disconnect)
+        {
+            NetworkManager.Singleton.DisconnectClient(clientId);
+        }
     }
 
 
@@ -202,7 +204,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void RequestDisconnectServerRpc(ulong clientId)
     {
-        DisconnectPlayer(clientId);
+        DisconnectPlayer(clientId, true);
     }
 
 
