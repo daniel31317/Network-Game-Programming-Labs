@@ -174,6 +174,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
 
+    private GameObject escMenuUi;
+
 
 
     protected virtual void Awake()
@@ -200,7 +202,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             ui.characterSelectObj.SetActive(false);
             scorebaordUI = ui.scoreboardUI;
             scorebaordUI.SetActive(false);
-
+            escMenuUi = ui.escMenuUI;
+            escMenuUi.SetActive(false);
         }
 
 
@@ -429,6 +432,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         HandleScoreBoardInput();
+        HandleSettingsInput();
+
+        if (escMenuUi.activeSelf)
+            return;
 
         if (PauseManager.instance.GetPausedStatus())
         {
@@ -1808,6 +1815,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
 
         scorebaordUI.SetActive(_controls.Player.Scorebaord.IsPressed());
+
+    }
+
+    private void HandleSettingsInput()
+    {
+        if (!IsOwner)
+            return;
+
+        if(_controls.Player.Settings.WasPressedThisFrame())
+        {
+            escMenuUi.SetActive(!escMenuUi.activeSelf);
+        }
+        
 
     }
 
