@@ -434,6 +434,56 @@ public class InterestManager : NetworkBehaviour
     }
 
 
+    public void MakePLayerSeeWholeMap(ulong clientId, bool showMap)
+    {
+        if (!IsServer || clientId == NetworkManager.ServerClientId)
+            return;
+
+        if (showMap)
+        {
+            playerActiveZones.Remove(clientId);
+
+            //show all zones
+            foreach (var zone in interestZones)
+            {
+                List<NetworkObject> NetObjs = zone.Value;
+                for (int i = 0; i < NetObjs.Count; i++)
+                {
+                    if (NetObjs[i] != null && !NetObjs[i].IsNetworkVisibleTo(clientId))
+                    {
+                        NetObjs[i].NetworkShow(clientId);
+                    }
+                }
+            }
+        }
+        else
+        {
+            //if client still exist
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client) && client.PlayerObject != null)
+            {
+                ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(client.PlayerObject.transform.position);
+                List<ZoneIndex> newActiveZones = GetZonesInAreaFromCentre(currentZone, zoneAroundPlayerSize);
+                playerActiveZones[clientId] = newActiveZones;
+
+                //hide all zones again
+                foreach (var zone in interestZones)
+                {
+                    if (newActiveZones.Contains(zone.Key))
+                        continue;
+
+                    HideZoneToClient(zone.Key, clientId);
+                }
+
+                //show active zones
+                for (int i = 0; i < newActiveZones.Count; i++)
+                {
+                    ShowZoneToClient(newActiveZones[i], clientId);
+                }
+            }
+        }
+    }
+
+
 
     private void HideZoneToClient(ZoneIndex index, ulong clientId)
     {

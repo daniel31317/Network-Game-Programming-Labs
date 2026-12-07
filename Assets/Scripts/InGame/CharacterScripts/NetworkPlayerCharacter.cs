@@ -1660,6 +1660,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
+        InterestManager.instance.MakePLayerSeeWholeMap(OwnerClientId, true);
+
         SetPlayerState(PlayerStateFlags.IsAlive, false);
 
         if (IsPlayerStateActive(PlayerStateFlags.IsZiplining))
@@ -1703,6 +1705,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         CurrentHealth.Value = MaxHealth.Value;
         SetPlayerState(PlayerStateFlags.IsAlive, true);
         ChangeDeadAppearance(true);
+        InterestManager.instance.MakePLayerSeeWholeMap(OwnerClientId, false);
         UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
     }
 
