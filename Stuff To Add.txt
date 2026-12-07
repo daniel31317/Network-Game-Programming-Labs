@@ -4,9 +4,7 @@ Issue with network object not received on player late join
 make sure spectator works
 server timer
 Bullet Damage Drop Off
-Tower Backdoor protection
 Ready count on buttons both readying up and returning to lobby
-Change sprint
 rubberband position
 
 Nice Extra Additions:

@@ -241,7 +241,7 @@ public class NetworkTower : NetworkBehaviour
 
     public bool TakeDamage(float damage, NetworkPlayerCharacter shooter)
     {
-        if (!IsServer || !isAlive || !IsSpawned)
+        if (!IsServer || !isAlive || !IsSpawned || enemiesInRange.Count == 0)
             return false;
 
         //damage scaling over time in here
@@ -268,7 +268,7 @@ public class NetworkTower : NetworkBehaviour
 
     public bool TakeDamage(float damage, NetworkObject shooter)
     {
-        if (!IsServer || !isAlive || !IsSpawned)
+        if (!IsServer || !isAlive || !IsSpawned || enemiesInRange.Count == 0)
             return false;
 
         CurrentHealth.Value = Mathf.Max(CurrentHealth.Value - damage, 0);
