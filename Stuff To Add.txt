@@ -1,7 +1,6 @@
 Main Priorities:
 Comments
 Issue with network object not received on player late join
-make sure spectator works
 Ready count on buttons both readying up and returning to lobby
 rubberband position
 buffs on player kills (maybe)
