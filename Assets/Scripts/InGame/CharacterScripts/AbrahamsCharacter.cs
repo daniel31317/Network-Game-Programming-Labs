@@ -27,16 +27,16 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void ShootInputPressed()
     {
-        nextFireTimeLocal = Time.time + serverFireInterval;
+        _nextFireTime = Time.time + serverFireInterval;
 
 
-        unconfirmedClientShots++;
+        _unconfirmedClientShots++;
         _currentAmmo--;
         UpdateAmmoUI();
 
         if (_currentAmmo <= 0)
         {
-            reloadEndTimeLocal = Time.time + reloadDuration;
+            _reloadEndTime = Time.time + serverReloadDuration;
 
             RequestStartReloadServerRpc();
         }
@@ -52,14 +52,14 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         for (int i = 0; i < bulletsFiredPerShot; i++)
         {
             Quaternion rot = Quaternion.Euler(
-                firePoint.rotation.eulerAngles.x,
-                firePoint.rotation.eulerAngles.y,
-                firePoint.rotation.eulerAngles.z + startingAngle);
+                __firePoint.rotation.eulerAngles.x,
+                __firePoint.rotation.eulerAngles.y,
+                __firePoint.rotation.eulerAngles.z + startingAngle);
 
 
-            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, rot);
+            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, rot);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, rot * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, rot * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
             //local (no delay)
             StartCoroutine(SpawnTrail(trail, hit.point));
@@ -68,7 +68,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             startingAngle += angle;
         }
 
-        RequestFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
+        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
     }
 
 
@@ -76,10 +76,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Server)]
     protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
             return;
 
-        if (IsGunHitscan)
+        if (serverIsGunHitscan)
         {
             float startingAngle = (float)bulletSpreadDegrees / 2.0f;
             float angle = (float)bulletSpreadDegrees / ((float)bulletsFiredPerShot - 1.0f);
@@ -114,7 +114,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
     {
         Vector2 direction = spawnRotation * Vector2.up;
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
 
@@ -319,7 +319,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
 
-        if ((controls.Player.AbilityConfirm.WasPressedThisFrame() || usedAbilityFour))
+        if ((_controls.Player.AbilityConfirm.WasPressedThisFrame() || usedAbilityFour))
         {
             RequestChangeInUsingFourAbilityServerRpc(false);
 

@@ -45,32 +45,32 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             if (_currentAmmo <= 0)
             {
-                nextFireTimeLocal = Time.time + serverFireInterval;
+                _nextFireTime = Time.time + serverFireInterval;
                 break;
             }
 
 
-            if(Time.time < nextFireTimeLocal)
+            if(Time.time < _nextFireTime)
             {
                 yield return null;
                 continue;
             }
 
 
-            unconfirmedClientShots++;
+            _unconfirmedClientShots++;
             _currentAmmo--;
             UpdateAmmoUI();
 
             if (_currentAmmo <= 0)
             {
-                reloadEndTimeLocal = Time.time + reloadDuration;
+                _reloadEndTime = Time.time + serverReloadDuration;
 
                 RequestStartReloadServerRpc();
             }
 
-            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+            GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-            RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+            RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
             NetworkObject hitPointObj = hit.transform.gameObject.GetComponent<NetworkObject>();
             if (!ThreeAbiltiyActive.Value || hitPointObj == null)
@@ -79,7 +79,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 StartCoroutine(SpawnTrail(trail, hit.point));
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
                 //everyone else
-                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
+                RequestBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
             }
             else
             {
@@ -106,7 +106,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
 
                 //everyone else
-                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
+                RequestRicochetBurstFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
             }
             
   
@@ -116,7 +116,7 @@ public class SevenCharacter : NetworkPlayerCharacter
 
             //if we are either on the last bullet of the burst or have run out of bullets then we set interval to the normal fire interval
             float burstInterval = (bulletsToFire > 0 && _currentAmmo > 0) ? burstFireRateServer : serverFireInterval;
-            nextFireTimeLocal = Time.time + burstInterval;
+            _nextFireTime = Time.time + burstInterval;
 
             yield return null;
         }
@@ -181,10 +181,10 @@ public class SevenCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Server)]
     private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
             return;
 
-        if (IsGunHitscan)
+        if (serverIsGunHitscan)
         {
             Transform targetHit = FireHitscanWeaponBurst(spawnPosition, spawnRotation);
 
@@ -213,17 +213,17 @@ public class SevenCharacter : NetworkPlayerCharacter
 
                 if(nextObject.TryGetComponent(out NetworkPlayerCharacter npc))
                 {
-                    npc.TakeDamage(BulletDamage, this);
+                    npc.TakeDamage(serverBulletDamage, this);
                 }
 
                 if (nextObject.TryGetComponent(out NetworkTower nt))
                 {
-                    nt.TakeDamage(BulletDamage, this);
+                    nt.TakeDamage(serverBulletDamage, this);
                 }
 
                 if (nextObject.TryGetComponent(out NetworkMinion nm))
                 {
-                    nm.TakeDamage(BulletDamage, this);
+                    nm.TakeDamage(serverBulletDamage, this);
                 }
 
 
@@ -262,11 +262,11 @@ public class SevenCharacter : NetworkPlayerCharacter
             serverCurrentBulletsInBurst = Mathf.Min(CurrentAmmo.Value, 3);
         }
 
-        nextFireTimeServer = Time.time + (burstInterval * 0.95f);
+        serverNextFireTime = Time.time + (burstInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
 

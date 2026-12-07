@@ -78,18 +78,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected GameObject _healthUICanvas;
 
     [Header("Gun")]
-    [SerializeField] protected bool IsGunHitscan = true;
+    [SerializeField] protected bool serverIsGunHitscan = true;
     [SerializeField] protected NetworkVariable<int> CurrentAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected int _currentAmmo = 30;
     [SerializeField] protected NetworkVariable<int> MaxAmmo = new NetworkVariable<int>(30);
     [SerializeField] protected float serverFireInterval = 0.2f;
-    [SerializeField] protected int BulletDamage = 10;
+    [SerializeField] protected int serverBulletDamage = 10;
     [SerializeField] protected GameObject projectilePrefab;
     [SerializeField] protected GameObject predictedProjectilePrefab;
     [SerializeField] protected GameObject muzzleFlashPrefab;
-    protected Transform firePoint;
-    protected float nextFireTimeLocal;
-    protected float nextFireTimeServer;
+    protected Transform __firePoint;
+    protected float _nextFireTime;
+    protected float serverNextFireTime;
     protected TMP_Text remainingAmmoTxt;
     protected TMP_Text maxAmmoTxt;
     protected GameObject ammoUIObject;
@@ -97,33 +97,33 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [SerializeField] protected GameObject BulletTrailPrefab;
     [SerializeField] protected LayerMask BulletTrailLayerMask;
 
-    protected int unconfirmedClientShots = 0;
+    protected int _unconfirmedClientShots = 0;
 
 
     [Header("Reload")]
     protected Image reloadCircleImage;
-    [SerializeField] protected float reloadDuration = 2.0f;
-    protected float reloadEndTimeServer = 0.0f;
-    protected float reloadEndTimeLocal = 0.0f;
+    [SerializeField] protected float serverReloadDuration = 2.0f;
+    protected float serverReloadEndTime = 0.0f;
+    protected float _reloadEndTime = 0.0f;
 
 
 
 
     [Header("Movement")]
-    [SerializeField] protected const float moveSpeed = 5f;
+    [SerializeField] protected float serverMoveSpeed = 5f;
     protected GameObject playerVisual;
     protected Rigidbody2D rb;
-    protected Vector2 moveInput;
-    protected Vector2 aimInput;
-    protected PlayerControls controls;
+    protected Vector2 _moveInput;
+    protected Vector2 _aimInput;
+    protected PlayerControls _controls;
     protected Camera mainCamera;
-    protected float aimAngleOffset = -90f;
-    [SerializeField] protected const float ziplineMoveSpeed = 7.5f;
-    [SerializeField] protected float ziplineDirection = 1.0f;
-    protected bool movementInverted = false;
+    protected const float _aimAngleOffset = -90f;
+    [SerializeField] protected float serverZiplineMoveSpeed = 7.5f;
+    [SerializeField] protected float serverZiplineDirection = 1.0f;
+    protected bool _movementInverted = false;
     protected NavMeshAgent navMeshAgent;
-    protected ZoneIndex lastZoneIndex;
-    protected bool ziplineLerping = false;
+    protected ZoneIndex serverLastZoneIndex;
+    protected bool _ziplineLerping = false;
 
 
     [Header("Ability Cooldowns")]
@@ -183,13 +183,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         rb = GetComponent<Rigidbody2D>();
 
         PlayerProperties playerProps = GetComponent<PlayerProperties>();
-        firePoint = playerProps.firePoint;
+        __firePoint = playerProps.firePoint;
         playerVisual = playerProps.playerVisual;
         _healthUICanvas = playerProps.uiCanvas;
 
 
         abilityUiManager = FindFirstObjectByType<AbilityUIManager>();
-        controls = new PlayerControls();
+        _controls = new PlayerControls();
 
 
         UiProperties ui = FindFirstObjectByType<UiProperties>();
@@ -218,13 +218,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private void OnEnable()
     {
-        controls.Player.Enable();
+        _controls.Player.Enable();
     }
 
 
     private void OnDisable()
     {
-        controls.Player.Disable();
+        _controls.Player.Disable();
     }
 
     public override void OnNetworkSpawn()
@@ -257,9 +257,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             //so you can still damage targets if they disconnect
             serverOwnerClientId = OwnerClientId;
 
-            lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
+            serverLastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
-            InterestManager.instance.SetInitialPlayerNetworkObjectZone(NetworkObject, OwnerClientId, lastZoneIndex);
+            InterestManager.instance.SetInitialPlayerNetworkObjectZone(NetworkObject, OwnerClientId, serverLastZoneIndex);
 
         }
 
@@ -294,7 +294,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 Camera.main.transform.Rotate(new Vector3(0, 0, 180));
                 _healthUICanvas.transform.Rotate(new Vector3(0, 0, 180));
-                movementInverted = true;
+                _movementInverted = true;
                 //https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/and-layermasks/layermask-remove
                 BulletTrailLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
                 VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Red);
@@ -352,13 +352,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         //track unconfirmed client shots that have been requested and when they ahve been confirmed by an ammo server change then remove one here
         //this stops the client ui being jittery due to constant sync issues with the local and server ammos
-        if(newValue < previousValue && unconfirmedClientShots > 0)
+        if(newValue < previousValue && _unconfirmedClientShots > 0)
         {
-            unconfirmedClientShots--;
+            _unconfirmedClientShots--;
         }
         else if(newValue > previousValue)
         {
-            unconfirmedClientShots = 0;
+            _unconfirmedClientShots = 0;
         }
 
         if(previousValue < newValue)
@@ -369,7 +369,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             }
         }
 
-        _currentAmmo = Mathf.Max(0, newValue - unconfirmedClientShots);
+        _currentAmmo = Mathf.Max(0, newValue - _unconfirmedClientShots);
 
         UpdateAmmoUI();
     }
@@ -381,8 +381,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if(serverOwnerClientId == clientId && IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
             ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(new Vector3(1000, 1000));
-            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
-            lastZoneIndex = currentZone;
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, serverLastZoneIndex, currentZone);
+            serverLastZoneIndex = currentZone;
             return true;
         }
 
@@ -433,19 +433,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        moveInput = controls.Player.Move.ReadValue<Vector2>();
-        aimInput = controls.Player.Aim.ReadValue<Vector2>();
+        _moveInput = _controls.Player.Move.ReadValue<Vector2>();
+        _aimInput = _controls.Player.Aim.ReadValue<Vector2>();
 
-        if(movementInverted)
+        if(_movementInverted)
         {
-            moveInput = -moveInput;
+            _moveInput = -_moveInput;
         }
 
 
         if (!currentAlive || IsPlayerStateActive(PlayerStateFlags.IsStunned) || IsTyping)
         {
-            moveInput = Vector2.zero;
-            aimInput = Vector2.zero;
+            _moveInput = Vector2.zero;
+            _aimInput = Vector2.zero;
         }
 
 
@@ -504,15 +504,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //update current zone in interest manager so it knows where player is
         ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
-        if (currentZone != lastZoneIndex)
+        if (currentZone != serverLastZoneIndex)
         {
-            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, lastZoneIndex, currentZone);
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, serverLastZoneIndex, currentZone);
 
-            lastZoneIndex = currentZone;
+            serverLastZoneIndex = currentZone;
         }
 
         //reloaded
-        if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= reloadEndTimeServer)
+        if (IsPlayerStateActive(PlayerStateFlags.IsReloading) && Time.time >= serverReloadEndTime)
         {
             ReloadAmmo();
         }
@@ -540,14 +540,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsPlayerStateActive(PlayerStateFlags.CanMove))
             return;
 
-        float speed = moveSpeed;
+        float speed = serverMoveSpeed;
 
-        if (controls.Player.Sprint.IsPressed())
+        if (_controls.Player.Sprint.IsPressed())
         {
             speed *= 2;
         }
 
-        rb.linearVelocity = moveInput * speed;
+        rb.linearVelocity = _moveInput * speed;
     }
 
 
@@ -556,7 +556,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
-        if (controls.Player.Zipline.WasPressedThisFrame())
+        if (_controls.Player.Zipline.WasPressedThisFrame())
         {
             if (!CanZipline())
                 return;
@@ -573,11 +573,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 Vector2 forwardDir = GetForwardDirection();
                 if (forwardDir.y >= 0)
                 {
-                    ziplineDirection = 1.0f;
+                    serverZiplineDirection = 1.0f;
                 }
                 else
                 {
-                    ziplineDirection = -1.0f;
+                    serverZiplineDirection = -1.0f;
                 }
 
             }
@@ -608,9 +608,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             }
 
 
-            moveInput = new Vector2(0, ziplineDirection);
+            _moveInput = new Vector2(0, serverZiplineDirection);
 
-            rb.linearVelocity = moveInput * ziplineMoveSpeed;
+            rb.linearVelocity = _moveInput * serverZiplineMoveSpeed;
         }
 
 
@@ -787,12 +787,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual IEnumerator StartZiplineLerpPosition(Vector3 targetPosition, float duration)
     {
         //cant double lerp off and go underground        
-        if(ziplineLerping)
+        if(_ziplineLerping)
         {
             yield break;
         }
 
-        ziplineLerping = true;
+        _ziplineLerping = true;
 
         Vector3 startPosition = transform.position;
         float elapsedTime = 0f;
@@ -812,7 +812,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         transform.position = targetPosition;
 
-        ziplineLerping = false;
+        _ziplineLerping = false;
     }
 
     public void SetDisconnectedState(bool isDisconnected)
@@ -912,11 +912,11 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         float distanceFromCamera = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
 
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(aimInput.x, aimInput.y, distanceFromCamera));
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(_aimInput.x, _aimInput.y, distanceFromCamera));
 
         Vector2 direction = (Vector2)mouseWorld - (Vector2)transform.position;
 
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + aimAngleOffset;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + _aimAngleOffset;
 
         playerVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
@@ -933,18 +933,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if (controls.Player.Reload.WasPressedThisFrame() && _currentAmmo != MaxAmmo.Value)
+        if (_controls.Player.Reload.WasPressedThisFrame() && _currentAmmo != MaxAmmo.Value)
         {
-            reloadEndTimeLocal = Time.time + reloadDuration;
+            _reloadEndTime = Time.time + serverReloadDuration;
 
             RequestStartReloadServerRpc();
 
             return;
         }
 
-        if (controls.Player.FireWeapon.IsPressed())
+        if (_controls.Player.FireWeapon.IsPressed())
         {
-            if (Time.time < nextFireTimeLocal)
+            if (Time.time < _nextFireTime)
                 return;
 
             ShootInputPressed();
@@ -960,37 +960,37 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected virtual void ShootInputPressed()
     {
        
-        nextFireTimeLocal = Time.time + serverFireInterval;
+        _nextFireTime = Time.time + serverFireInterval;
 
 
-        unconfirmedClientShots++;
+        _unconfirmedClientShots++;
         _currentAmmo--;
         UpdateAmmoUI();
 
         //local ammo for ui but server still holds authority over actual ammo count
         if (_currentAmmo <= 0)
         {
-            reloadEndTimeLocal = Time.time + reloadDuration;
+            _reloadEndTime = Time.time + serverReloadDuration;
 
             RequestStartReloadServerRpc();
         }
 
 
-        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
-        RaycastHit2D hit = Physics2D.Raycast(firePoint.position, firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
+        RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletTrailLayerMask);
 
         //local (no delay)
         StartCoroutine(SpawnTrail(trail, hit.point));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
-        RequestFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
+        RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletTrailLayerMask);
     }
 
 
     [Rpc(SendTo.SpecifiedInParams)]
     protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint, RpcParams param)
     {
-        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         StartCoroutine(SpawnTrail(trail, hitPoint));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
@@ -1000,7 +1000,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     //create the trail and move it beyween the hit points
     protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint, RpcParams param)
     {
-        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+        GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
 
         List<NetworkObject> hitObjects = new List<NetworkObject>();
@@ -1103,10 +1103,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
             return;
 
-        if (IsGunHitscan)
+        if (serverIsGunHitscan)
         {
             FireHitscanWeapon(spawnPosition, spawnRotation);
 
@@ -1120,10 +1120,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
             return;
 
-        if (IsGunHitscan)
+        if (serverIsGunHitscan)
         {
             FireHitscanWeaponBurst(spawnPosition, spawnRotation);
             RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
@@ -1136,34 +1136,34 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual Transform FireHitscanWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
+        serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
         ShootBullet();
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
     protected virtual Transform FireHitscanWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
+        serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
 
         Vector2 direction = spawnRotation * Vector2.up;
 
 
         ShootBullet();
 
-        return playerHitscanGun.Shoot(spawnPosition, direction, BulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
+        return playerHitscanGun.Shoot(spawnPosition, direction, serverBulletDamage, this, OwnerClientId, enemyTeamLayer, debuffType);
     }
 
 
     protected virtual NetworkObject FireProjectileWeapon(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
+        serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.Initialise(OwnerClientId, serverBulletDamage);
         projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
@@ -1173,10 +1173,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     protected virtual NetworkObject FireProjectileWeaponBurst(Vector3 spawnPosition, Quaternion spawnRotation, Type debuffType = null)
     {
-        nextFireTimeServer = Time.time + (serverFireInterval * 0.95f);
+        serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
-        projectileData.Initialise(OwnerClientId, BulletDamage);
+        projectileData.Initialise(OwnerClientId, serverBulletDamage);
         projectileData.ApplyDebuff(debuffType);
         SpawnMuzzleFlashEveryoneRpc(spawnPosition, spawnRotation);
         ShootBullet();
@@ -1193,7 +1193,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, spawnPosition, spawnRotation);
         BriefVisual muzzleFlashData = muzzleFlash.GetComponent<BriefVisual>();
-        muzzleFlashData.SetTransformPositonPoint(firePoint);
+        muzzleFlashData.SetTransformPositonPoint(__firePoint);
     }
 
     public void ShootBullet()
@@ -1205,7 +1205,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (CurrentAmmo.Value == 0)
         {
-            reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+            serverReloadEndTime = Time.time + (serverReloadDuration * 0.95f);
             SetPlayerState(PlayerStateFlags.IsReloading, true);
         }
     }
@@ -1213,7 +1213,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void RequestStartReloadServerRpc()
     {
-        reloadEndTimeServer = Time.time + (reloadDuration * 0.95f);
+        serverReloadEndTime = Time.time + (serverReloadDuration * 0.95f);
         SetPlayerState(PlayerStateFlags.IsReloading, true);
     }
 
@@ -1227,22 +1227,22 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (IsTyping || !IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsZiplining) || IsPlayerStateActive(PlayerStateFlags.IsStunned))
             return;
 
-        if(controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
+        if(_controls.Player.Ability1.WasPressedThisFrame() && Time.time >= abilityOneOffCooldownLocal)
         {
             RequestUseAbilityOneServerRpc();
         }
     
-        if(controls.Player.Ability2.WasPressedThisFrame() && Time.time >= abilityTwoOffCooldownLocal)
+        if(_controls.Player.Ability2.WasPressedThisFrame() && Time.time >= abilityTwoOffCooldownLocal)
         {
             RequestUseAbilityTwoServerRpc();
         }
     
-        if(controls.Player.Ability3.WasPressedThisFrame() && Time.time >= abilityThreeOffCooldownLocal)
+        if(_controls.Player.Ability3.WasPressedThisFrame() && Time.time >= abilityThreeOffCooldownLocal)
         {
             RequestUseAbilityThreeServerRpc();
         }
     
-        if(controls.Player.Ability4.WasPressedThisFrame() && Time.time >= abilityFourOffCooldownLocal)
+        if(_controls.Player.Ability4.WasPressedThisFrame() && Time.time >= abilityFourOffCooldownLocal)
         {
             RequestUseAbilityFourServerRpc();
         }
@@ -1591,10 +1591,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //fill circles up
         if (IsServer)
         {
-            reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
+            reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((serverReloadEndTime - Time.time) / serverReloadDuration);
             return;
         }
-        reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeLocal - Time.time) / reloadDuration);
+        reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((_reloadEndTime - Time.time) / serverReloadDuration);
     }
 
 
@@ -1780,7 +1780,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (IsTyping)
             return;
 
-        if (controls.Player.Pause.WasPressedThisFrame())
+        if (_controls.Player.Pause.WasPressedThisFrame())
         {
             PauseManager.instance.RequestPauseToggleServerRpc();
         }
@@ -1793,7 +1793,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        scorebaordUI.SetActive(controls.Player.Scorebaord.IsPressed());
+        scorebaordUI.SetActive(_controls.Player.Scorebaord.IsPressed());
 
     }
 

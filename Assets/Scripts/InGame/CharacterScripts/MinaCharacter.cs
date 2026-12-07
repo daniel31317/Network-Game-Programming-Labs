@@ -47,10 +47,10 @@ public class MinaCharacter : NetworkPlayerCharacter
     [Rpc(SendTo.Server)]
     protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < nextFireTimeServer || CurrentAmmo.Value <= 0)
+        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
             return;
 
-        if (IsGunHitscan)
+        if (serverIsGunHitscan)
         {
             FireHitscanWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));
             RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
