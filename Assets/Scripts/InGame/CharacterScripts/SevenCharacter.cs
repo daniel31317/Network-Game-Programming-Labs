@@ -79,8 +79,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 StartCoroutine(SpawnTrail(trail, hit.point));
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
                 //everyone else
-                SpawnBulletTrailNotOwnerRpc(hit.point);
-                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
+                RequestBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval, BulletTrailLayerMask);
             }
             else
             {
@@ -107,10 +106,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
 
                 //everyone else
-                NetworkObjectReference[] hitObjectRefs = hitObjects.Where(ho => ho != null).Select(ho => (NetworkObjectReference)ho).ToArray();
-                SpawnRicochetBulletTrailNotOwnerRpc(hitObjectRefs);
-
-                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval);
+                RequestRicochetBurstFireServerRpc(firePoint.position, firePoint.rotation, burstInterval, BulletTrailLayerMask);
             }
             
   
@@ -180,16 +176,16 @@ public class SevenCharacter : NetworkPlayerCharacter
     }
 
     [Rpc(SendTo.Server)]
-    private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, int mask)
     {
         if (IsGunHitscan)
         {
-            Transform hit = FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            Transform targetHit = FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
 
-            if (hit == null)
+            if (targetHit == null)
                 return;
 
-            GameObject hitPointObj = hit.gameObject;
+            GameObject hitPointObj = targetHit.gameObject;
 
             if (hitPointObj == null)
                 return;
@@ -207,7 +203,7 @@ public class SevenCharacter : NetworkPlayerCharacter
                 NetworkObject nextObject = GetClosestRicochetPoint(hitObjects[i - 1], hitObjects);
 
                 if (nextObject == null)
-                    return;
+                    break;
 
                 if(nextObject.TryGetComponent(out NetworkPlayerCharacter npc))
                 {
@@ -227,6 +223,9 @@ public class SevenCharacter : NetworkPlayerCharacter
 
                 hitObjects.Add(nextObject);
             }
+
+            NetworkObjectReference[] hitObjectRefs = hitObjects.Where(ho => ho != null).Select(ho => (NetworkObjectReference)ho).ToArray();
+            SpawnRicochetBulletTrailNotOwnerRpc(hitObjectRefs, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
 
 
             return;

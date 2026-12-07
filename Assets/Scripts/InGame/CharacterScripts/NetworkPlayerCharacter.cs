@@ -970,15 +970,12 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //local (no delay)
         StartCoroutine(SpawnTrail(trail, hit.point));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
-        //everyone else
-        SpawnBulletTrailNotOwnerRpc(hit.point);
-
-        RequestFireServerRpc(firePoint.position, firePoint.rotation);
+        RequestFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
     }
 
 
-    [Rpc(SendTo.NotOwner)]
-    protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint)
+    [Rpc(SendTo.SpecifiedInParams)]
+    protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint, RpcParams param)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
@@ -986,8 +983,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
     }
 
-    [Rpc(SendTo.NotOwner)]
-    protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint)
+    [Rpc(SendTo.SpecifiedInParams)]
+    protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint, RpcParams param)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
@@ -1010,6 +1007,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     //https://www.youtube.com/watch?v=cI3E7_f74MA
+    //bullet trail from spawn point to hit point over itme
     protected IEnumerator SpawnTrail(TrailRenderer trail, Vector2 hitPoint)
     {
         float time = 0;
@@ -1042,6 +1040,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         float maxTrailLerpTime = 1.0f;
 
+
+        //move trail from hit point to hit point
         for (int i = 0; i < hitPoints.Count; i++)
         {
             if(i > 0)
@@ -1087,22 +1087,27 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
-    protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected virtual void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
         if (IsGunHitscan)
-        {
+        {    
             FireHitscanWeapon(spawnPosition, spawnRotation);
+            RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
+            SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
             return;
         }
         FireProjectileWeapon(spawnPosition, spawnRotation);
     }
 
     [Rpc(SendTo.Server)]
-    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval)
+    protected virtual void RequestBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, float burstInterval, int mask)
     {
         if (IsGunHitscan)
         {
+
             FireHitscanWeaponBurst(spawnPosition, spawnRotation, burstInterval);
+            RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
+            SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
             return;
         }
         FireProjectileWeaponBurst(spawnPosition, spawnRotation, burstInterval);
@@ -1347,6 +1352,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         PlayerTeam.Value = newTeam;
 
+
+        //make scoreboard element
         CreateScoreboardElementEveryoneRpc(OwnerClientId, PlayerName.Value.ToString(), PlayerTeam.Value);
     }
 
@@ -1359,6 +1366,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         PlayerTeam.Value = newTeam;
     }
 
+
+
+    //sets the ui colours based on player team
     private IEnumerator SetTeamUiColoursAndLayers()
     {
         
@@ -1567,6 +1577,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (reloadCircleImage == null)
             return;
 
+        //fill circles up
         if (IsServer)
         {
             reloadCircleImage.fillAmount = 1 - Mathf.Clamp01((reloadEndTimeServer - Time.time) / reloadDuration);
@@ -1660,6 +1671,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
+        //show them whole map so camera follows 
         InterestManager.instance.MakePLayerSeeWholeMap(OwnerClientId, true);
 
         SetPlayerState(PlayerStateFlags.IsAlive, false);
@@ -1680,6 +1692,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    //hides player
     private void ChangeDeadAppearance(bool isAlive)
     {
         healthUICanvas.SetActive(isAlive);
@@ -1790,6 +1803,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     [Rpc(SendTo.Server)]
+
+    //for rejoining player give them stats
     private void RequestScoreboardInformationServerRpc()
     {
         NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
@@ -1817,6 +1832,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    //finds the assistors for a kill
     public void FindAssistors(ulong shooterId, bool ignoreShooterId)
     {
         if (!IsServer)

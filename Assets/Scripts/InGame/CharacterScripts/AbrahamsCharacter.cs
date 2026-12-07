@@ -65,18 +65,16 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             StartCoroutine(SpawnTrail(trail, hit.point));
 
             //everyone else
-            SpawnBulletTrailNotOwnerRpc(hit.point);
-
             startingAngle += angle;
         }
 
-        RequestFireServerRpc(firePoint.position, firePoint.rotation);
+        RequestFireServerRpc(firePoint.position, firePoint.rotation, BulletTrailLayerMask);
     }
 
 
 
     [Rpc(SendTo.Server)]
-    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
         if (IsGunHitscan)
         {
@@ -93,6 +91,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
                 spawnRotation.eulerAngles.z + startingAngle);
 
                 FireHitscanWeapon(spawnPosition, rot);
+
+                RaycastHit2D hit = Physics2D.Raycast(spawnPosition, rot * Vector2.up, float.MaxValue, mask);
+                SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
 
                 startingAngle += angle;
             }

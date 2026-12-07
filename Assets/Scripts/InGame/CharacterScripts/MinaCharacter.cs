@@ -45,11 +45,13 @@ public class MinaCharacter : NetworkPlayerCharacter
 
     //ability 3 is a passive for gun
     [Rpc(SendTo.Server)]
-    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
+    protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
         if (IsGunHitscan)
         {
             FireHitscanWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));
+            RaycastHit2D hit = Physics2D.Raycast(spawnPosition, spawnRotation * Vector2.up, float.MaxValue, mask);
+            SpawnBulletTrailNotOwnerRpc(hit.point, RpcTarget.Not(OwnerClientId, RpcTargetUse.Temp));
             return;
         }
         FireProjectileWeapon(spawnPosition, spawnRotation, typeof(MinaThreeAbility));
