@@ -435,7 +435,10 @@ public class NetworkGameManager : MonoBehaviour
             if (bannedPlayerInfo[i].SessionId == clientSessionId)
             {
                 response.Approved = false;
-                joiningScreen.SetActive(false);
+                if(joiningScreen != null)
+                {
+                    joiningScreen.SetActive(false);
+                }
                 return;
             }
         }

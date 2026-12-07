@@ -143,9 +143,18 @@ public class ChatManager : NetworkBehaviour
 
         if (!IsCommandMessage())
         {
-            NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
+            FixedString64Bytes name = "";
 
-            FixedString64Bytes name = netpc.GetPlayerName();
+            if (client.PlayerObject.TryGetComponent(out NetworkPlayerCharacter npc))
+            {
+                name = npc.GetPlayerName();
+            }
+            else if(client.PlayerObject.TryGetComponent(out LobbyPlayerState lps))
+            {
+                name = lps.GetPlayerName();
+            }
+
+            
 
             SendChatMessageServerRpc(ChatInputField.text, name, Color.white);
 
@@ -518,8 +527,17 @@ public class ChatManager : NetworkBehaviour
             return;
         if (client.PlayerObject == null)
             return;
-        NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-        netpc.UpdateTypingStatus(true);
+
+        if(client.PlayerObject.TryGetComponent(out NetworkPlayerCharacter npc))
+        {
+            npc.UpdateTypingStatus(true);
+        }
+        else
+        {
+            Spectator spec = FindFirstObjectByType<Spectator>();
+            spec.IsTyping = true;
+        }
+        
     }
 
     public void OnChatInputFieldDeselected()
@@ -529,8 +547,16 @@ public class ChatManager : NetworkBehaviour
             return;
         if (client.PlayerObject == null)
             return;
-        NetworkPlayerCharacter netpc = client.PlayerObject.GetComponent<NetworkPlayerCharacter>();
-        netpc.UpdateTypingStatus(false);
+
+        if (client.PlayerObject.TryGetComponent(out NetworkPlayerCharacter npc))
+        {
+            npc.UpdateTypingStatus(false);
+        }
+        else
+        {
+            Spectator spec = FindFirstObjectByType<Spectator>();
+            spec.IsTyping = false;
+        }
     }
 
 }

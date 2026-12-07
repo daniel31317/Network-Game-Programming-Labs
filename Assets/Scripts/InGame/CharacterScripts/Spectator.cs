@@ -14,6 +14,8 @@ public class Spectator : MonoBehaviour
     private bool freeCam = true;
     private int targetIndex = 0;
 
+    public bool IsTyping = false;
+
 
 
     private void Awake()
@@ -45,7 +47,8 @@ public class Spectator : MonoBehaviour
 
     private void Update()
     {
-        if (controls.Spectator.ToggleFreeCamera.WasPressedThisFrame())
+        
+        if (!IsTyping && controls.Spectator.ToggleFreeCamera.WasPressedThisFrame())
         {
             freeCam = !freeCam;
         }
@@ -53,8 +56,12 @@ public class Spectator : MonoBehaviour
 
         if (freeCam)
         {
-            Vector2 moveInput = controls.Spectator.Move.ReadValue<Vector2>();
-            cam.transform.position += new Vector3(moveInput.x * camMoveSpeed, moveInput.y * camMoveSpeed, 0);
+            if (!IsTyping)
+            {
+                Vector2 moveInput = controls.Spectator.Move.ReadValue<Vector2>();
+
+                cam.transform.position += new Vector3(moveInput.x * camMoveSpeed, moveInput.y * camMoveSpeed, 0);
+            }
         }
         else
         {
@@ -67,12 +74,12 @@ public class Spectator : MonoBehaviour
             cam.transform.position = new Vector3(pos.x, pos.y, -10);
         }
 
-        if (controls.Spectator.PreviousPlayer.WasPressedThisFrame())
+        if (!IsTyping && controls.Spectator.PreviousPlayer.WasPressedThisFrame())
         {
             targetIndex = GetNextSpectatorIndex(-1);
         }
 
-        if(controls.Spectator.NextPlayer.WasPressedThisFrame())
+        if(!IsTyping && controls.Spectator.NextPlayer.WasPressedThisFrame())
         {
             targetIndex = GetNextSpectatorIndex(1);
         }
