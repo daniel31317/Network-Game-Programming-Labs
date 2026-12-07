@@ -3,7 +3,6 @@ Comments
 Issue with network object not received on player late join
 make sure spectator works
 server timer
-Bullet Damage Drop Off
 Ready count on buttons both readying up and returning to lobby
 rubberband position
 buffs on player kills (maybe)
