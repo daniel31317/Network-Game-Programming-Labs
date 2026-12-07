@@ -393,8 +393,18 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
     #region Update Functions
+
+    private bool lastAlive = true;
     protected virtual void Update()
     {
+        bool currentAlive = IsPlayerStateActive(PlayerStateFlags.IsAlive);
+        if (lastAlive != currentAlive)
+        {
+            ChangeDeadAppearance(currentAlive);
+            lastAlive = currentAlive;
+        }
+
+        
         //reload server only saves checking rpc
         if (IsServer)
         {
@@ -432,14 +442,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || IsPlayerStateActive(PlayerStateFlags.IsStunned) || IsTyping)
+        if (!currentAlive || IsPlayerStateActive(PlayerStateFlags.IsStunned) || IsTyping)
         {
             moveInput = Vector2.zero;
             aimInput = Vector2.zero;
         }
 
 
-        if(!IsPlayerStateActive(PlayerStateFlags.IsAlive) && Time.time >= respawnTimeLocal)
+        if(!currentAlive && Time.time >= respawnTimeLocal)
         {
             RequestRespawnServerRpc();
         }
@@ -1660,7 +1670,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         TeleportPlayerOwnerRpc(RespawnLocation);
 
-        ChangeDeadAppearanceEveryoneRpc(false);
+        ChangeDeadAppearance(false);
 
         respawnTimeServer = Time.time + (respawnDelay * 0.95f);
 
@@ -1668,11 +1678,15 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    [Rpc(SendTo.Everyone)]
-    private void ChangeDeadAppearanceEveryoneRpc(bool isAlive)
+    private void ChangeDeadAppearance(bool isAlive)
     {
         healthUICanvas.SetActive(isAlive);
-        playerVisual.gameObject.SetActive(isAlive);
+        SpriteRenderer[] sr = GetComponentsInChildren<SpriteRenderer>();
+
+        for(int i = 0; i < sr.Length; i++)
+        {
+            sr[i].enabled = isAlive;
+        }
     }
 
 
@@ -1688,7 +1702,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         CurrentHealth.Value = MaxHealth.Value;
         SetPlayerState(PlayerStateFlags.IsAlive, true);
-        ChangeDeadAppearanceEveryoneRpc(true);
+        ChangeDeadAppearance(true);
         UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
     }
 
