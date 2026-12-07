@@ -41,6 +41,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         if(playerObj.TryGetComponent<NetworkPlayerCharacter>(out NetworkPlayerCharacter npc))
         {
             npc.SetDisconnectedState(true);
+            ChatManager.instance.SendDisconnectedMessage(npc.GetPlayerName(), Color.red);
         }
 
         //freeze rigidbody so you cant play football with them
@@ -50,7 +51,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         }
 
 
-
+        //keep lobby player state since it wont be player object but still need it
         LobbyPlayerState[] lobbyPlayers = FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
 
         for(int i = 0; i < lobbyPlayers.Length; i++)
@@ -110,6 +111,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     }
 
 
+                    ChatManager.instance.SendReconnectedMessage(players[i].GetPlayerName(), Color.limeGreen);
                     StartCoroutine(SetClientPlayerObject(clientId, no));
                     RemapScoreboardEveryoneButReconnectedRpc(oldClientId, clientId, players[i].GetPlayerTeam(), RpcTarget.Not(clientId, RpcTargetUse.Temp));
                     JoinVoiceChatTeamOwnerRpc(players[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));

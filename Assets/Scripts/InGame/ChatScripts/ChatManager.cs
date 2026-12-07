@@ -8,6 +8,15 @@ using UnityEngine.EventSystems;
 
 public class ChatManager : NetworkBehaviour
 {
+    public static ChatManager instance;
+    private void Awake()
+    {
+        if(instance == null)
+        {
+            instance = this;
+        }
+    }
+
     [SerializeField] private GameObject ChatMsgPrefab;
     [SerializeField] private Transform chatParent;
 
@@ -387,6 +396,26 @@ public class ChatManager : NetworkBehaviour
         string formattedMsg = $"{playerName}: " + msg;
 
         RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);   
+    }
+
+    public void SendDisconnectedMessage(FixedString64Bytes playerName, Color32 txtColour)
+    {
+        if (!IsServer)
+            return;
+
+        string formattedMsg = $"{playerName} has disconnected";
+
+        RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);
+    }
+
+    public void SendReconnectedMessage(FixedString64Bytes playerName, Color32 txtColour)
+    {
+        if (!IsServer)
+            return;
+
+        string formattedMsg = $"{playerName} has reconnected";
+
+        RecieveChatMessageEveryoneRpc(formattedMsg, txtColour);
     }
 
 

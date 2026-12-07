@@ -2,7 +2,6 @@ Main Priorities:
 Comments
 Issue with network object not received on player late join
 kill feed (could be in chat)
-chat msg when player leaves and rejoins
 make sure spectator works
 server timer
 Bullet Damage Drop Off
