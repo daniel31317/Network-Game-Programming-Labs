@@ -6,6 +6,7 @@ server timer
 Ready count on buttons both readying up and returning to lobby
 rubberband position
 buffs on player kills (maybe)
+Esc menu
 
 Nice Extra Additions:
 ping on map
@@ -30,7 +31,6 @@ if host leaves client becomes host (not sure but would defo be good)
 Way of storing player objects for each client id so its easier to find
 Make everyone rpcs not server where ap
 Remove Unnecessary managers from client
-InGame Esc Menu
 
 
 Notes and Bugs:
