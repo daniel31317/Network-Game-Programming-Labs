@@ -126,13 +126,13 @@ public class LobbyPlayerState : NetworkBehaviour
     private string GetPlayerNameIfDuplicate(string currentName, List<string> names)
     {
         List<int> usedIndices = new List<int>();
-
+        string name = currentName + " ";
 
 
         //find indexes of players with name starting player
         for (int i = 0; i < names.Count; i++)
         {
-            if (names[i] != currentName)
+            if (!names[i].StartsWith(name))
                 continue;
 
             //https://compilebytes.com/examples/csharp/convert-a-string-to-an-int
@@ -152,7 +152,7 @@ public class LobbyPlayerState : NetworkBehaviour
             lowestAvailableIndex++;
         }
 
-        return currentName + " " + lowestAvailableIndex.ToString();
+        return name + lowestAvailableIndex.ToString();
     }
 
 

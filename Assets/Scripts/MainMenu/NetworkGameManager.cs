@@ -175,6 +175,7 @@ public class NetworkGameManager : MonoBehaviour
         }
         catch(Exception e)
         {
+            creatingScreen.SetActive(false);
             Debug.Log(e);
 
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
@@ -227,6 +228,8 @@ public class NetworkGameManager : MonoBehaviour
         }
         catch(Exception e)
         {
+            joiningScreen.SetActive(false);
+
             Debug.Log(e);
 
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
@@ -273,6 +276,9 @@ public class NetworkGameManager : MonoBehaviour
         }
         catch (Exception e)
         {
+
+            joiningScreen.SetActive(false);
+
             Debug.Log(e);
 
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
