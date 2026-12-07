@@ -1,6 +1,4 @@
 Main Priorities:
-Cant have same name
-Incorrect indicing of player names
 Try Clean up npc
 Comments
 
