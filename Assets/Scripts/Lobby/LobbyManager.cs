@@ -51,9 +51,6 @@ public class LobbyManager : NetworkBehaviour
                 }
             }
         }
-
-        //StartCoroutine(WaitToJoinVoiceChannel());
-
     }
 
 
