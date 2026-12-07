@@ -1,7 +1,7 @@
 Main Priorities:
 Comments
-working ability range
 heal in spawn
+shooting through walls
 
 Nice Extra Additions:
 ping on map

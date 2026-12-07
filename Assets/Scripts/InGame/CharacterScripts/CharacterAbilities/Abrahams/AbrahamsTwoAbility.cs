@@ -51,9 +51,10 @@ public class AbrahamsTwoAbility : Ability
 
 
 
-    protected override bool DespawnAbility()
+    protected override void AbilityDespawn()
     {
-        if (!IsServer) return false;
+        if (!IsServer) 
+            return;
 
         if (target != null)
         {
@@ -62,9 +63,9 @@ public class AbrahamsTwoAbility : Ability
             target.UpdateRigidbodyAndInterpolateEveryoneRpc(false);
 
             target.ClearParentNetworkObject();
-        }
 
-        return true;
+            target = null;
+        }
     }
 
     protected override void FixedUpdate()
