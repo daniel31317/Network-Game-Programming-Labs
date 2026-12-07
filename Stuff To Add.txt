@@ -1,13 +1,13 @@
 Main Priorities:
 Comments
 Issue with network object not received on player late join
-kill feed (could be in chat)
 make sure spectator works
 server timer
 Bullet Damage Drop Off
 Tower Backdoor protection
 Ready count on buttons both readying up and returning to lobby
 Change sprint
+rubberband position
 
 Nice Extra Additions:
 ping on map

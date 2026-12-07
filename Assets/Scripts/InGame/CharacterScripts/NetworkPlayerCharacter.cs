@@ -110,6 +110,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     [Header("Movement")]
     [SerializeField] protected float serverMoveSpeed = 5f;
+    [SerializeField] protected float serverSprintSpeed = 1f;
     protected GameObject playerVisual;
     protected Rigidbody2D rb;
     protected Vector2 _moveInput;
@@ -550,7 +551,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (_controls.Player.Sprint.IsPressed())
         {
-            speed *= 2;
+            speed += serverSprintSpeed;
         }
 
         rb.linearVelocity = _moveInput * speed;

@@ -1354,6 +1354,7 @@ MonoBehaviour:
     m_Bits: 448
   serverReloadDuration: 1.7
   serverMoveSpeed: 6.5
+  serverSprintSpeed: 1.6
   serverZiplineMoveSpeed: 7.5
   serverZiplineDirection: 1
   AbilityOneCooldown: 8
