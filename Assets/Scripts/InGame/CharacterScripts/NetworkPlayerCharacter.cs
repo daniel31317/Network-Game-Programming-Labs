@@ -126,7 +126,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected bool _ziplineLerping = false;
     protected float maxAllowedSpeed;
     private Vector3 lastPosition;
-    private bool allowedTelport = false;
+    private bool allowPlayerTeleport = false;
 
 
 
@@ -282,8 +282,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 BulletLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
             }
 
-            //add another sprint speed as a tolerance
-            maxAllowedSpeed = serverMoveSpeed + serverSprintSpeed * 2;
+            //maybe a bit too much tolerance but i dont ahve time to test
+            maxAllowedSpeed = serverMoveSpeed * 3f;
             lastPosition = transform.position;
         }
 
@@ -541,7 +541,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
+        //if teleport ignore
+        if(allowPlayerTeleport)
+        {
+            lastPosition = transform.position;
+            allowPlayerTeleport = false;
+            return;
+        }
 
+
+        //rubber band player if they teleport too far
         float distanceToLastPos = Vector3.Distance(transform.position, lastPosition);
 
         float maxDist = (maxAllowedSpeed * Time.fixedDeltaTime);
@@ -554,9 +563,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             lastPosition = transform.position;
         }
-
-
-
     }
 
     #endregion
@@ -1746,6 +1752,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             GetOffZipline();
             SetPlayerState(PlayerStateFlags.IsZiplining, false);
         }
+
+        allowPlayerTeleport = true;
 
         TeleportPlayerOwnerRpc(RespawnLocation);
 
