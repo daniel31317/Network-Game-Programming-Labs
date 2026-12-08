@@ -5,6 +5,9 @@ rubberband position
 don't spawn on top of each other
 error line 78 of object pooling manager
 esc menu for spectator
+fix spectator not getting player object
+mapping of client id when spectator leaves lobby and joins later
+list of spectators in scoreboard
 
 
 Nice Extra Additions:

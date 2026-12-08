@@ -142,6 +142,8 @@ public class LobbyManager : NetworkBehaviour
             return;
 
         ClientRebuildLobbyCardsNotServerRpc();
+
+        NetworkGameManager.instance.RemoveConnectedPlayer(clientId);
     }
 
     [Rpc(SendTo.NotServer)]

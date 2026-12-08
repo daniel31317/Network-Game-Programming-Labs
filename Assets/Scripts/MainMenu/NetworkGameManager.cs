@@ -350,7 +350,7 @@ public class NetworkGameManager : MonoBehaviour
 
         if (NetworkManager.Singleton.IsServer)
         {
-            foreach(ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+            foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
             {
                 //dont disconnect host just yet
                 if (clientId == NetworkManager.Singleton.LocalClientId)
@@ -365,7 +365,7 @@ public class NetworkGameManager : MonoBehaviour
         } //if its player disconnecting from game scene handle it
         else if (SceneManager.GetActiveScene().name == "Game")
         {
-            if (NetworkManager.Singleton.IsClient && !NetworkManager.Singleton.IsServer)
+            if (NetworkManager.Singleton.IsClient)
             {
                 DisconnectAndReconnectManager.instance.RequestDisconnectServerRpc(NetworkManager.Singleton.LocalClientId);
 
@@ -381,7 +381,7 @@ public class NetworkGameManager : MonoBehaviour
             }
         }
 
-        await LeaveSessionAsync(NetworkManager.Singleton.IsServer);
+            await LeaveSessionAsync(NetworkManager.Singleton.IsServer);
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {
@@ -472,11 +472,12 @@ public class NetworkGameManager : MonoBehaviour
             if(SceneManager.GetActiveScene().name == "Game")
             {
                 response.CreatePlayerObject = false;
-
+                connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
                 DisconnectAndReconnectManager.instance.StartCoroutine(DisconnectAndReconnectManager.instance.HandleReconnectingPlayer(request.ClientNetworkId, clientSessionId, oldClientId));
             }
             else
             {
+                connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
                 response.CreatePlayerObject = true;
             }
         }
@@ -487,12 +488,17 @@ public class NetworkGameManager : MonoBehaviour
 
             if(SceneManager.GetActiveScene().name == "Game")
             {
-                SpawnerManager.instance.CreateSpectatorOwnerRpc(NetworkManager.Singleton.RpcTarget.Single(request.ClientNetworkId, RpcTargetUse.Temp));
+                response.CreatePlayerObject = false;
+                connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
+                DisconnectAndReconnectManager.instance.StartCoroutine(DisconnectAndReconnectManager.instance.HandleNewPlayerJoiningMidgame(request.ClientNetworkId));
             }
-            response.CreatePlayerObject = true;
+            else
+            {
+                connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
+                response.CreatePlayerObject = true;
+            }
         }
 
-        connectedPlayerInfo.Add(new ConnectedPlayersInfo(request.ClientNetworkId, clientSessionId));
 
         response.Approved = true;
     }
@@ -566,6 +572,15 @@ public class NetworkGameManager : MonoBehaviour
         playerName = value;
     }
 
+
+    public void RemoveConnectedPlayer(ulong clientId)
+    {
+        ConnectedPlayersInfo cpi;
+        cpi.ClientId = clientId;
+        cpi.SessionId = GetSessionIdForClient(clientId);
+
+        connectedPlayerInfo.Remove(cpi);
+    }
 
     public string GetSessionIdForClient(ulong clientId)
     {

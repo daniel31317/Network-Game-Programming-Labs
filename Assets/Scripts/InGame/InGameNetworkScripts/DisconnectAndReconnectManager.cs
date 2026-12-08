@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.Netcode;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using static Definitions;
 
@@ -14,6 +15,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             instance = this;
         }
     }
+
+    [SerializeField] private GameObject LobbyPlayerPrefab;
 
     public void DisconnectPlayer(ulong clientId, bool disconnect)
     {
@@ -156,8 +159,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
             //not found a player since havent broken from coroutine
-            SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
-
+            CreateNewPlayer(clientId);
 
         }
     }
@@ -176,9 +178,10 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
         StartCoroutine(WaitUntilJoinedLobbyVoiceChat(team));
     }
 
+
     private IEnumerator WaitUntilJoinedLobbyVoiceChat(Team team)
     {
-        while(NetworkGameManager.instance.GetCurrentSession() == null)
+        while(NetworkGameManager.instance.GetCurrentSession() == null || VoiceChatManager.instance == null || !VoiceChatManager.instance.GetLoggedIn())
         {
             yield return null;
         }
@@ -191,12 +194,51 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             case Team.RED:
                 VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Red);
                 break;
-            default: break;
+            case Team.SPECTATOR:
+                VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.Lobby);
+                break;
+            default: 
+                break;
         }
     }
 
 
-    private IEnumerator SetClientPlayerObject(ulong clientid, NetworkObject no)
+    public IEnumerator HandleNewPlayerJoiningMidgame(ulong clientId)
+    {
+        while (NetworkManager.Singleton != null && !NetworkManager.Singleton.ConnectedClients.ContainsKey(clientId))
+        {
+            yield return null;
+        }
+
+
+        CreateNewPlayer(clientId);
+
+    }
+
+
+
+    public void CreateNewPlayer(ulong clientId)
+    {
+        if (!IsServer)
+            return;
+
+        GameObject temp = Instantiate(LobbyPlayerPrefab, Vector3.zero, Quaternion.identity);
+        NetworkObject netObj = temp.GetComponent<NetworkObject>();
+        netObj.SpawnAsPlayerObject(clientId, destroyWithScene: false);
+
+        LobbyPlayerState lps = temp.GetComponent<LobbyPlayerState>();
+
+        lps.CurrentTeam.Value = Team.SPECTATOR;
+        
+        StartCoroutine(SetClientPlayerObject(clientId, netObj, true));
+
+        SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+
+        JoinVoiceChatTeamOwnerRpc(Team.SPECTATOR, RpcTarget.Single(clientId, RpcTargetUse.Temp));
+    }
+
+
+    private IEnumerator SetClientPlayerObject(ulong clientid, NetworkObject no, bool newClient = false)
     {
         while(!NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient c))
         {
