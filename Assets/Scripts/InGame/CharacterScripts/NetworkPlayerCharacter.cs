@@ -124,6 +124,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected NavMeshAgent navMeshAgent;
     protected ZoneIndex serverLastZoneIndex;
     protected bool _ziplineLerping = false;
+    protected float maxAllowedSpeed;
+    private Vector3 lastPosition;
+    private bool allowedTelport = false;
+
 
 
     [Header("Ability Cooldowns")]
@@ -171,6 +175,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected float respawnTimeLocal = 0.0f;
     [SerializeField] private const float respawnDelay = 3f;
     public Vector3 RespawnLocation;
+
 
 
 
@@ -276,8 +281,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             {
                 BulletLayerMask &= ~(1 << LayerMask.NameToLayer("RedTeam"));
             }
-            
 
+            //add another sprint speed as a tolerance
+            maxAllowedSpeed = serverMoveSpeed + serverSprintSpeed * 2;
+            lastPosition = transform.position;
         }
 
 
@@ -533,6 +540,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         {
             return;
         }
+
+
+        float distanceToLastPos = Vector3.Distance(transform.position, lastPosition);
+
+        float maxDist = (maxAllowedSpeed * Time.fixedDeltaTime);
+
+        if (distanceToLastPos > maxDist)
+        {
+            TeleportPlayerOwnerRpc(lastPosition);
+        }
+        else
+        {
+            lastPosition = transform.position;
+        }
+
+
+
     }
 
     #endregion
