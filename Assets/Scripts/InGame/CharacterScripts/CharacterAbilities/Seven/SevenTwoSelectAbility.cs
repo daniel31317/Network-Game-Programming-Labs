@@ -43,6 +43,8 @@ public class SevenTwoSelectAbility : Ability
         if (!IsServer)
             return;
 
+
+        //on despawn all current players in the ability get compared and the closest is selcted to be given the stun part of the ability
         float closestDistanceSqr = float.MaxValue;
         NetworkPlayerCharacter closestNPC = null;
 

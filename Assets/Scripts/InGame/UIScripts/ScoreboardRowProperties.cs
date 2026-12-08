@@ -8,3 +8,4 @@ public class ScoreboardRowProperties : MonoBehaviour
     [SerializeField] public TMP_Text DeathsTextBox;
     [SerializeField] public TMP_Text AssistsTextBox;
 }
+ 

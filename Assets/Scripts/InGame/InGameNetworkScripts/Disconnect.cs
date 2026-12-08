@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class Disconnect : MonoBehaviour
 {
+    //leave server and jvoice chat
     public void DisconnectButtonPressed()
     {
         if (VoiceChatManager.instance != null)

@@ -18,7 +18,7 @@ public class SpawnHealManager : NetworkBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (!IsServer)
+        if (!IsServer) 
             return;
 
         if (collision.gameObject == null)

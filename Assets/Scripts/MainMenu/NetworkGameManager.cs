@@ -23,7 +23,7 @@ public class NetworkGameManager : MonoBehaviour
     {
         if (instance == null)
         {
-            instance = this;
+            instance = this; 
             sessionId = Guid.NewGuid().ToString();
             initialiseAsyncTask = InitialiseAsync();
             DontDestroyOnLoad(gameObject);

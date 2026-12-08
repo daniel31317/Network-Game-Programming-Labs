@@ -15,7 +15,7 @@ public class LobbyPlayer : MonoBehaviour
     }
 
     public void SetReadyStatus(bool isReady)
-    {
+    { 
         readyStatus.color = isReady ? Color.limeGreen : Color.red;
     }
 

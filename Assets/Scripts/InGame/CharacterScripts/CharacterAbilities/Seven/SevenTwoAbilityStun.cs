@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class SevenTwoAbilityStun : Debuff
 {
+    //aplly stun to player so they cant move
     public override void ApplyDebuff(ulong shooterClientId)
     {
         debuffAliveTime = 1.5f;

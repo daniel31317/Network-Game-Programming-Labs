@@ -44,7 +44,7 @@ public class HitscanGun : NetworkBehaviour
     //https://discussions.unity.com/t/damage-drop-off-over-distance-on-a-physical-projectile-181982/181982?googsrc=ai-uk
     private float GetScaledDamage()
     {
-
+        //scale damage so its less the further the target is away
         if (distanceToHit <= bulletDropOffStart)
             return maxDamage;
 

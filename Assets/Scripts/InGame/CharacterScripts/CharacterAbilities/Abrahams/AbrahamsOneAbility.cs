@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class AbrahamsOneAbility : Ability
 {
-    //overide this function so we dont do extra damage on contact
+    //overide this function so we dont do extra damage on contact 
     protected override void OnTriggerEnter2D(Collider2D other)
     {
         return;

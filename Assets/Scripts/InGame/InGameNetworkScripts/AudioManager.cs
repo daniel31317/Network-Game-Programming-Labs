@@ -27,8 +27,8 @@ public class AudioManager : NetworkBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private List<AudioClip> audioClips;
 
-
-
+    //only one audio clip but could be scaled but i ahd more importatnt things than mutliple audio clips so just one for now
+     
     public void PlayLocalAudio(SoundType type)
     {
         audioSource.PlayOneShot(audioClips[(int)type]);

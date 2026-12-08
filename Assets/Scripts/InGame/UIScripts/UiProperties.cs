@@ -10,4 +10,4 @@ public class UiProperties : MonoBehaviour
     public GameObject characterSelectObj;
     public GameObject scoreboardUI;
     public GameObject escMenuUI;
-}
+} 

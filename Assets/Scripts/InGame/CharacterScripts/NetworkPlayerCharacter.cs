@@ -402,6 +402,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     private bool lastAlive = true;
     protected virtual void Update()
     {
+        //for everyone who can see the client
         bool currentAlive = IsPlayerStateActive(PlayerStateFlags.IsAlive);
         if (lastAlive != currentAlive)
         {
@@ -544,6 +545,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
 
         //rubberbanding
+        //note - was a late addition so is not perfect but shows core concept
+        //of not allowing owner controlled transofrms to teleport wherever they want
 
         //if lerping rn
         if(Time.time < lerpEndTime && lerpingAbility)
@@ -624,6 +627,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 Vector3 zipPos = new Vector3(0, transform.position.y, -2);
                 StartCoroutine(StartZiplineLerpPosition(zipPos, 0.3f));
 
+                //direction on zipline based on mouse facing direction
                 Vector2 forwardDir = GetForwardDirection();
                 if (forwardDir.y >= 0)
                 {
@@ -672,6 +676,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    //valid zipline ?
     private bool CanZipline()
     {
         if (Mathf.Abs(transform.position.x) > 3.0f)
@@ -762,11 +767,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
+    //if we have a different parent allow weird teleport things to happen
     public void SetParentNetworkObject(NetworkObjectReference obj)
     {
         if (!IsServer)
             return;
 
+        allowPlayerTeleport = true;
 
         if (obj.TryGet(out NetworkObject targetNetworkObject))
         {
@@ -780,6 +787,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         if (!IsServer)
             return;
+
+        allowPlayerTeleport = false;
 
         GetComponent<NetworkObject>().TrySetParent((Transform)null);
     }
@@ -810,7 +819,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    //lerp position
+    //lerp position over time
     protected virtual IEnumerator StartAbilityLerpPosition(Vector3 targetPosition, float duration)
     {
         RequestEnableLerpingAbilityServerRpc();
@@ -820,6 +829,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         while (elapsedTime < duration)
         {
+            //if pause dont lerp  thats also why we use elapsed time
             if (PauseManager.instance.GetPausedStatus())
             {
                 yield return null;
@@ -1150,6 +1160,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 startPos = hitPoints[i - 1].transform.position;
             }
 
+            //lerp from one position to antoher
             while (time < maxTrailLerpTime)
             {
                 if (PauseManager.instance.GetPausedStatus())
@@ -1167,6 +1178,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
                 yield return null;
             }
+
+            //set to final positionand go to lerping to next hit point
 
             if (hitPoints[i] == null)
             {

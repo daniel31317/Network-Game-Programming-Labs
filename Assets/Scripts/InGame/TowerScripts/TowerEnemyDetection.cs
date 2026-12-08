@@ -25,7 +25,7 @@ public class TowerEnemyDetection : NetworkBehaviour
         if (minion != null)
         {
             if (minion.GetTeam() != towerGuardianRef.GetTeam())
-            {
+            { 
                 towerGuardianRef.AddEnemyToList(other.GetComponent<NetworkObject>());
             }
         }

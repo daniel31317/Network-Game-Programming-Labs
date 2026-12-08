@@ -95,7 +95,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                 //foudn old player body
                 if (players[i].GetSessionIdForPlayer() == clientSessionId)
                 {
-
+                    //update info
                     SpawnerManager.instance.UpdatePlayerInfoTeamList(clientId, oldClientId);
 
                     InterestManager.instance.HandlePlayerReconnecting(oldClientId, clientId);
@@ -104,6 +104,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
                     GameObject playerObj = players[i].gameObject;
 
+                    //cahnge owner of player to connected player
                     if (playerObj.TryGetComponent<NetworkObject>(out NetworkObject no))
                     {
                         no.DontDestroyWithOwner = false;
@@ -129,7 +130,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
 
 
 
-
+            //transfrer lobby player state as well so they still join right team on back to lobby
             LobbyPlayerState[] lobbyPlayers = FindObjectsByType<LobbyPlayerState>(FindObjectsSortMode.None);
 
             for (int i = 0; i < lobbyPlayers.Length; i++)

@@ -13,7 +13,7 @@ public class LobbyCode : MonoBehaviour
 
     private IEnumerator GetLobbyCode()
     {
-        while(string.IsNullOrEmpty(NetworkGameManager.instance.GetLobbyCode()))
+        while(string.IsNullOrEmpty(NetworkGameManager.instance.GetLobbyCode())) 
         {
             yield return null;
         }

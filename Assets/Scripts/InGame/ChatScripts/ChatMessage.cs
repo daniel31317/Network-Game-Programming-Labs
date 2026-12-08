@@ -12,6 +12,6 @@ public class ChatMessage : MonoBehaviour
     }
     public RectTransform GetBackground()
     {
-        return background;
+        return background; 
     }
 }

@@ -45,7 +45,7 @@ public class MinionWaveManager : NetworkBehaviour
     }
 
     public void StartSpawningWaves()
-    {
+    { 
         if (!IsServer)
             return;
 
@@ -155,7 +155,7 @@ public class MinionWaveManager : NetworkBehaviour
     }
 
 
-
+    //gets the current target for a entowrk minion
     public Vector2 GetClosestObjectToMinion(Team minionTeam, Transform minion)
     {
         if (!IsServer)

@@ -8,6 +8,7 @@ public class MinaCharacter : NetworkPlayerCharacter
     [Header("Extra Required Information")]
     [SerializeField] private float MinaTwoAbilityRange = 5f;
 
+    //extra projectiles for 4 ability every time the 3 ability is completed
     private int amountOfThreeAbilitiesApplied = 0;
 
     protected override void UseAbilityOne()

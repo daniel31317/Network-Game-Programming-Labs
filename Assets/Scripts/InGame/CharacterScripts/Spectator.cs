@@ -74,20 +74,22 @@ public class Spectator : MonoBehaviour
 
         if (freeCam)
         {
+            //move player unless typing
             if (!IsTyping)
             {
                 Vector2 moveInput = controls.Spectator.Move.ReadValue<Vector2>();
-
                 cam.transform.position += new Vector3(moveInput.x * camMoveSpeed, moveInput.y * camMoveSpeed, 0);
             }
         }
         else
         {
+            //check index is valid
             if (targetIndex >= playerObjects.Count)
                 return;
             if (playerObjects[targetIndex] == null)
                 return;
 
+            //follow player
             Vector3 pos = playerObjects[targetIndex].transform.position;
             cam.transform.position = new Vector3(pos.x, pos.y, -10);
         }

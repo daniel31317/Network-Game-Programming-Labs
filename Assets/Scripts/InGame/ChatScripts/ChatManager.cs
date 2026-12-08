@@ -274,7 +274,7 @@ public class ChatManager : NetworkBehaviour
             return details;
         }
 
-
+        //compare player names regardless of upper or lower case
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
@@ -286,7 +286,6 @@ public class ChatManager : NetworkBehaviour
 
                 if (npc != null)
                 {
-                    //compare player names regardless of upper or lower case
                     if (string.Equals(npc.GetPlayerName().ToString(), commandString.target, StringComparison.OrdinalIgnoreCase))
                     {
                         details.targetClientId = clientId;

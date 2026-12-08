@@ -21,6 +21,7 @@ public class SevenOneAbility : Ability
         if (!IsServer)
             return;
 
+        //get slower when there are more neemies in it
         if (enemiesInAbility.Count > 0)
         {
             speed = normalSpeed / 4f;

@@ -9,3 +9,4 @@ public class ServerBrowserRowProperties : MonoBehaviour
     [SerializeField] public Button joinButton;
 
 }
+ 

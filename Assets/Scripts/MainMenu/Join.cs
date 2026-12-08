@@ -7,3 +7,4 @@ public class Join : MonoBehaviour
         NetworkGameManager.instance.StartClientAsync();
     }
 }
+ 

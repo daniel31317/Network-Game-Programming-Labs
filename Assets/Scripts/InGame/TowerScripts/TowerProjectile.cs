@@ -52,13 +52,12 @@ public class TowerProjectile : NetworkBehaviour
 
         //get direction from point b to point a
         Vector3 direction = pointB.position - pointA.position;
-        //get distance
+        
         float distance = direction.magnitude;
 
         //get angle the laser eye projectile should sit at
-        //and convert from radian to degree
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        //rotate
+ 
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
         //scale x axis of projectile so it hits the target

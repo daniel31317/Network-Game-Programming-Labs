@@ -57,7 +57,7 @@ public class ServerBrowser : MonoBehaviour
             var querySessionsOptions = new QuerySessionsOptions();
             QuerySessionsResults results = await MultiplayerService.Instance.QuerySessionsAsync(querySessionsOptions);
             UpdateServerBrowserUI(results.Sessions);
-        }
+        } 
         catch(Exception e)
         {
             Debug.LogException(e);

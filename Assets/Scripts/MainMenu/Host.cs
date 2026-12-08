@@ -7,3 +7,4 @@ public class Host : MonoBehaviour
         NetworkGameManager.instance.StartHostAsync();
     }
 }
+ 

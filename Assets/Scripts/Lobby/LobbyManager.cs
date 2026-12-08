@@ -167,7 +167,7 @@ public class LobbyManager : NetworkBehaviour
         {
             client.PlayerObject = no;
         }
-
+         
     }
 
     public void JoinBlueTeam()

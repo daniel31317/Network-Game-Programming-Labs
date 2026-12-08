@@ -25,6 +25,7 @@ public class MinaThreeAbility : Debuff
 
         NetworkPlayerCharacter shooter = FindShooter();
 
+        //100 / 6 roughly 17 so each shot hit is +17% completion
         debuffCompletion += 17;
 
         NetworkPlayerCharacter npc = GetComponent<NetworkPlayerCharacter>();

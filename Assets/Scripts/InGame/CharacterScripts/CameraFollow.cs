@@ -25,4 +25,4 @@ public class CameraFollow : MonoBehaviour
     {
         this.target = target;
     }
-}
+} 

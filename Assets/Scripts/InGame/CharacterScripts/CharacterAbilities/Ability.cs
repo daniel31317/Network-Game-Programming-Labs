@@ -46,6 +46,7 @@ public class Ability : PooledNetworkObject
 
             lastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
+            //if big ability make it bigger in interest manager
             if(hasExtraZoneIndexSize)
             {
                 InterestManager.instance.SetInitialNetworkObjectWithExtraRangeZone(NetworkObject, lastZoneIndex, zoneSize);
@@ -237,6 +238,7 @@ public class Ability : PooledNetworkObject
             return;
 
 
+        //follow pos
         if (positionFollowTransform != null)
         {
             Vector3 offset = Vector3.zero;

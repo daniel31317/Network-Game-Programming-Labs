@@ -32,7 +32,7 @@ public class AbrahamsTwoAbility : Ability
         if(target == null)        
             return;
         
-
+        //set parent of target (is quite janky but was best solution i could find)
         target.SetParentNetworkObject(shooter.GetComponent<NetworkObject>());
 
         target.UpdateIfPlayerCanMove(false);

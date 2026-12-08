@@ -12,7 +12,7 @@ public class ScoreboardManager : NetworkBehaviour
         public ulong clientId;
         public GameObject scoreboardRow;
         public ScoreboardRowProperties scoreboardProperties;
-    }
+    } 
 
 
     public static ScoreboardManager instance;

@@ -29,7 +29,7 @@ public class Debuff : MonoBehaviour
         if (Time.time >= debuffRemoveTime)
         {
             DebuffFinished();
-            Destroy(this);
+            Destroy(this); 
         }
     }
 

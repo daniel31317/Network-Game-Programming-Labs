@@ -118,7 +118,7 @@ public class NetworkTower : NetworkBehaviour
         if (temp.TryGetComponent<NetworkObject>(out NetworkObject rightNetObj))
         {
             rightNetObj.Spawn(destroyWithScene: true);
-            rightProjectileNetworkObjectId.Value = rightNetObj.NetworkObjectId;
+            rightProjectileNetworkObjectId.Value = rightNetObj.NetworkObjectId; 
         }
 
         if (temp.TryGetComponent<TowerProjectile>(out TowerProjectile rtp))

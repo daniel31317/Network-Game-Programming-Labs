@@ -185,6 +185,8 @@ public class SevenCharacter : NetworkPlayerCharacter
     }
 
     [Rpc(SendTo.Server)]
+    //fires a ricochet bulelt on the server (client visuals may be different to server visuals due to them both checking netowrk objects position)
+    //but should for the most part be accurate enough
     private void RequestRicochetBurstFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
@@ -210,6 +212,7 @@ public class SevenCharacter : NetworkPlayerCharacter
             List<NetworkObject> hitObjects = new List<NetworkObject>();
             hitObjects.Add(hitPointNetObj);
 
+            //find nearest ricochet object on server and damage
             for (int i = 1; i < threeAbilityRicochets + 1; i++)
             {
                 NetworkObject nextObject = GetClosestRicochetPoint(hitObjects[i - 1], hitObjects);
@@ -276,6 +279,7 @@ public class SevenCharacter : NetworkPlayerCharacter
     }
 
 
+    //gets closest network objects a bullet can ricochet to
     private NetworkObject GetClosestRicochetPoint(NetworkObject networkObject, List<NetworkObject> currentHitNetworkObjects)
     {
         List<NetworkObject> orderedPoints = new List<NetworkObject>();

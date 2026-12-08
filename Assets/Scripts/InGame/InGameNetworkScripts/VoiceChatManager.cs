@@ -64,7 +64,7 @@ public class VoiceChatManager : MonoBehaviour
     {
         //joins a channel
         if(!VivoxService.Instance.ActiveChannels.ContainsKey(channelToJoin))
-        {
+        { 
             await VivoxService.Instance.JoinGroupChannelAsync(channelToJoin, ChatCapability.AudioOnly);
         }
         disconnected = false;

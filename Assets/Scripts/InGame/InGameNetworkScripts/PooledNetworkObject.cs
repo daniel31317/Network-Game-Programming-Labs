@@ -67,7 +67,7 @@ public class PooledNetworkObject : NetworkBehaviour
             rb2d[i].simulated = !ispooled;
         }
 
-        //we dont want to reenable the navmesh on the clients
+        //we dont want to reenable the navmesh on the clients 
         if (!IsServer)
             return;
 

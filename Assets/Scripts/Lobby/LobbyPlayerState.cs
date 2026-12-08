@@ -31,7 +31,7 @@ public class LobbyPlayerState : NetworkBehaviour
 
             sessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
 
-            serverOwnerId = OwnerClientId;
+            serverOwnerId = OwnerClientId; 
         }
 
 

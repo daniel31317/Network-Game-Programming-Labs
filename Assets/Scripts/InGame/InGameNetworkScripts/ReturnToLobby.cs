@@ -9,3 +9,4 @@ public class ReturnToLobby : MonoBehaviour
         GameWinDetection.instance.ReturnToLobby();
     }
 }
+ 

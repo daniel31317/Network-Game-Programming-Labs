@@ -7,3 +7,4 @@ public class CopyCode : MonoBehaviour
         GUIUtility.systemCopyBuffer = NetworkGameManager.instance.GetLobbyCode();
     }
 }
+ 

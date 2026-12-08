@@ -20,7 +20,7 @@ public class InterestManager : NetworkBehaviour
         }
 
     }
-
+     
 
 
     //returns if a network object is actually visible to a client (mainly used for NetworkObject.CheckObjectVisibility)

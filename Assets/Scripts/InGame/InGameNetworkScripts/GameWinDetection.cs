@@ -54,6 +54,7 @@ public class GameWinDetection : NetworkBehaviour
     }
 
 
+    //if no tower on team then other team has won
     public void RemoveTowerFromTeam(Team team, GameObject tower)
     {
         if (!IsServer)

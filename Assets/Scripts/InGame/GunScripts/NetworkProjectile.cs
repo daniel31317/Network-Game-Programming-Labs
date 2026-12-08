@@ -136,16 +136,7 @@ public class NetworkProjectile : PooledNetworkObject
                 if(target.GetPlayerTeam() != shooter.GetPlayerTeam())
                 {
                     //target is killed
-                    if (target.TakeDamage(damage, shooter))
-                    {
-
-                        if (shooter != null)
-                        {
-                            //shooter.AddScore(1);
-                        }
-                    }
-
-
+                    target.TakeDamage(damage, shooter);
                     ApplyDebuffOnHit(other);
 
                     if (!NetworkObject.IsSpawned)
@@ -164,16 +155,7 @@ public class NetworkProjectile : PooledNetworkObject
             if (minion.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
-                if (minion.TakeDamage(damage, shooter))
-                {
-
-                    if (shooter != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
-
+                minion.TakeDamage(damage, shooter);
                 ApplyDebuffOnHit(other);
 
                 if (!NetworkObject.IsSpawned)
@@ -193,16 +175,7 @@ public class NetworkProjectile : PooledNetworkObject
             if(tower.GetTeam() != shooter.GetPlayerTeam())
             {
                 //tower is killed
-                if (tower.TakeDamage(damage, shooter))
-                {
-
-                    if (shooter != null)
-                    {
-                        //shooter.AddScore(1);
-                    }
-                }
-
-
+                tower.TakeDamage(damage, shooter);             
                 ApplyDebuffOnHit(other);
 
                 if (!NetworkObject.IsSpawned)

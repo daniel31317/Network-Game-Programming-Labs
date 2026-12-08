@@ -15,7 +15,7 @@ public static class Definitions
     {
         BLUE,
         RED, 
-        SPECTATOR
+        SPECTATOR 
     }
 
 

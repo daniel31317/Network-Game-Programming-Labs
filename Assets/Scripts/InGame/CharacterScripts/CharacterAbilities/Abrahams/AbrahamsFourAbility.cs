@@ -21,6 +21,7 @@ public class AbrahamsFourAbility : Ability
     [Rpc(SendTo.Server)]
     public void ApplyAbilityDamageInRadiusServerRpc()
     {
+        //do overlap to find all the current targets that ned to take damage
         Collider2D[] foundColliders = Physics2D.OverlapCircleAll(transform.position, abilityRange / 2f);
 
         foreach (Collider2D coll in foundColliders)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class MinaOneAbility : Ability
 {
-    [SerializeField] [Range(0, 100)] private int MissingHealthPrecentageExtraDamage = 6;
+    [SerializeField] [Range(0, 100)] private int MissingHealthPrecentageExtraDamage = 6; 
 
     protected override void OnTriggerEnter2D(Collider2D collision)
     {

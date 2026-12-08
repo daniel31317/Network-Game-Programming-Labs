@@ -12,7 +12,7 @@ public class StartGameManager : NetworkBehaviour
         {
             startGameButton.SetActive(true);
         }
-        else
+        else 
         {
             startGameButton.SetActive(false);
         }

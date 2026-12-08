@@ -91,6 +91,7 @@ public class SpawnerManager : NetworkBehaviour
         if (!IsServer)
             return;
 
+        //spawn everything and make scoreboard and timer ui
         SpawnTowers(towerPrefab, blueTowerSpawn.position.y, redTowerSpawn.position.y);
         SpawnTowers(walkerPrefab, blueWalkerSpawn.position.y, redWalkerSpawn.position.y);
         SpawnPlayers();

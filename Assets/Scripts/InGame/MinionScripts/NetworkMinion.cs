@@ -242,7 +242,7 @@ public class NetworkMinion : PooledNetworkObject
                 yield return null;
             }
 
-
+            //make minion move
             if(navMeshAgent.enabled)
             {
                 navMeshAgent.destination = UpdateCurrentTargetPos();

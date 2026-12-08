@@ -94,7 +94,7 @@ public class MinaFourAbility : Ability
         SpawnProjectile(spawnPosition, spawnRotation);
     }
 
-
+    //likje firing projectile gun
     private void SpawnProjectile(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);

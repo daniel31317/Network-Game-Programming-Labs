@@ -67,6 +67,7 @@ public class PredictedProjectile : MonoBehaviour
         rb.MovePosition(rb.position + (Vector2)transform.up * speed * Time.fixedDeltaTime);
     }
 
+    //check for local ui hits and make them disappear
     private void OnTriggerEnter2D(Collider2D other)
     {
 

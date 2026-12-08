@@ -50,6 +50,7 @@ public class PauseManager : NetworkBehaviour
         ToggleNavMeshes();
     }
 
+    //stop navmesh agents form moving 
     private void ToggleNavMeshes()
     {
         if (!IsServer)

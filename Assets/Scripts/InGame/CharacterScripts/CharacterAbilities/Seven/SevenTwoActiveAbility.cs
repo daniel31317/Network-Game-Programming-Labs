@@ -63,6 +63,7 @@ public class SevenTwoActiveAbility : Ability
         if (!IsServer)
             return;
 
+        //stuns all players in radius
         for (int i = 0; i < targetsForStun.Count; i++)
         {
             SevenTwoAbilityStun stas = targetsForStun[i].gameObject.AddComponent<SevenTwoAbilityStun>();

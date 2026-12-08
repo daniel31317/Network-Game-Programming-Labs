@@ -11,7 +11,7 @@ public class BriefVisual : MonoBehaviour
     private Transform rotationTransform = null;
 
     private Vector3 positonOffset = Vector3.zero;
-    private Vector3 rotationOffset = Vector3.zero;
+    private Vector3 rotationOffset = Vector3.zero; 
 
     private bool shouldDestroy = true;
 

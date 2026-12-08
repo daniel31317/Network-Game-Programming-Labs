@@ -50,6 +50,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
 
+        //fan the bullets out from -starting angle to starting angle every angle increment
         for (int i = 0; i < bulletsFiredPerShot; i++)
         {
             Quaternion rot = Quaternion.Euler(
@@ -79,6 +80,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
     [Rpc(SendTo.Server)]
+    //fires a fan of bullets on the server
     protected override void RequestFireServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, int mask)
     {
         if (!IsPlayerStateActive(PlayerStateFlags.IsAlive) || Time.time < serverNextFireTime || CurrentAmmo.Value <= 0)
@@ -86,6 +88,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         if (serverIsGunHitscan)
         {
+            //fan the bullets out from -starting angle to starting angle every angle increment
             float startingAngle = (float)bulletSpreadDegrees / 2.0f;
             float angle = (float)bulletSpreadDegrees / ((float)bulletsFiredPerShot - 1.0f);
 

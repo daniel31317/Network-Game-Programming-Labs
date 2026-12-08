@@ -60,7 +60,7 @@ public class ReadyUp : MonoBehaviour
             readyButton.image.color = new Color32(0, 255, 0, 255);
             buttonText.text = readyButtonText;
         }
-        else
+        else 
         {
             readyButton.image.color = new Color32(255, 0, 0, 255);
             buttonText.text = notReadyButtonText;

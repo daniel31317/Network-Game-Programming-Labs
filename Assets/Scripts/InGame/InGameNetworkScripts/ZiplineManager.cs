@@ -29,9 +29,9 @@ public class ZiplineManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         SetZiplineCutOffWithNeutral(3, 3);
-    }
+    } 
 
-
+    //was meant to be dynamic but never got time but this could be made dyanmic in future
 
     public void SetZiplineCutOffWithNeutral(int blueTeamEndSegment, int redTeamEndSegment)
     {

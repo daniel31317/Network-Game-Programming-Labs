@@ -11,3 +11,4 @@ public class MainMenuProperties : MonoBehaviour
     [SerializeField] public GameObject creatingScreen;
     [SerializeField] public Toggle privateLobbyToggle;
 }
+ 
