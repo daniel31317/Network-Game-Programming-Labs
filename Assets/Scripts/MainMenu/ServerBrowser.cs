@@ -36,6 +36,7 @@ public class ServerBrowser : MonoBehaviour
         while (true)
         {
             //https://stackoverflow.com/questions/69282112/how-to-do-waituntil-in-async
+            //wait until refresh task is complete before waiting for gap
             Task refreshTask = RefreshServerBrowserAsync();
             yield return new WaitUntil(() => refreshTask.IsCompleted);
             yield return new WaitForSeconds(timeBetweenRefreshes);
@@ -52,6 +53,7 @@ public class ServerBrowser : MonoBehaviour
         //https://discussions.unity.com/t/how-to-query-for-session-join-code-with-new-unified-multiplayer-services/1684143/2#:~:text=Thanks%20for%20the,my%20LobbyListPanel%20class%3A
         try
         {
+            //get session query results
             var querySessionsOptions = new QuerySessionsOptions();
             QuerySessionsResults results = await MultiplayerService.Instance.QuerySessionsAsync(querySessionsOptions);
             UpdateServerBrowserUI(results.Sessions);
@@ -66,7 +68,7 @@ public class ServerBrowser : MonoBehaviour
 
     private void UpdateServerBrowserUI(IList<ISessionInfo> results)
     {
-
+      
         if (serverBrowser == null)
             return;
 
@@ -80,8 +82,12 @@ public class ServerBrowser : MonoBehaviour
             Destroy(child.gameObject);
         }
 
+
+        //update server browser with the server infos
         foreach (ISessionInfo sessionInfo in results)
         {
+
+            //when lobby is creating its called this so skip for now
             if (sessionInfo.Name == "New Lobby")
                 continue;
 

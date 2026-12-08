@@ -38,6 +38,7 @@ public class InterestManager : NetworkBehaviour
             return true;       
         }
 
+        //return wether or not the current zone of the network object is within a players activezones
         return activeZones.Contains(currentZone);
     }
 
@@ -78,6 +79,8 @@ public class InterestManager : NetworkBehaviour
 
         interestZones[initialZone].Add(networkObject);
     }
+
+
 
 
     public void SetInitialNetworkObjectWithExtraRangeZone(NetworkObject networkObject, ZoneIndex initialZone, Vector2Int zoneSize)

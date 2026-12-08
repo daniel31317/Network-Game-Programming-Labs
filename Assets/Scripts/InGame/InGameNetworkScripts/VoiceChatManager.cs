@@ -41,6 +41,7 @@ public class VoiceChatManager : MonoBehaviour
 
     public async Task LoginToVivoxAsync()
     {
+        //login to vivox 
         if (!VivoxService.Instance.IsLoggedIn)
         {
             await VivoxService.Instance.InitializeAsync();
@@ -49,6 +50,7 @@ public class VoiceChatManager : MonoBehaviour
         LoginOptions options = new LoginOptions();
 
         NetworkObject playerObj = NetworkManager.Singleton.LocalClient.PlayerObject;
+
         if (playerObj && playerObj.GetComponent<NetworkPlayerCharacter>())
         {
             options.DisplayName = NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<NetworkPlayerCharacter>().GetPlayerName().ToString();
@@ -60,6 +62,7 @@ public class VoiceChatManager : MonoBehaviour
 
     private async Task JoinGroupChannelAsync(VoiceChatChannel channel, string channelToJoin)
     {
+        //joins a channel
         if(!VivoxService.Instance.ActiveChannels.ContainsKey(channelToJoin))
         {
             await VivoxService.Instance.JoinGroupChannelAsync(channelToJoin, ChatCapability.AudioOnly);
@@ -73,9 +76,11 @@ public class VoiceChatManager : MonoBehaviour
 
     private async Task SwitchGroupChannelAsync(VoiceChatChannel channel, string channelToSwitchTo)
     {
+        //ignore if disconnecting or chanel is channel we are already in
         if (currentChannelId == channelToSwitchTo || disconnecting)
             return;
 
+        //if we are already switching a channel add it to requests
         if(switchingChannel)
         {
             channelJoinRequests.Add(channel);
@@ -86,6 +91,7 @@ public class VoiceChatManager : MonoBehaviour
 
         try
         { 
+            //leave all channles
             await LeaveAllChannelAsync();       
             await JoinGroupChannelAsync(channel, channelToSwitchTo);
         }
@@ -106,6 +112,7 @@ public class VoiceChatManager : MonoBehaviour
     {
         try
         {
+            //add current session info to the name so that channels are unique to session
             if(channel == VoiceChatChannel.None)
                 return;
 
@@ -134,7 +141,7 @@ public class VoiceChatManager : MonoBehaviour
         }
     }
 
-
+    //disconnects from all channels
     private async Task LeaveAllChannelAsync()
     {
         if (VivoxService.Instance.ActiveChannels.Count > 0)
@@ -154,6 +161,8 @@ public class VoiceChatManager : MonoBehaviour
             ToggleMute();
         }
 
+
+        //if we finished switching channel but still ahve requests switch aggain
         if(!switchingChannel && channelJoinRequests.Count > 0)
         {
             SwitchChannelSafe(channelJoinRequests[0]);
@@ -206,6 +215,7 @@ public class VoiceChatManager : MonoBehaviour
 
         try
         {
+            //leave all channels on disconnect and logout
             if (VivoxService.Instance != null && VivoxService.Instance.IsLoggedIn)
             {
                 await LeaveAllChannelAsync();
@@ -227,6 +237,7 @@ public class VoiceChatManager : MonoBehaviour
         }
         finally
         {
+            //not disconnecting any more
             disconnecting = false;
         }
     }

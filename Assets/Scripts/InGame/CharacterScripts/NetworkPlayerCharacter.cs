@@ -543,18 +543,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
-        {
-            return;
-        }
+        //rubberbanding
 
-
+        //if lerping rn
         if(Time.time < lerpEndTime && lerpingAbility)
         {
             lastPosition = transform.position;
             return;
         }
 
+        //if lerp ended reset 
         if(Time.time >= lerpEndTime && lerpingAbility)
         {
             lastPosition = transform.position;
@@ -566,12 +564,13 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
 
-        //rubber band player if they teleport too far
         float distanceToLastPos = Vector3.Distance(transform.position, lastPosition);
 
+        //d = v * t
         float maxDist = (maxAllowedSpeed * Time.fixedDeltaTime);
 
-        if (distanceToLastPos > maxDist && !allowPlayerTeleport)
+        //rubber band player if they teleport too far
+        if (distanceToLastPos > maxDist && !allowPlayerTeleport && !IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
             Debug.Log("Rubberbanded back");
             TeleportPlayerOwnerRpc(lastPosition);
@@ -580,6 +579,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
         else
         {
+            //valid position
             lastPosition = transform.position;
         }
     }
@@ -1035,7 +1035,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
        
         _nextFireTime = Time.time + serverFireInterval;
 
-
+        //client ammo
         _unconfirmedClientShots++;
         _currentAmmo--;
         UpdateAmmoUI();
@@ -1048,7 +1048,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             RequestStartReloadServerRpc();
         }
 
-
+        //create bullet trail
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
         if (temp == null)
             return;
@@ -1059,6 +1059,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         //local (no delay)
         StartCoroutine(SpawnTrail(trail, hit.point));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
+
+        //request fire
         RequestFireServerRpc(__firePoint.position, __firePoint.rotation, BulletLayerMask);
     }
 

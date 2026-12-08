@@ -50,6 +50,7 @@ public class LobbyManager : NetworkBehaviour
 
         if(IsServer)
         {
+            //when going back to lobby destroy old card info and make new ones based on it
             DestroyOldLobbyPlayersStates();
 
             foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClients.Values)
@@ -78,6 +79,8 @@ public class LobbyManager : NetworkBehaviour
         if (!IsServer) 
             return;
 
+
+        //create new clien objects if its not null (new joining player)
         NetworkClient client = NetworkManager.Singleton.ConnectedClients[clientId];
 
         if (client.PlayerObject != null) 
@@ -89,6 +92,7 @@ public class LobbyManager : NetworkBehaviour
 
         LobbyPlayerState lps = temp.GetComponent<LobbyPlayerState>();
 
+        //check old lobby records and set team based on it
         Team t = backToLobbyRecords.Find(b => b.ClientId == clientId).TeamInGame;
 
         BackToLobbyRecord theoreticalRecord;
@@ -113,17 +117,12 @@ public class LobbyManager : NetworkBehaviour
 
 
     [Rpc(SendTo.SpecifiedInParams)]
-    private void SetReadyButtonVisibilityOwnerRpc(RpcParams param)
-    {
-        ReadyUpButton.SetActive(false);
-    }
-
-    [Rpc(SendTo.SpecifiedInParams)]
     private void JoinLobbyVoiceChatOwnerRpc(VoiceChatChannel channel, RpcParams param)
     {
         StartCoroutine(WaitToJoinChannel(channel));
     }
 
+    //wait unitl logged in before switching channel
     private IEnumerator WaitToJoinChannel(VoiceChatChannel channel)
     {
         while (NetworkGameManager.instance.GetCurrentSession() == null || VoiceChatManager.instance == null || !VoiceChatManager.instance.GetLoggedIn())
@@ -134,6 +133,8 @@ public class LobbyManager : NetworkBehaviour
         VoiceChatManager.instance.SwitchChannelSafe(channel);
     }
 
+
+    //remove player card on disconnect
     private void HandleClientDisconnected(ulong clientId)
     {
         RebuildLobbyCards();
@@ -153,6 +154,8 @@ public class LobbyManager : NetworkBehaviour
     }
 
 
+
+    //wait until client is connected to give them player object
     private IEnumerator SetClientPlayerObject(ulong clientid, NetworkObject no)
     {
         while (!NetworkManager.ConnectedClients.TryGetValue(clientid, out NetworkClient c))

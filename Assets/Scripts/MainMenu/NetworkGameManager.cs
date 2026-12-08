@@ -145,6 +145,7 @@ public class NetworkGameManager : MonoBehaviour
 
         try
         {
+            //make sure the task login form eariler happens
             await initialiseAsyncTask;
 
             bool privateLobby = privateLobbyToggle.isOn;
@@ -153,6 +154,7 @@ public class NetworkGameManager : MonoBehaviour
 
             currentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
 
+            //get lobby code so it can be shown
             lobbyCode = currentSession.Code;
 
             if (createLobbyNameLater)
@@ -164,7 +166,7 @@ public class NetworkGameManager : MonoBehaviour
 
             await VoiceChatManager.instance.LoginToVivoxAsync();
 
-
+            //join channel
             VoiceChatManager.instance.SwitchChannelSafe(VoiceChatChannel.None);
 
 
@@ -216,10 +218,12 @@ public class NetworkGameManager : MonoBehaviour
 
         try
         {
+            //make sure logged in
             await initialiseAsyncTask;
 
             currentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(lobbyCodeInput.text.Trim());
 
+            //lobby code for showing in next scene
             lobbyCode = currentSession.Code;
 
             await VoiceChatManager.instance.LoginToVivoxAsync();
@@ -297,6 +301,7 @@ public class NetworkGameManager : MonoBehaviour
 
     private async Task InitialiseAsync()
     {
+        //await unity services and sign in
         if (UnityServices.State != ServicesInitializationState.Initialized)
         {
             await UnityServices.InitializeAsync();
@@ -348,6 +353,7 @@ public class NetworkGameManager : MonoBehaviour
 
         connectedToServer = false;
 
+        //if server disconnects clear clients and the relevant info
         if (NetworkManager.Singleton.IsServer)
         {
             foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
@@ -437,6 +443,7 @@ public class NetworkGameManager : MonoBehaviour
         bool isReconnecting = false;
         int removeIndex = -1;
 
+        //check not banned
         for (int i = 0; i < bannedPlayerInfo.Count; i++)
         {
             if (bannedPlayerInfo[i].SessionId == clientSessionId)
@@ -451,7 +458,7 @@ public class NetworkGameManager : MonoBehaviour
         }
 
 
-
+        //check if previously connected (rejoining)
         for (int i = 0; i < connectedPlayerInfo.Count; i++)
         {
             if (connectedPlayerInfo[i].SessionId == clientSessionId)
@@ -467,6 +474,7 @@ public class NetworkGameManager : MonoBehaviour
         {
             connectedPlayerInfo.RemoveAt(removeIndex);
 
+            //handle rejoining player
             if(SceneManager.GetActiveScene().name == "Game")
             {
                 response.CreatePlayerObject = false;
@@ -481,6 +489,7 @@ public class NetworkGameManager : MonoBehaviour
         }
         else
         {
+            //create new player
             if(SceneManager.GetActiveScene().name == "Game")
             {
                 response.CreatePlayerObject = false;

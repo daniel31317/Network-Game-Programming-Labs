@@ -79,6 +79,8 @@ public class ChatManager : NetworkBehaviour
             }
         }
 
+
+        //scroll chat 
         if (chatHistory.Count == 0)
         {
             return;
@@ -110,11 +112,6 @@ public class ChatManager : NetworkBehaviour
         {
             chatParent.localPosition = new Vector3(0, upperLimit, 0);
         }
-
-
-
-
-
     }
 
 
@@ -144,6 +141,8 @@ public class ChatManager : NetworkBehaviour
         if (client.PlayerObject == null)
             return;
 
+
+        //if its not a command message
         if (!IsCommandMessage())
         {
             FixedString64Bytes name = "";
@@ -157,7 +156,7 @@ public class ChatManager : NetworkBehaviour
                 name = lps.GetPlayerName();
             }
 
-            
+            //request a achat message rpc 
 
             SendChatMessageServerRpc(ChatInputField.text, name, Color.white);
 
@@ -167,14 +166,19 @@ public class ChatManager : NetworkBehaviour
         }
         else
         {
+            //safegaurd so clients cant ban people
             if (!IsServer)
             {
                 MessageFromServer("Server: Only Host can send commands", Color.white);
                 return;
             }
- 
+            
+
+
+            //get the command string and the target
             CommandStrings strings = GetCommandMessage();
 
+            //from the strings get the client id and the type of command
             CommandDetails details = GetCommandDetials(strings);
 
             if (details.type == CommandType.NOT_VALID)
@@ -182,6 +186,7 @@ public class ChatManager : NetworkBehaviour
                 MessageFromServer("Server: Invalid Command - " + strings.command, Color.white);
                 return;
             }
+
 
             HandleValidCommand(details, strings);
         }
@@ -199,6 +204,7 @@ public class ChatManager : NetworkBehaviour
 
         int lengthOfCommand = ChatInputField.text.Length;
 
+        //cant have 0 length command
         if(lengthOfCommand <= 1)
             return c;
 
@@ -403,6 +409,7 @@ public class ChatManager : NetworkBehaviour
         if (!IsServer)
             yield break;
 
+        //disconnect player but dont call shutdown yet
         if (DisconnectAndReconnectManager.instance != null)
         {
             DisconnectAndReconnectManager.instance.DisconnectPlayer(clientId, false);
@@ -411,6 +418,7 @@ public class ChatManager : NetworkBehaviour
         //shut the client down before kicking
         ShutdownFromKickOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
 
+        //buffer time should be enoguh
         yield return new WaitForSeconds(1.5f);
 
         //kick client
