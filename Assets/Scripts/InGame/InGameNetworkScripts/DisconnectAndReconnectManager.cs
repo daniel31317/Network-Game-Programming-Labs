@@ -85,6 +85,8 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
             NetworkPlayerCharacter[] players = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
 
 
+            bool foundNpc = false;
+
             for (int i = 0; i < players.Length; i++)
             {
                 //foudn old player body
@@ -112,7 +114,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         rb2d.constraints = RigidbodyConstraints2D.FreezeRotation;
                     }
 
-
+                    foundNpc = true;
                     ChatManager.instance.SendReconnectedMessage(players[i].GetPlayerName(), Color.limeGreen);
                     StartCoroutine(SetClientPlayerObject(clientId, no));
                     RemapScoreboardEveryoneButReconnectedRpc(oldClientId, clientId, players[i].GetPlayerTeam(), RpcTarget.Not(clientId, RpcTargetUse.Temp));
@@ -138,7 +140,15 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                     }
 
                     lobbyPlayers[i].RemapServerOwnerId(clientId);
-                    JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                    if(!foundNpc)
+                    {
+                        StartCoroutine(SetClientPlayerObject(clientId, lpno));
+                        JoinVoiceChatTeamOwnerRpc(lobbyPlayers[i].GetPlayerTeam(), RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                        if (lobbyPlayers[i].GetPlayerTeam() == Team.SPECTATOR)
+                        {
+                            SpawnerManager.instance.CreateSpectatorOwnerRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                        }
+                    }
                     yield break;
                 }
             }
