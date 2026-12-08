@@ -273,6 +273,9 @@ public class ChatManager : NetworkBehaviour
         {
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient netClient))
             {
+                if (netClient.PlayerObject == null)
+                    continue;
+
                 NetworkPlayerCharacter npc = netClient.PlayerObject.GetComponent<NetworkPlayerCharacter>();
 
                 if (npc != null)
