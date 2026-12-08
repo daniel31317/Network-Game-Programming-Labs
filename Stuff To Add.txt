@@ -1,6 +1,5 @@
 Main Priorities:
 Comments
-rubberband position
 
 Nice Extra Additions:
 ping on map
