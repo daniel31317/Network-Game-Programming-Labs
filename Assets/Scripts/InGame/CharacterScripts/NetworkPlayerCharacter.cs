@@ -126,7 +126,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected bool _ziplineLerping = false;
     protected float maxAllowedSpeed;
     private Vector3 lastPosition;
-    private bool allowPlayerTeleport = false;
+
+
+    [Header("Rubberbanding")]
+    protected bool allowPlayerTeleport = false;
+    protected bool lerpingAbility = false;
+    protected bool canRequestLerp = false;
+    protected float requestedLerpDuration = 0.0f;
+    protected float lerpEndTime = 0.0f;
 
 
 
@@ -541,23 +548,27 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             return;
         }
 
-        //if teleport ignore
-        if(allowPlayerTeleport)
+
+        if(Time.time < lerpEndTime && lerpingAbility)
         {
             lastPosition = transform.position;
             allowPlayerTeleport = false;
+            lerpingAbility = false;
+            canRequestLerp = false;
+            requestedLerpDuration = 0.0f;
             return;
         }
-
 
         //rubber band player if they teleport too far
         float distanceToLastPos = Vector3.Distance(transform.position, lastPosition);
 
         float maxDist = (maxAllowedSpeed * Time.fixedDeltaTime);
 
-        if (distanceToLastPos > maxDist)
+        if (distanceToLastPos > maxDist && !allowPlayerTeleport)
         {
             TeleportPlayerOwnerRpc(lastPosition);
+            lastPosition = transform.position;
+            allowPlayerTeleport = false;
         }
         else
         {
@@ -794,6 +805,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     //lerp position
     protected virtual IEnumerator StartAbilityLerpPosition(Vector3 targetPosition, float duration)
     {
+        RequestEnableLerpingAbilityServerRpc();
+
         Vector3 startPosition = transform.position;
         float elapsedTime = 0f;
 
@@ -817,6 +830,23 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         OnLerpPositionComplete();
     }
+
+
+    //if the player is not in the position to have a lerp request avialbale dont let them
+    [Rpc(SendTo.Server)]
+    private void RequestEnableLerpingAbilityServerRpc()
+    {
+        if (!canRequestLerp)
+            return;
+
+        lerpingAbility = true;
+        //with buffer
+        lerpEndTime = Time.time + requestedLerpDuration + 0.2f;
+    }
+
+
+
+
 
     //lerp off zipline
     protected virtual IEnumerator StartZiplineLerpPosition(Vector3 targetPosition, float duration)

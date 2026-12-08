@@ -40,7 +40,8 @@ public class MinaCharacter : NetworkPlayerCharacter
     protected override void UseAbilityTwo()
     {
         base.UseAbilityTwo();
-
+        canRequestLerp = true;
+        requestedLerpDuration = 0.1f;
         StartLerpPositionCoroutineOwnerRpc(transform.position + (playerVisual.transform.up * MinaTwoAbilityRange), 0.1f);
     }
 

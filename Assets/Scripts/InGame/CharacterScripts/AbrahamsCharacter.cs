@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -243,6 +244,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
         }
 
         usingFourAbility.Value = true;
+        canRequestLerp = true;
+        requestedLerpDuration = 0.3f;
     }
 
 
@@ -341,7 +344,7 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
             afour.SetHasUsedAbilityServerRpc(true);
             afour.StopFollowingTransforms();
 
-            StartLerpPositionCoroutineOwnerRpc(followTransformObject.transform.position, 0.3f);
+            StartCoroutine(StartAbilityLerpPosition(followTransformObject.transform.position, 0.3f));
             UpdateIfPlayerCanMoveServerRpc(false);
 
             followObjectDespawned = true;
