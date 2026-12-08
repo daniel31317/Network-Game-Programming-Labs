@@ -341,8 +341,12 @@ public class SevenCharacter : NetworkPlayerCharacter
         if (!IsServer)
             return;
 
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
 
-        if(Time.time >= threeAbilityEndTime)
+        if (Time.time >= threeAbilityEndTime)
         {
             ThreeAbiltiyActive.Value = false;
         }

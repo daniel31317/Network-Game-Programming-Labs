@@ -289,7 +289,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
             {
                 t = PlayerTeam.Value;
-                RequestChangeInDisconnectedStateServerRpc(false);
                 ForceUpdateMinionUIOnReconnect();
                 ForceUpdateTowerUIOnReconnect();
             }
@@ -384,15 +383,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     private bool IsVisbleToClient(ulong clientId)
     {
-        //reconnecting
-        if(serverOwnerClientId == clientId && IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
-        {
-            ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(new Vector3(1000, 1000));
-            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, serverLastZoneIndex, currentZone);
-            serverLastZoneIndex = currentZone;
-            return true;
-        }
-
         return InterestManager.instance.IsObjectVisibleToClient(NetworkObject, clientId);
     }
 
@@ -511,15 +501,20 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-       
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
+
         //update current zone in interest manager so it knows where player is
         ZoneIndex currentZone = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
         if (currentZone != serverLastZoneIndex)
         {
-            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, OwnerClientId, serverLastZoneIndex, currentZone);
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, serverOwnerClientId, serverLastZoneIndex, currentZone);
 
             serverLastZoneIndex = currentZone;
+
         }
 
         //reloaded
@@ -529,7 +524,10 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         }
 
         //health regen
-        CurrentHealth.Value = Mathf.Min(MaxHealth.Value, CurrentHealth.Value + serverHealthRegen * Time.deltaTime);
+        if(CurrentHealth.Value < MaxHealth.Value)
+        {
+            CurrentHealth.Value = Mathf.Min(MaxHealth.Value, CurrentHealth.Value + serverHealthRegen * Time.deltaTime);
+        }
 
     }
     protected virtual void ServerFixedUpdate()

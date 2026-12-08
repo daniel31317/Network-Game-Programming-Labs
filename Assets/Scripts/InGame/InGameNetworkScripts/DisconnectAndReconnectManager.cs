@@ -111,6 +111,7 @@ public class DisconnectAndReconnectManager : NetworkBehaviour
                         no.ChangeOwnership(clientId);
                     }
 
+                    players[i].SetDisconnectedState(false);
                     if (playerObj.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb2d))
                     {
                         //keep rotation frozen

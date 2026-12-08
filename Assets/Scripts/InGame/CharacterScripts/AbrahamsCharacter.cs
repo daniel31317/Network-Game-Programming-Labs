@@ -351,15 +351,15 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
     protected override void ServerUpdate()
     {
-        if (PauseManager.instance.GetPausedStatus())
-        {
-            return;
-        }
-
         base.ServerUpdate();
 
         if (!IsServer)
             return;
+
+        if (PauseManager.instance.GetPausedStatus())
+        {
+            return;
+        }
 
         if ((Time.time >= chargeEndTimeServer && usingTwoAbility.Value) || IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
         {
