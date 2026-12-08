@@ -1357,10 +1357,10 @@ MonoBehaviour:
   serverSprintSpeed: 1.6
   serverZiplineMoveSpeed: 7.5
   serverZiplineDirection: 1
-  AbilityOneCooldown: 21
-  AbilityTwoCooldown: 16
+  AbilityOneCooldown: 1
+  AbilityTwoCooldown: 1
   AbilityThreeCooldown: 1
-  AbilityFourCooldown: 100
+  AbilityFourCooldown: 1
   AbilityOnePrefab: {fileID: 6500311764354342641, guid: d1235d4e3bd093345901e95181ddc651, type: 3}
   AbilityTwoPrefab: {fileID: 4143097836213562486, guid: 9fb17b0a7f14c4e4293d03256fd9e970, type: 3}
   AbilityThreePrefab: {fileID: 0}

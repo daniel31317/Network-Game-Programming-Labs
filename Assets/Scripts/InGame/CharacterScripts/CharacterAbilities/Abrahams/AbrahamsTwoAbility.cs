@@ -86,11 +86,15 @@ public class AbrahamsTwoAbility : Ability
 
     private void UpdateGrabbedTargetPosition()
     {
-        if (target != null)
+        if (target != null && target.IsPlayerStateActive(NetworkPlayerCharacter.PlayerStateFlags.IsAlive))
         {
             Vector3 positionOffset = shooter.GetForwardDirection() * 1.5f;
 
             target.SetLocalPlayerPositionOwnerRpc(positionOffset);
+        }
+        else
+        {
+            DespawnAbility();
         }
     }
 

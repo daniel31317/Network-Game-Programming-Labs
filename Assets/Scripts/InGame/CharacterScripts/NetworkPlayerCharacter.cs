@@ -290,7 +290,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             }
 
             //maybe a bit too much tolerance but i dont ahve time to test
-            maxAllowedSpeed = serverMoveSpeed * 3f;
+            maxAllowedSpeed = serverMoveSpeed * 4f;
             lastPosition = transform.position;
         }
 
@@ -552,12 +552,19 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if(Time.time < lerpEndTime && lerpingAbility)
         {
             lastPosition = transform.position;
+            return;
+        }
+
+        if(Time.time >= lerpEndTime && lerpingAbility)
+        {
+            lastPosition = transform.position;
             allowPlayerTeleport = false;
             lerpingAbility = false;
             canRequestLerp = false;
             requestedLerpDuration = 0.0f;
             return;
         }
+
 
         //rubber band player if they teleport too far
         float distanceToLastPos = Vector3.Distance(transform.position, lastPosition);
@@ -566,6 +573,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (distanceToLastPos > maxDist && !allowPlayerTeleport)
         {
+            Debug.Log("Rubberbanded back");
             TeleportPlayerOwnerRpc(lastPosition);
             lastPosition = transform.position;
             allowPlayerTeleport = false;
@@ -1820,6 +1828,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         CurrentHealth.Value = MaxHealth.Value;
         SetPlayerState(PlayerStateFlags.IsAlive, true);
+        //telport again to be safe
+        allowPlayerTeleport = true;
+        TeleportPlayerOwnerRpc(RespawnLocation);
         ChangeDeadAppearance(true);
         InterestManager.instance.MakePLayerSeeWholeMap(OwnerClientId, false);
         UpdateCameraFollowTargetOwnerRpc(GetComponent<NetworkObject>());
