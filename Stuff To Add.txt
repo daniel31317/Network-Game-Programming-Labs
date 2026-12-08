@@ -2,7 +2,6 @@ Main Priorities:
 Comments
 Issue with network object not received on player late join
 rubberband position
-don't spawn on top of each other
 list of spectators in scoreboard
 
 

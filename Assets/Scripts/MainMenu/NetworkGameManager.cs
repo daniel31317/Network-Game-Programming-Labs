@@ -465,8 +465,6 @@ public class NetworkGameManager : MonoBehaviour
 
         if (isReconnecting)
         {
-            //ai msg i generated for debugging becuase couldnt be bothered lowky
-            Debug.Log($"Player reconnected! Re-mapping from old ID {oldClientId} to new ID {request.ClientNetworkId}");
             connectedPlayerInfo.RemoveAt(removeIndex);
 
             if(SceneManager.GetActiveScene().name == "Game")
@@ -483,9 +481,6 @@ public class NetworkGameManager : MonoBehaviour
         }
         else
         {
-            //ai msg i generated for debugging becuase couldnt be bothered lowky
-            Debug.Log($"Brand new player connected with network ID: {request.ClientNetworkId}");
-
             if(SceneManager.GetActiveScene().name == "Game")
             {
                 response.CreatePlayerObject = false;

@@ -21,8 +21,8 @@ public class SpawnerManager : NetworkBehaviour
 
 
     [SerializeField] private List<GameObject> characterPrefabs;
-    [SerializeField] private Transform blueSpawn;
-    [SerializeField] private Transform redSpawn;
+    [SerializeField] private List<Transform> bluePlayerSpawns;
+    [SerializeField] private List<Transform> redPlayerSpawns;
 
     [Header("Spectator UI")]
     [SerializeField] private List<GameObject> spectatorHideTheseUi;
@@ -103,10 +103,26 @@ public class SpawnerManager : NetworkBehaviour
         if (!IsServer)
             return;
 
+        int blueTeamSpawnIndex = 0;
+        int redTeamSpawnIndex = 0;
+
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
+            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+                continue;
+            
+            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
 
-            Vector3 spawnPoint = GetTeamSpawnPoint(clientId);
+            Team playerTeam = lp.GetPlayerTeam();
+
+            int spawnIndex = playerTeam == Team.BLUE ? blueTeamSpawnIndex : redTeamSpawnIndex;
+
+            Vector3 spawnPoint = GetTeamSpawnPoint(playerTeam, spawnIndex);
+
+            if (playerTeam == Team.BLUE)
+                blueTeamSpawnIndex++;
+            if (playerTeam == Team.RED)
+                redTeamSpawnIndex++;
 
             Character characterSelected = GetSelectedCharacter(clientId);
 
@@ -256,25 +272,14 @@ public class SpawnerManager : NetworkBehaviour
     }
 
 
-    public Vector3 GetTeamSpawnPoint(ulong clientId)
+    public Vector3 GetTeamSpawnPoint(Team team, int spawnIndex)
     {
-        Team team = Team.BLUE;
-
-        if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
-        {
-            LobbyPlayerState lp = client.PlayerObject.GetComponent<LobbyPlayerState>();
-            if (lp)
-            {
-                team = lp.CurrentTeam.Value;
-            }
-        }
-
         switch (team)
         {
             case Team.BLUE:
-                return blueSpawn.position;
+                return bluePlayerSpawns[spawnIndex].position;
             case Team.RED:
-                return redSpawn.position;
+                return redPlayerSpawns[spawnIndex].position;
             case Team.SPECTATOR:
                 return Vector3.zero;
             default: return Vector3.zero;
