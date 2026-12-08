@@ -58,6 +58,10 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, rot);
+
+            if (temp == null)
+                return;
+
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
             RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, rot * Vector2.up, float.MaxValue, BulletLayerMask);
 
@@ -133,6 +137,9 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot), true);
 
+        if (abilityone == null)
+            return;
+
         if (abilityone.TryGetComponent<AbrahamsOneAbility>(out AbrahamsOneAbility abilityScript))
         {
             abilityScript.InitialiseAbility(OwnerClientId);
@@ -156,6 +163,8 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot), true);
 
+        if (abilityone == null)
+            return;
 
         if (abilityone.TryGetComponent<AbrahamsTwoAbility>(out AbrahamsTwoAbility abilityScript))
         {
@@ -216,9 +225,13 @@ public class AbrahamsCharacter : NetworkPlayerCharacter
 
         GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
+        if (abilityfour == null)
+            return;
 
         GameObject followTransform = ObjectPoolingManager.InstantiatePooledObject(TransformFollowMouseWorldPosPrefab, newPos, Quaternion.Euler(newRot), true, true, OwnerClientId);
 
+        if (followTransform == null)
+            return;
 
         SetNetworkObjectsOwnerRpc(followTransform.GetComponent<NetworkObject>(), abilityfour.GetComponent<NetworkObject>());
 

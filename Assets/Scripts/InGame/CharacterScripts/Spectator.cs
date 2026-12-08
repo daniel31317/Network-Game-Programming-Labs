@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -15,12 +16,20 @@ public class Spectator : MonoBehaviour
     private int targetIndex = 0;
 
     public bool IsTyping = false;
+    private GameObject escMenuUi;
 
 
 
     private void Awake()
     {
         controls = new SpectatorControls();
+
+        UiProperties ui = FindFirstObjectByType<UiProperties>();
+        if (ui != null)
+        {
+            escMenuUi = ui.escMenuUI;
+            escMenuUi.SetActive(false);
+        }
     }
 
     private void Start()
@@ -47,7 +56,12 @@ public class Spectator : MonoBehaviour
 
     private void Update()
     {
-        
+        HandleSettingsInput();
+
+        if (escMenuUi.activeSelf)
+            return;
+
+
         if (!IsTyping && controls.Spectator.ToggleFreeCamera.WasPressedThisFrame())
         {
             freeCam = !freeCam;
@@ -86,6 +100,13 @@ public class Spectator : MonoBehaviour
     }
 
 
+    private void HandleSettingsInput()
+    {
+        if (controls.Spectator.Settings.WasPressedThisFrame())
+        {
+            escMenuUi.SetActive(!escMenuUi.activeSelf);
+        }
+    }
 
 
     private int GetNextSpectatorIndex(int changeInIndex)

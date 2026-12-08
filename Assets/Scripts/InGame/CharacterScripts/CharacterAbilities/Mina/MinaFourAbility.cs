@@ -98,6 +98,10 @@ public class MinaFourAbility : Ability
     private void SpawnProjectile(Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
+
+        if (projectile == null)
+            return;
+
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(shooterClientId.Value, abilityDamage);
         projectileData.SetHoming(10, 500);
@@ -112,6 +116,10 @@ public class MinaFourAbility : Ability
     private void SpawnClientProjectileRpc(Vector3 spawnPosition, Quaternion spawnRotation, ulong shooterClientId)
     {
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(clientProjectilePrefab, spawnPosition, spawnRotation);
+
+        if (projectile == null)
+            return;
+
         PredictedProjectile projectileData = projectile.GetComponent<PredictedProjectile>();
         projectileData.SetHoming(10, 500);
         projectileData.SetShooter(shooterClientId);

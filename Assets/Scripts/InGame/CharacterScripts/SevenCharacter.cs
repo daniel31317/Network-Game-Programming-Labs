@@ -70,6 +70,8 @@ public class SevenCharacter : NetworkPlayerCharacter
             }
 
             GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
+            if (temp == null)
+                yield break;
             TrailRenderer trail = temp.GetComponent<TrailRenderer>();
             RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletLayerMask);
 
@@ -138,6 +140,8 @@ public class SevenCharacter : NetworkPlayerCharacter
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
         GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot), true);
+        if (abilityone == null)
+            return;
 
         if (abilityone.TryGetComponent<SevenOneAbility>(out SevenOneAbility abilityScript))
         {
@@ -161,7 +165,8 @@ public class SevenCharacter : NetworkPlayerCharacter
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles + abilityRotOffset;
 
         GameObject abilitytwo = ObjectPoolingManager.InstantiatePooledObject(AbilityTwoPrefab, newPos, Quaternion.Euler(newRot), true);
-
+        if (abilitytwo == null)
+            return;
 
         if (abilitytwo.TryGetComponent<SevenTwoSelectAbility>(out SevenTwoSelectAbility abilityScript))
         {
@@ -367,6 +372,8 @@ public class SevenCharacter : NetworkPlayerCharacter
         Vector3 newRot = playerVisual.transform.rotation.eulerAngles;
 
         GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
+        if (abilityfour == null)
+            return;
 
         if (abilityfour.TryGetComponent<SevenFourAbility>(out SevenFourAbility abilityScript))
         {

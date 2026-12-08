@@ -65,7 +65,6 @@ public class SevenTwoSelectAbility : Ability
 
         GameObject abilitytwo = ObjectPoolingManager.InstantiatePooledObject(SevenTwoActiveAbilityPrefab, newPos, Quaternion.Euler(newRot), true);
 
-
         if (abilitytwo.TryGetComponent<SevenTwoActiveAbility>(out SevenTwoActiveAbility abilityScript))
         {
             abilityScript.InitialiseAbility(shooterClientId.Value);

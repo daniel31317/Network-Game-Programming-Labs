@@ -3,8 +3,6 @@ Comments
 Issue with network object not received on player late join
 rubberband position
 don't spawn on top of each other
-error line 78 of object pooling manager
-esc menu for spectator
 list of spectators in scoreboard
 
 

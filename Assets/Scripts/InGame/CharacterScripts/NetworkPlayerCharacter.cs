@@ -991,6 +991,9 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
 
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
+        if (temp == null)
+            return;
+
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         RaycastHit2D hit = Physics2D.Raycast(__firePoint.position, __firePoint.rotation * Vector2.up, float.MaxValue, BulletLayerMask);
 
@@ -1005,6 +1008,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected void SpawnBulletTrailNotOwnerRpc(Vector2 hitPoint, RpcParams param)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
+        if (temp == null)
+            return;
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         StartCoroutine(SpawnTrail(trail, hitPoint));
         AudioManager.instance.PlayLocalAudio(AudioManager.SoundType.GUNSHOT);
@@ -1015,6 +1020,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     protected void SpawnRicochetBulletTrailNotOwnerRpc(NetworkObjectReference[] hitPoint, RpcParams param)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, __firePoint.position, __firePoint.rotation);
+        if (temp == null)
+            return;
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
 
         List<NetworkObject> hitObjects = new List<NetworkObject>();
@@ -1176,6 +1183,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
+        if (projectile == null)
+            return null;
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, serverBulletDamage);
         projectileData.ApplyDebuff(debuffType);
@@ -1189,6 +1198,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     {
         serverNextFireTime = Time.time + (serverFireInterval * 0.95f);
         GameObject projectile = ObjectPoolingManager.InstantiatePooledObject(projectilePrefab, spawnPosition, spawnRotation, true);
+        if (projectile == null)
+            return null;
         NetworkProjectile projectileData = projectile.GetComponent<NetworkProjectile>();
         projectileData.Initialise(OwnerClientId, serverBulletDamage);
         projectileData.ApplyDebuff(debuffType);

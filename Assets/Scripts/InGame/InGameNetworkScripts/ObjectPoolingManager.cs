@@ -28,12 +28,12 @@ public class ObjectPoolingManager : NetworkBehaviour
     private static GameObject pooledObjectsHolder;
 
 
-    //set up empty gameobjects
-    private void Start()
+    private void Awake()
     {
         objectPools = new List<ObjectPool>();
         pooledObjectsHolder = new GameObject("Pooled Objects");
     }
+
 
     //instantiates an object into a pool
     public static GameObject InstantiatePooledObject(GameObject objectToSpawn, Vector3 spawnPosition, Quaternion spawnRotation,
@@ -45,6 +45,8 @@ public class ObjectPoolingManager : NetworkBehaviour
             return null;
         }
 
+        if (objectPools == null || objectToSpawn == null)
+            return null;
 
 
         //search the available pools for a pool with the same name as the object
@@ -75,7 +77,10 @@ public class ObjectPoolingManager : NetworkBehaviour
         if (spawnedObject == null)
         {
             //get holder parent object to organise in the hierarchy
-            GameObject parentObject = objectPools.Find(p => p.ObjectPoolName == objectToSpawn.name).holder;
+            GameObject parentObject = pool.holder;
+
+            if (parentObject == null)
+                return null;
 
             spawnedObject = Instantiate(objectToSpawn, spawnPosition, spawnRotation);
 

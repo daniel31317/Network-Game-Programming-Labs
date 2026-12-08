@@ -24,6 +24,8 @@ public class MinaCharacter : NetworkPlayerCharacter
 
         GameObject abilityone = ObjectPoolingManager.InstantiatePooledObject(AbilityOnePrefab, newPos, Quaternion.Euler(newRot),true);
 
+        if (abilityone == null)
+            return;
 
         if (abilityone.TryGetComponent<MinaOneAbility>(out MinaOneAbility abilityScript))
         {
@@ -75,6 +77,8 @@ public class MinaCharacter : NetworkPlayerCharacter
 
         GameObject abilityfour = ObjectPoolingManager.InstantiatePooledObject(AbilityFourPrefab, newPos, Quaternion.Euler(newRot), true);
 
+        if (abilityfour == null)
+            return;
 
         if (abilityfour.TryGetComponent<MinaFourAbility>(out MinaFourAbility abilityScript))
         {

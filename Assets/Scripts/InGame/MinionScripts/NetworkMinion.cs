@@ -177,6 +177,10 @@ public class NetworkMinion : PooledNetworkObject
     private void SpawnBulletTrailNotEveryoneRpc(Vector2 hitPoint)
     {
         GameObject temp = ObjectPoolingManager.InstantiatePooledObject(BulletTrailPrefab, firePoint.position, firePoint.rotation);
+
+        if (temp == null)
+            return;
+
         TrailRenderer trail = temp.GetComponent<TrailRenderer>();
         StartCoroutine(SpawnTrail(trail, hitPoint));
     }
