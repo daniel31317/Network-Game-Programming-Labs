@@ -137,7 +137,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Scorebaord",
+                    "name": "Scoreboard",
                     "type": "Button",
                     "id": "77174320-b85f-4ccf-89f3-dfe7f7487e3a",
                     "expectedControlType": "",
@@ -407,7 +407,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Scorebaord",
+                    "action": "Scoreboard",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

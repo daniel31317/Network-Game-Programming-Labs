@@ -2,8 +2,6 @@ Main Priorities:
 Comments
 Issue with network object not received on player late join
 rubberband position
-list of spectators in scoreboard
-
 
 Nice Extra Additions:
 ping on map

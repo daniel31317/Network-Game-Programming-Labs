@@ -96,6 +96,7 @@ public class SpawnerManager : NetworkBehaviour
         SpawnPlayers();
         MinionWaveManager.instance.StartSpawningWaves();
         TimerManager.instance.StartTimer();
+        ScoreboardManager.instance.SendScoreboardInformationToEveryone();
     }
 
     private void SpawnPlayers()

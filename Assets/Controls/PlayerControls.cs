@@ -223,7 +223,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""Scorebaord"",
+                    ""name"": ""Scoreboard"",
                     ""type"": ""Button"",
                     ""id"": ""77174320-b85f-4ccf-89f3-dfe7f7487e3a"",
                     ""expectedControlType"": """",
@@ -493,7 +493,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Scorebaord"",
+                    ""action"": ""Scoreboard"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -528,7 +528,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_AbilityConfirm = m_Player.FindAction("AbilityConfirm", throwIfNotFound: true);
         m_Player_Zipline = m_Player.FindAction("Zipline", throwIfNotFound: true);
         m_Player_Pause = m_Player.FindAction("Pause", throwIfNotFound: true);
-        m_Player_Scorebaord = m_Player.FindAction("Scorebaord", throwIfNotFound: true);
+        m_Player_Scoreboard = m_Player.FindAction("Scoreboard", throwIfNotFound: true);
         m_Player_Settings = m_Player.FindAction("Settings", throwIfNotFound: true);
     }
 
@@ -623,7 +623,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_AbilityConfirm;
     private readonly InputAction m_Player_Zipline;
     private readonly InputAction m_Player_Pause;
-    private readonly InputAction m_Player_Scorebaord;
+    private readonly InputAction m_Player_Scoreboard;
     private readonly InputAction m_Player_Settings;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -689,9 +689,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Pause => m_Wrapper.m_Player_Pause;
         /// <summary>
-        /// Provides access to the underlying input action "Player/Scorebaord".
+        /// Provides access to the underlying input action "Player/Scoreboard".
         /// </summary>
-        public InputAction @Scorebaord => m_Wrapper.m_Player_Scorebaord;
+        public InputAction @Scoreboard => m_Wrapper.m_Player_Scoreboard;
         /// <summary>
         /// Provides access to the underlying input action "Player/Settings".
         /// </summary>
@@ -761,9 +761,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Pause.started += instance.OnPause;
             @Pause.performed += instance.OnPause;
             @Pause.canceled += instance.OnPause;
-            @Scorebaord.started += instance.OnScorebaord;
-            @Scorebaord.performed += instance.OnScorebaord;
-            @Scorebaord.canceled += instance.OnScorebaord;
+            @Scoreboard.started += instance.OnScoreboard;
+            @Scoreboard.performed += instance.OnScoreboard;
+            @Scoreboard.canceled += instance.OnScoreboard;
             @Settings.started += instance.OnSettings;
             @Settings.performed += instance.OnSettings;
             @Settings.canceled += instance.OnSettings;
@@ -817,9 +817,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Pause.started -= instance.OnPause;
             @Pause.performed -= instance.OnPause;
             @Pause.canceled -= instance.OnPause;
-            @Scorebaord.started -= instance.OnScorebaord;
-            @Scorebaord.performed -= instance.OnScorebaord;
-            @Scorebaord.canceled -= instance.OnScorebaord;
+            @Scoreboard.started -= instance.OnScoreboard;
+            @Scoreboard.performed -= instance.OnScoreboard;
+            @Scoreboard.canceled -= instance.OnScoreboard;
             @Settings.started -= instance.OnSettings;
             @Settings.performed -= instance.OnSettings;
             @Settings.canceled -= instance.OnSettings;
@@ -955,12 +955,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPause(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Scorebaord" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Scoreboard" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnScorebaord(InputAction.CallbackContext context);
+        void OnScoreboard(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Settings" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

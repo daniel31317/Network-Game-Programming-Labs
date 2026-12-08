@@ -32,6 +32,15 @@ public class ScoreboardManager : NetworkBehaviour
     private List<ScoreboardEntry> blueTeam = new List<ScoreboardEntry>();
     private List<ScoreboardEntry> redTeam = new List<ScoreboardEntry>();
 
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer)
+            return;
+
+        //client request (mainly for rejoining spectators)
+        RequestScoreboardInformationServerRpc(NetworkManager.Singleton.LocalClientId);
+    }
+
     [Rpc(SendTo.Everyone)]
     public void UpdateScoreboardEntryEveryoneRpc(ulong clientId, int kills, int deaths, int assists)
     {
@@ -161,7 +170,44 @@ public class ScoreboardManager : NetworkBehaviour
             redTeam.Add(entry);
         }
 
-        
+    }
+
+
+    public void SendScoreboardInformationToEveryone()
+    {
+        if (!IsServer)
+            return;
+
+        NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < npcs.Length; i++)
+        {
+            NetworkPlayerCharacter npc = npcs[i];
+            CreateScoreboardElementWithStatsOwnerRpc(npc.OwnerClientId, npc.GetPlayerName().ToString(),
+                npc.GetPlayerTeam(), npc.GetKills(), npc.GetDeaths(), npc.GetAssists(), RpcTarget.Everyone);
+        }
+    }
+
+
+    
+
+    [Rpc(SendTo.Server)]
+    private void RequestScoreboardInformationServerRpc(ulong clientIdRequested)
+    {
+        NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < npcs.Length; i++)
+        {
+            NetworkPlayerCharacter npc = npcs[i];
+            CreateScoreboardElementWithStatsOwnerRpc(npc.OwnerClientId, npc.GetPlayerName().ToString(),
+                npc.GetPlayerTeam(), npc.GetKills(), npc.GetDeaths(), npc.GetAssists(), RpcTarget.Single(clientIdRequested, RpcTargetUse.Temp));
+        }
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void CreateScoreboardElementWithStatsOwnerRpc(ulong clientId, string playerName, Team team, int kills, int deaths, int assists, RpcParams param)
+    {
+        CreatePlayerRowWithStats(clientId, playerName, team, kills, deaths, assists);
     }
 
 }

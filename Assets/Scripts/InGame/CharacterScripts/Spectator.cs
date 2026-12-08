@@ -17,6 +17,7 @@ public class Spectator : MonoBehaviour
 
     public bool IsTyping = false;
     private GameObject escMenuUi;
+    private GameObject scorebaordUI;
 
 
 
@@ -29,6 +30,8 @@ public class Spectator : MonoBehaviour
         {
             escMenuUi = ui.escMenuUI;
             escMenuUi.SetActive(false);
+            scorebaordUI = ui.scoreboardUI;
+            scorebaordUI.SetActive(false);
         }
     }
 
@@ -56,6 +59,7 @@ public class Spectator : MonoBehaviour
 
     private void Update()
     {
+        HandleScoreBoardInput();
         HandleSettingsInput();
 
         if (escMenuUi.activeSelf)
@@ -106,6 +110,11 @@ public class Spectator : MonoBehaviour
         {
             escMenuUi.SetActive(!escMenuUi.activeSelf);
         }
+    }
+
+    private void HandleScoreBoardInput()
+    {
+        scorebaordUI.SetActive(controls.Spectator.Scoreboard.IsPressed());
     }
 
 

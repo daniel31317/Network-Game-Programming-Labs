@@ -292,7 +292,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
                 RequestChangeInDisconnectedStateServerRpc(false);
                 ForceUpdateMinionUIOnReconnect();
                 ForceUpdateTowerUIOnReconnect();
-                RequestScoreboardInformationServerRpc();
             }
 
                         
@@ -1386,8 +1385,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     public void UpdatePlayerTeam(Team newTeam)
     {
         PlayerTeam.Value = newTeam;
-        //make scoreboard element
-        CreateScoreboardElementEveryoneRpc(OwnerClientId, PlayerName.Value.ToString(), PlayerTeam.Value);
     }
 
 
@@ -1825,7 +1822,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        scorebaordUI.SetActive(_controls.Player.Scorebaord.IsPressed());
+        scorebaordUI.SetActive(_controls.Player.Scoreboard.IsPressed());
 
     }
 
@@ -1842,36 +1839,6 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
     }
 
-
-
-
-    [Rpc(SendTo.Everyone)]
-    private void CreateScoreboardElementEveryoneRpc(ulong clientId, string playerName, Team team)
-    {
-        ScoreboardManager.instance.CreatePlayerRow(clientId, playerName, team);
-    }
-
-    [Rpc(SendTo.Owner)]
-    private void CreateScoreboardElementWithStatsOwnerRpc(ulong clientId, string playerName, Team team, int kills, int deaths, int assists)
-    {
-        ScoreboardManager.instance.CreatePlayerRowWithStats(clientId, playerName, team, kills, deaths, assists);
-    }
-
-
-    [Rpc(SendTo.Server)]
-
-    //for rejoining player give them stats
-    private void RequestScoreboardInformationServerRpc()
-    {
-        NetworkPlayerCharacter[] npcs = FindObjectsByType<NetworkPlayerCharacter>(FindObjectsSortMode.None);
-            
-        for(int i = 0; i < npcs.Length; i++)
-        {
-            NetworkPlayerCharacter npc = npcs[i];
-            CreateScoreboardElementWithStatsOwnerRpc(npc.OwnerClientId, npc.GetPlayerName().ToString(),
-                npc.GetPlayerTeam(), npc.GetKills(), npc.GetDeaths(), npc.GetAssists());       
-        }
-    }
 
     public int GetKills()
     {

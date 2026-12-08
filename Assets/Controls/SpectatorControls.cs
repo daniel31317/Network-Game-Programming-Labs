@@ -151,6 +151,16 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Scoreboard"",
+                    ""type"": ""Button"",
+                    ""id"": ""54904dfe-bffb-4f01-84fa-07763749f59d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -318,6 +328,17 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
                     ""action"": ""Settings"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8d574fe1-9a3f-4a34-8be9-207963d19d62"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Scoreboard"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -332,6 +353,7 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
         m_Spectator_NextPlayer = m_Spectator.FindAction("NextPlayer", throwIfNotFound: true);
         m_Spectator_ToggleFreeCamera = m_Spectator.FindAction("ToggleFreeCamera", throwIfNotFound: true);
         m_Spectator_Settings = m_Spectator.FindAction("Settings", throwIfNotFound: true);
+        m_Spectator_Scoreboard = m_Spectator.FindAction("Scoreboard", throwIfNotFound: true);
     }
 
     ~@SpectatorControls()
@@ -418,6 +440,7 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Spectator_NextPlayer;
     private readonly InputAction m_Spectator_ToggleFreeCamera;
     private readonly InputAction m_Spectator_Settings;
+    private readonly InputAction m_Spectator_Scoreboard;
     /// <summary>
     /// Provides access to input actions defined in input action map "Spectator".
     /// </summary>
@@ -453,6 +476,10 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Spectator/Settings".
         /// </summary>
         public InputAction @Settings => m_Wrapper.m_Spectator_Settings;
+        /// <summary>
+        /// Provides access to the underlying input action "Spectator/Scoreboard".
+        /// </summary>
+        public InputAction @Scoreboard => m_Wrapper.m_Spectator_Scoreboard;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -497,6 +524,9 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
             @Settings.started += instance.OnSettings;
             @Settings.performed += instance.OnSettings;
             @Settings.canceled += instance.OnSettings;
+            @Scoreboard.started += instance.OnScoreboard;
+            @Scoreboard.performed += instance.OnScoreboard;
+            @Scoreboard.canceled += instance.OnScoreboard;
         }
 
         /// <summary>
@@ -526,6 +556,9 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
             @Settings.started -= instance.OnSettings;
             @Settings.performed -= instance.OnSettings;
             @Settings.canceled -= instance.OnSettings;
+            @Scoreboard.started -= instance.OnScoreboard;
+            @Scoreboard.performed -= instance.OnScoreboard;
+            @Scoreboard.canceled -= instance.OnScoreboard;
         }
 
         /// <summary>
@@ -608,5 +641,12 @@ public partial class @SpectatorControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSettings(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Scoreboard" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnScoreboard(InputAction.CallbackContext context);
     }
 }
