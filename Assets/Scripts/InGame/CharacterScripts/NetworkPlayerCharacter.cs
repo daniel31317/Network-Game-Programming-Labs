@@ -154,7 +154,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     [Header("Tracking")]
     [SerializeField] protected bool IsTyping = false;
     [SerializeField] protected NetworkVariable<Team> PlayerTeam = new NetworkVariable<Team>(Team.SPECTATOR);
-    private ulong serverOwnerClientId;
+    private NetworkVariable<ulong> serverOwnerClientId = new NetworkVariable<ulong>();
 
     [Header("Scoreboard")]
     [SerializeField] protected GameObject scorebaordUI;
@@ -256,7 +256,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
             serverSessionId = NetworkGameManager.instance.GetSessionIdForClient(OwnerClientId);
 
             //so you can still damage targets if they disconnect
-            serverOwnerClientId = OwnerClientId;
+            serverOwnerClientId.Value = OwnerClientId;
 
             serverLastZoneIndex = ZoneIndex.WorldPosToZoneIndex(transform.position);
 
@@ -285,14 +285,8 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (IsOwner)
         {
             Team t = SpawnerManager.instance.GetTeam(OwnerClientId);
-            //was disconnected
-            if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
-            {
-                t = PlayerTeam.Value;
-                ForceUpdateMinionUIOnReconnect();
-                ForceUpdateTowerUIOnReconnect();
-            }
-
+            ForceUpdateMinionUIOnReconnect(t);
+            ForceUpdateTowerUIOnReconnect(t);
                         
             maxAmmoTxt.text = MaxAmmo.Value.ToString();
             remainingAmmoTxt.text = CurrentAmmo.Value.ToString();
@@ -511,7 +505,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         if (currentZone != serverLastZoneIndex)
         {
-            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, serverOwnerClientId, serverLastZoneIndex, currentZone);
+            InterestManager.instance.UpdatePlayerNetworkObjectZoneIndex(NetworkObject, serverOwnerClientId.Value, serverLastZoneIndex, currentZone);
 
             serverLastZoneIndex = currentZone;
 
@@ -1408,7 +1402,16 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         Team playerTeam = Team.SPECTATOR;
 
-        playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+
+        if (IsPlayerStateActive(PlayerStateFlags.IsDisconnected))
+        {
+            playerTeam = SpawnerManager.instance.GetTeam(serverOwnerClientId.Value);
+        }
+        else
+        {
+            playerTeam = SpawnerManager.instance.GetTeam(OwnerClientId);
+        }
+
 
         if(playerTeam == Team.RED)
         {
@@ -1509,7 +1512,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     }
 
 
-    private void ForceUpdateTowerUIOnReconnect()
+    private void ForceUpdateTowerUIOnReconnect(Team team)
     {
         if (!IsOwner)
             return;
@@ -1519,14 +1522,14 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         for (int i = 0; i < towers.Length; i++)
         {
-            towers[i].SetHealthBarAndPlayerNameColour(PlayerTeam.Value);
+            towers[i].SetHealthBarAndPlayerNameColour(team);
         }
     }
 
 
 
     //only really useful for players that reconnect and rejoin 
-    private void ForceUpdateMinionUIOnReconnect()
+    private void ForceUpdateMinionUIOnReconnect(Team team)
     {
         if (!IsOwner)
             return;
@@ -1535,7 +1538,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
 
         for (int i = 0; i < minions.Length; i++)
         {
-            minions[i].SetHealthBarColour(PlayerTeam.Value);
+            minions[i].SetHealthBarColour(team);
         }
     }
 
@@ -1785,7 +1788,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
     #region Other
     public ulong GetServerOwnerClientId()
     {
-        return serverOwnerClientId;
+        return serverOwnerClientId.Value;
     }
 
     public void SetServerOwnerClientId(ulong clientId)
@@ -1793,7 +1796,7 @@ public class NetworkPlayerCharacter : NetworkBehaviour
         if (!IsServer)
             return;
 
-        serverOwnerClientId = clientId;
+        serverOwnerClientId.Value = clientId;
     }
 
     public string GetSessionIdForPlayer()
